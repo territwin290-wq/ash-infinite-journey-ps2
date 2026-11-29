@@ -133,6 +133,34 @@ A core design goal is for characters to feel like people and Pokémon living in 
 - On PS2, use a small set of meaningful variables, schedule blocks, and authored reactions to fit memory and processing limits. Modern editions may add more detailed simulation.
 - Characters should continue their routines when Ash is away, but simulation can simplify or pause distant areas to protect performance.
 
+## Pokémon affection, love, and pair bonds
+
+Pokémon can form strong emotional bonds with trainers, human NPCs, and other Pokémon, including Pokémon of different species. These bonds develop through personality, trust, care, and shared experiences.
+
+### Bond types
+- **Trainer and NPC affection:** Pokémon can become deeply attached to people who care for them and spend meaningful time with them. This is a family-safe bond of love, trust, friendship, and companionship, not a human-Pokémon romance.
+- **Pokémon friendships:** Pokémon of the same or different species can become close friends, companions, and protective partners.
+- **Pokémon pair bonds:** Compatible Pokémon established as mature adults in the game's fictional setting may develop a special affectionate pair bond, including across species. Keep this wholesome, non-explicit, and focused on companionship.
+
+### How bonds develop and appear
+- Bonds can grow through shared travel, play, grooming, feeding, training, resting nearby, cooperation, and protecting one another.
+- Individual personality, preferences, compatibility, and past experiences influence who becomes close.
+- Show affection through behaviour: seeking one another out, playing, sitting or resting together, gentle nuzzles, protective actions, and choosing to accompany one another.
+- Bonds can influence trust, responsiveness, teamwork, companion behaviour, and optional story moments. A Pokémon's worth never depends on having a partner.
+- Bonds can change naturally through separation, conflict, neglect, reconciliation, and new shared experiences.
+
+### Care and age-appropriate boundaries
+- Human-Pokémon bonds are strictly non-sexual and non-romantic, framed as love, trust, friendship, and companionship.
+- Romantic pair bonds apply only between Pokémon established as mature adults. Do not pair juvenile or childlike Pokémon romantically.
+- Never depict sexual content involving Pokémon or humans.
+- Not every Pokémon wants a romantic partner. Friendship, independence, and being unpaired are equally valid outcomes.
+- Do not force pairings based only on species or gender; individual personalities and compatibility matter.
+
+### Platform implementation
+- PS2: use a small set of bond values, compatibility tags, and authored animation/state combinations to fit memory and CPU limits.
+- Modern editions: expand to richer personality traits, social memories, autonomous interactions, and long-term pair-bond stories.
+- Keep the system optional and offline-capable.
+
 ## Online features, designed as optional modules
 - Online identity/profile and player display name.
 - Friend codes and presence.
