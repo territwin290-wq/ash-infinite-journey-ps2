@@ -12,6 +12,35 @@ The project has two distinct scopes:
 
 The PS2 Edition is not expected to contain every feature planned for modern platforms. It is a foundation and proof of concept, not a hardware-equivalent port of the complete modern game.
 
+## Initial story and content timeline: Kanto through Hoenn
+
+For the first planned story scope, begin at the start of the Pokémon anime and follow Ash's journey through the Hoenn era. This is the initial content boundary for the PS2 Edition's regional roster and story planning.
+
+### Main anime journey
+- **Kanto / Indigo League:** Ash's beginning, first companions, early rivals, Team Rocket, gyms, major locations, and the Indigo League.
+- **Orange Islands:** the Orange Islands adventure, its island challenges, characters, and Orange League.
+- **Johto:** the Johto journey, regional Pokémon, companions, rivals, gyms, and Johto League.
+- **Hoenn:** the Hoenn journey, regional Pokémon, companions, rivals, gyms, and Hoenn League story.
+
+### Movie adventures within this scope
+Plan movie-inspired chapters or optional side adventures for the first seven theatrical films, with their characters, locations, legendary Pokémon, and story events placed at sensible points in the journey:
+1. *Pokémon: The First Movie - Mewtwo Strikes Back*
+2. *Pokémon the Movie 2000 - The Power of One*
+3. *Pokémon 3: The Movie - Spell of the Unown*
+4. *Pokémon 4Ever - Celebi: Voice of the Forest*
+5. *Pokémon Heroes: Latios and Latias*
+6. *Jirachi: Wish Maker*
+7. *Destiny Deoxys*
+
+Movie content can be presented as optional episodes, special destinations, or integrated story chapters so the main anime journey remains coherent. The exact placement and continuity will be mapped during detailed story planning.
+
+### Content planning rules
+- Build a regional checklist for Pokémon, characters, towns, routes, gyms, villains, landmarks, and major story moments.
+- Track each item as **core**, **condensed**, **optional movie content**, **stretch goal**, or **deferred**.
+- Aim for broad regional coverage, but condense maps and use selective loading to fit PS2 memory, disc capacity, and performance limits.
+- Treat full episode-by-episode recreation and every character/location as stretch goals, not guaranteed scope.
+- Later anime eras and regions beyond Hoenn are outside this initial story boundary unless deliberately added in a future expansion.
+
 ## PS2 showcase scope
 - Third-person trainer movement, running, camera control, and DualShock 2 support.
 - A small but memorable village, nearby forest, and explorable path.
