@@ -75,6 +75,35 @@ Targets: PlayStation 5, Xbox Series X|S, Nintendo Switch, and Nintendo Switch 2.
 - Expanded story content, collectibles, achievements, accessibility, and save systems.
 - Optional online identity, friends, trading, battles, co-op exploration, and shared events.
 
+## Custom trainer creation and Ash companion journey
+
+Custom trainer creation is a major unlockable mode.
+
+### Unlock condition
+- Complete the Kanto story and win the Indigo League challenge.
+- After the Kanto League, unlock **Create Your Trainer** from the main menu and/or the appropriate in-world location.
+- The unlock is saved to the profile, so the custom-trainer journey remains available on later playthroughs.
+
+### Custom trainer options
+- Choose the trainer's name, appearance, hairstyle, clothing, colours, and other options supported by the platform.
+- Select from available starting choices and gameplay preferences where the story allows.
+- Save multiple trainer profiles when storage permits.
+- Keep the custom trainer visually distinct in dialogue, cutscenes, menus, battles, and world interactions.
+
+### Journey alongside Ash
+- The custom trainer can begin a new journey at the start of the Kanto-era adventure and travel alongside Ash, rather than replacing him.
+- Ash remains an important character with his own personality, decisions, Pokémon team, goals, and story moments.
+- The player can choose to travel with Ash for the journey, meet up at key points, or follow a more independent route where the story supports it.
+- The custom trainer receives the same core gameplay options and systems as Ash: exploration, catching and training, party management, battles, quests, travel, and relationship development, subject to story and platform limits.
+- Companions can react to the custom trainer as a distinct person, remember shared experiences, and develop relationships through the living-character system.
+- Story scenes should acknowledge the custom trainer's presence without removing Ash's defining moments or forcing the player into a single play style.
+
+### Continuity and platform scope
+- The unlock happens after the player's first Kanto League completion. Starting the custom trainer's Kanto journey is a new journey / alternate playable perspective, not a claim that the character was secretly present in every earlier scene.
+- The PS2 Edition should implement a compact version first: core appearance choices, a saved trainer profile, and a focused companion journey with Ash.
+- Modern editions can expand appearance options, profile slots, branching interactions, co-op possibilities, and long-term character progression.
+- Keep this mode playable offline; online identity and multiplayer must remain optional.
+
 ## Living characters and relationship systems
 
 A core design goal is for characters to feel like people and Pokémon living in the world, rather than static quest dispensers. The depth of simulation will scale by platform: the PS2 version will use compact, efficient routines and state data, while modern editions can support richer schedules, memories, and independent behaviour.
