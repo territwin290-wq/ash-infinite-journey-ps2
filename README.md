@@ -16,6 +16,10 @@ The modern editions are intended to become the full-scale experience, with large
 
 The PS2 Edition will aim to include as many regions as practical, with Pokémon associated with those regions, recognizable characters, and memorable locations. To fit the hardware, regions may use compact hubs, condensed routes, connected sub-areas, interiors, and selective loading. The target is broad regional variety and a coherent adventure, not a promise that every map, character, or Pokédex entry can fit at full scale. We will track included, condensed, planned, and technically out-of-scope content as development progresses.
 
+## Initial story scope: Kanto through Hoenn
+
+The first content plan follows Ash from the beginning of the anime through the Hoenn era: Kanto / Indigo League, the Orange Islands, Johto, and Hoenn. It also plans movie-inspired chapters or side adventures for the first seven films, from *Mewtwo Strikes Back* through *Destiny Deoxys*. Detailed movie placement and the exact regional content list will be planned separately. Later anime eras and regions beyond Hoenn are outside this initial scope unless added as a future expansion.
+
 ## Prototype milestones
 1. Verify the PS2 toolchain and produce a real bootable homebrew ELF.
 2. Add DualShock 2 controls and a controllable third-person trainer.
