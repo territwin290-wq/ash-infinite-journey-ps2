@@ -20,7 +20,7 @@ jobs:
             -v "${{ github.workspace }}:/src" \
             -w /src \
             ghcr.io/ps2dev/ps2dev:latest \
-            make
+            sh -lc "apk add --no-cache make && make"
 
       - name: Upload ELF
         uses: actions/upload-artifact@v4
