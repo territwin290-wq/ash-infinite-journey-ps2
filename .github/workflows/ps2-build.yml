@@ -20,10 +20,11 @@ jobs:
             -v "${{ github.workspace }}:/src" \
             -w /src \
             ghcr.io/ps2dev/ps2dev:latest \
-            sh -lc "apk add --no-cache make && make"
+            sh -lc "apk add --no-cache make && make clean && make && test -s ash-infinite-journey.elf"
 
       - name: Upload ELF
         uses: actions/upload-artifact@v4
         with:
           name: ash-infinite-journey-ps2-elf
           path: ash-infinite-journey.elf
+          if-no-files-found: error
