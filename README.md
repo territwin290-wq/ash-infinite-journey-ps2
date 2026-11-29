@@ -12,6 +12,10 @@ This repository contains the first playable technology showcase for the larger A
 
 The modern editions are intended to become the full-scale experience, with larger regions, richer visuals, expanded world simulation, deeper progression, and optional online multiplayer. The PS2 prototype is a foundation and proof of concept, not a promise that every modern feature will fit on original PS2 hardware.
 
+## PS2 regional coverage ambition
+
+The PS2 Edition will aim to include as many regions as practical, with Pokémon associated with those regions, recognizable characters, and memorable locations. To fit the hardware, regions may use compact hubs, condensed routes, connected sub-areas, interiors, and selective loading. The target is broad regional variety and a coherent adventure, not a promise that every map, character, or Pokédex entry can fit at full scale. We will track included, condensed, planned, and technically out-of-scope content as development progresses.
+
 ## Prototype milestones
 1. Verify the PS2 toolchain and produce a real bootable homebrew ELF.
 2. Add DualShock 2 controls and a controllable third-person trainer.
