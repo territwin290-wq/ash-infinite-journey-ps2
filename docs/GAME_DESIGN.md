@@ -75,34 +75,34 @@ Targets: PlayStation 5, Xbox Series X|S, Nintendo Switch, and Nintendo Switch 2.
 - Expanded story content, collectibles, achievements, accessibility, and save systems.
 - Optional online identity, friends, trading, battles, co-op exploration, and shared events.
 
-## Custom trainer creation and Ash companion journey
+## Post-Kanto progression: Ash's journey and custom trainer choices
 
-Custom trainer creation is a major unlockable mode.
+Winning the Kanto / Indigo League is a major milestone, not the end of the main story. The main Ash campaign continues through the Orange Islands, Johto, and Hoenn, culminating in the Hoenn League.
 
 ### Unlock condition
 - Complete the Kanto story and win the Indigo League challenge.
-- After the Kanto League, unlock **Create Your Trainer** from the main menu and/or the appropriate in-world location.
-- The unlock is saved to the profile, so the custom-trainer journey remains available on later playthroughs.
+- After the Kanto League, unlock **Custom Trainer Creation** and the next stage of the journey.
+- Preserve the completed Kanto save and make the new choices available without deleting or overwriting the player's progress.
+
+### Choose how to continue
+1. **Continue as Ash:** Carry on with Ash's established journey through the Orange Islands, Johto, and Hoenn, including the relevant companions, rivals, gyms, movie adventures, and Hoenn League.
+2. **Create a trainer and join Ash:** Customize a trainer who joins Ash for the continuing journey. Ash remains a distinct character with his own personality, decisions, Pokémon team, goals, and key story moments. The custom trainer participates as a genuine travelling companion and playable protagonist.
+3. **Start a separate custom journey:** Begin a distinct trainer adventure with its own save/progression, while Ash continues to exist independently in the world and can be encountered according to the story.
 
 ### Custom trainer options
 - Choose the trainer's name, appearance, hairstyle, clothing, colours, and other options supported by the platform.
 - Select from available starting choices and gameplay preferences where the story allows.
-- Save multiple trainer profiles when storage permits.
+- Save separate trainer profiles and campaign branches where storage permits.
 - Keep the custom trainer visually distinct in dialogue, cutscenes, menus, battles, and world interactions.
 
-### Journey alongside Ash
-- The custom trainer can begin a new journey at the start of the Kanto-era adventure and travel alongside Ash, rather than replacing him.
-- Ash remains an important character with his own personality, decisions, Pokémon team, goals, and story moments.
-- The player can choose to travel with Ash for the journey, meet up at key points, or follow a more independent route where the story supports it.
-- The custom trainer receives the same core gameplay options and systems as Ash: exploration, catching and training, party management, battles, quests, travel, and relationship development, subject to story and platform limits.
-- Companions can react to the custom trainer as a distinct person, remember shared experiences, and develop relationships through the living-character system.
-- Story scenes should acknowledge the custom trainer's presence without removing Ash's defining moments or forcing the player into a single play style.
-
-### Continuity and platform scope
-- The unlock happens after the player's first Kanto League completion. Starting the custom trainer's Kanto journey is a new journey / alternate playable perspective, not a claim that the character was secretly present in every earlier scene.
-- The PS2 Edition should implement a compact version first: core appearance choices, a saved trainer profile, and a focused companion journey with Ash.
-- Modern editions can expand appearance options, profile slots, branching interactions, co-op possibilities, and long-term character progression.
-- Keep this mode playable offline; online identity and multiplayer must remain optional.
+### Shared gameplay and continuity
+- The custom trainer receives the same core gameplay options as Ash: exploration, catching and training, party management, battles, quests, travel, and relationship development, subject to story and platform limits.
+- Companions react to the custom trainer as a distinct person, remember shared experiences, and develop relationships through the living-character system.
+- Story scenes acknowledge the custom trainer's presence without erasing Ash's defining moments or forcing the player into one play style.
+- Movie adventures and regional story events are placed along the journey with continuity notes for each campaign path.
+- The PS2 Edition should implement a compact version first: core appearance choices, saved campaign branches, and a focused journey through the available regions.
+- Modern editions can expand appearance options, profile slots, branching interactions, and long-term character progression.
+- Keep all campaign paths playable offline; online identity and multiplayer remain optional.
 
 ## Living characters and relationship systems
 
