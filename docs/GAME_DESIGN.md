@@ -21,6 +21,19 @@ The PS2 Edition is not expected to contain every feature planned for modern plat
 - Simple menus, party display, and local saving.
 - PS2-era low-poly visuals, compact textures, and efficient loading.
 
+## PS2 regional coverage ambition
+
+The PS2 Edition should aim to represent as many Pokémon regions as the hardware and development budget can reasonably support. Regional coverage is a core design goal, not something reserved only for the modern editions.
+
+- Include Pokémon associated with each represented region, with regional rosters and encounters organized by location.
+- Bring in recognizable characters, rivals, companions, leaders, villains, and other supporting characters where feasible.
+- Include signature towns, routes, landmarks, caves, forests, facilities, and other memorable places.
+- Use compact regional hubs, condensed routes, connected sub-areas, interiors, and selective loading to make a broad world fit within PS2 memory and disc constraints.
+- Prioritize meaningful regional story moments and activities rather than attempting to reproduce every location at full scale.
+- Keep a documented content list showing what is included, condensed, planned, or cut as technical limits become clear.
+
+The goal is the broadest coherent PS2 adventure we can build. Exact full Pokédex coverage, every character, and every location are stretch goals until memory, storage, performance, licensing, and development tests prove they are achievable. The modern editions can expand these regions into much larger, more detailed worlds.
+
 ## Modern platform vision
 Targets: PlayStation 5, Xbox Series X|S, Nintendo Switch, and Nintendo Switch 2.
 
