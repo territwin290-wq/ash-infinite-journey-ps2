@@ -75,6 +75,35 @@ Targets: PlayStation 5, Xbox Series X|S, Nintendo Switch, and Nintendo Switch 2.
 - Expanded story content, collectibles, achievements, accessibility, and save systems.
 - Optional online identity, friends, trading, battles, co-op exploration, and shared events.
 
+## Living characters and relationship systems
+
+A core design goal is for characters to feel like people and Pokémon living in the world, rather than static quest dispensers. The depth of simulation will scale by platform: the PS2 version will use compact, efficient routines and state data, while modern editions can support richer schedules, memories, and independent behaviour.
+
+### Living character behaviours
+- Daily routines: sleep, meals, work, training, travel, recreation, and visits to familiar places.
+- Independent activity choices: characters select appropriate actions based on their schedule, needs, current situation, and personality.
+- Persistent memory: remember meaningful conversations, promises, gifts, help received, battles, and important story events.
+- Emotional states: happiness, sadness, excitement, frustration, worry, confidence, and affection influence dialogue and behaviour.
+- Social activity: characters can talk, train, disagree, cooperate, form friendships, and react to one another when the player is elsewhere.
+- World awareness: react to weather, time of day, festivals, danger, local events, and major player actions.
+- Personal growth: companions and recurring characters can develop skills, goals, opinions, and story arcs over time.
+
+### Relationship model
+- Track bonds between Ash and companions, recurring characters, and Pokémon.
+- Support friendship, trust, respect, rivalry, teamwork, affection, and family connections where appropriate to the story.
+- Let bonds change through dialogue, shared activities, helping others, battles, gifts, choices, and keeping or breaking promises.
+- Use relationship levels and memorable milestones to unlock scenes, dialogue variations, side quests, teamwork bonuses, and character-specific events.
+- Pokémon bonds can influence battle coordination, responsiveness, companion behaviour, and special moments.
+- Rival relationships can shift through competition, respect, setbacks, and cooperation.
+
+### Design safeguards
+- Keep characters recognizable and consistent with their established personalities and the chosen story timeline.
+- Make relationship changes understandable through dialogue, animation, and behaviour rather than hidden numbers alone.
+- Do not make every character available for every relationship type; keep relationships appropriate to character age, role, and story.
+- Make important story progression possible without grinding relationship points.
+- On PS2, use a small set of meaningful variables, schedule blocks, and authored reactions to fit memory and processing limits. Modern editions may add more detailed simulation.
+- Characters should continue their routines when Ash is away, but simulation can simplify or pause distant areas to protect performance.
+
 ## Online features, designed as optional modules
 - Online identity/profile and player display name.
 - Friend codes and presence.
