@@ -878,7 +878,8 @@ static void draw_world(int region, int player_x, int player_z, int connected,
         int active_species = (int)party_species[0];
         scr_printf("Wild encounter: %s (%d/%d HP)\n", pokemon_name(wild_species_id), wild_hp, pokemon_max_hp(wild_species_id));
         scr_printf("Active: %s (%d/%d HP)\n", pokemon_name(active_species), player_hp, pokemon_max_hp(active_species));
-        scr_printf("SQUARE: attack | CROSS: special | CIRCLE: capsule | L1: Potion if injured, otherwise switch | TRIANGLE: flee\\n");
+        scr_printf("SQUARE: attack | CROSS: special | CIRCLE: capsule | L1: Potion/switch | TRIANGLE: flee\\n");
+        scr_printf("D-pad: dodge | SELECT: choose strategy | R1: issue strategy command\\n");
     }
     scr_printf("Battle victories: %d | Safe retreats: %d\n", battle_victories, battle_escapes);
     scr_printf("Memory card: %s\n", save_available ? "Save loaded/written" : "No valid save yet");
@@ -905,6 +906,8 @@ int main(void)
     int connected = 0;
     int in_battle = 0;
     int trainer_battle = 0;
+    int battle_clock = 0, enemy_clock = 0, dodge_ticks = 0;
+    int strategy_mode = 0, strategy_bonus = 0, shield_ready = 0, scare_ready = 0;
     int scene_active = 0;
     int scene_step = 0;
     int scene_type = 0;
@@ -1160,7 +1163,24 @@ int main(void)
                             "You declined, but the memory-card save failed.";
                     }
                 } else if (in_battle) {
-                    if (l1_pressed && potions > 0 && player_hp < pokemon_max_hp((int)party_species[0])) {
+                    if (select_pressed) {
+                        strategy_mode = (strategy_mode + 1) % 5;
+                        message = strategy_mode == 0 ? "Strategy: Flank. R1 orders a reposition and follow-up." :
+                            strategy_mode == 1 ? "Strategy: Countershield. R1 prepares a defensive counter." :
+                            strategy_mode == 2 ? "Strategy: Intimidate. R1 disrupts the opponent." :
+                            strategy_mode == 3 ? "Strategy: Comedy distraction. R1 creates an opening." :
+                            "Strategy: Spin dodge. R1 prepares an evasive spin.";
+                    } else if (r1_pressed) {
+                        if (strategy_mode == 0) strategy_bonus = 3;
+                        else if (strategy_mode == 1) shield_ready = 1;
+                        else if (strategy_mode == 2) scare_ready = 1;
+                        else if (strategy_mode == 3) enemy_clock = -45;
+                        else dodge_ticks = 90;
+                        message = "Strategy command issued! Your partner responds to the plan.";
+                    } else if ((!(pressed & PAD_LEFT) || !(pressed & PAD_RIGHT) || !(pressed & PAD_UP) || !(pressed & PAD_DOWN))) {
+                        dodge_ticks = 24;
+                        message = "Dodge command! Your Pokémon is repositioning.";
+                    } else if (l1_pressed && potions > 0 && player_hp < pokemon_max_hp((int)party_species[0])) {
                         player_hp = clamp(player_hp + 6, 0, pokemon_max_hp((int)party_species[0]));
                         potions--;
                         save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
@@ -1207,7 +1227,8 @@ int main(void)
                             save_party(party_count, party_species, capture_balls);
                         }
                     } else if (square_pressed) {
-                        wild_hp -= pokemon_attack_power((int)party_species[0], 0);
+                        wild_hp -= pokemon_attack_power((int)party_species[0], 0) + strategy_bonus;
+                        strategy_bonus = 0;
                         if (wild_hp <= 0) {
                             wild_hp = 0;
                             in_battle = 0;
@@ -1230,19 +1251,12 @@ int main(void)
                                 "Victory remembered this session; memory-card save failed.");
                             trainer_battle = 0;
                         } else {
-                            player_hp -= pokemon_enemy_power(wild_species_id);
-                            if (player_hp <= 0) {
-                                player_hp = 0;
-                                in_battle = 0;
-                                trainer_battle = 0;
-                                message = "Your Pokemon needs a rest. Visit the Pokemon Centre.";
-                            } else {
-                                message = "Your Pokemon used Tackle! The wild Pokemon counterattacked.";
-                            }
+                            message = "Your Pokémon attacks! Keep moving and prepare for the opponent's next move.";
                         }
                     } else if (cross_pressed) {
                         int active_species = (int)party_species[0];
-                        int damage = pokemon_attack_power(active_species, 1);
+                        int damage = pokemon_attack_power(active_species, 1) + strategy_bonus;
+                        strategy_bonus = 0;
                         wild_hp -= damage;
                         if (wild_hp <= 0) {
                             wild_hp = 0;
@@ -1267,17 +1281,9 @@ int main(void)
                                 "The battle is won, but the memory-card save failed.");
                             trainer_battle = 0;
                         } else {
-                            player_hp -= pokemon_enemy_power(wild_species_id);
-                            if (player_hp <= 0) {
-                                player_hp = 0;
-                                in_battle = 0;
-                                trainer_battle = 0;
-                                message = "Your partner needs a rest at the Pokemon Center.";
-                            } else {
-                                message = active_species == 1 ?
-                                    "Pikachu used Thunder Shock! The wild Pokemon counterattacked." :
-                                    "Your Pokemon used Quick Attack! The wild Pokemon counterattacked.";
-                            }
+                            message = active_species == 1 ?
+                                "Pikachu used Thunder Shock! Watch the opponent's next move." :
+                                "Your Pokémon used its special move! Stay mobile.";
                         }
                     } else if (triangle_pressed) {
                         in_battle = 0;
@@ -1399,6 +1405,34 @@ int main(void)
             connected = 0;
             previous_buttons = 0xFFFF;
         }
+
+        if (in_battle) {
+            battle_clock++;
+            if (dodge_ticks > 0) dodge_ticks--;
+            enemy_clock++;
+            if (enemy_clock >= 90) {
+                enemy_clock = 0;
+                if (dodge_ticks > 0) message = "Perfect dodge! Your Pokémon avoided the incoming move.";
+                else if (shield_ready) {
+                    shield_ready = 0;
+                    player_hp -= (pokemon_enemy_power(wild_species_id) + 1) / 2;
+                    message = "Countershield! Your Pokémon reduced the impact.";
+                } else if (scare_ready) {
+                    scare_ready = 0;
+                    enemy_clock = -35;
+                    message = "Intimidation worked! The opponent hesitated.";
+                } else {
+                    player_hp -= pokemon_enemy_power(wild_species_id);
+                    message = "Opponent attacks! Move, dodge, or prepare a counter!";
+                }
+                if (player_hp <= 0) {
+                    player_hp = 0;
+                    in_battle = 0;
+                    trainer_battle = 0;
+                    message = "Your Pokémon needs rest. Visit the Pokémon Center.";
+                }
+            }
+        } else { enemy_clock = 0; dodge_ticks = 0; }
 
         if (craft_screen) {
             scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\n==============================\n\n");
