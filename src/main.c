@@ -215,8 +215,8 @@ static void draw_shop(int selection, int money, int balls, int potions, int anti
     scr_printf("Wallet: P %d\n", money);
     scr_printf("Choose supplies for your journey and home:\n\n");
     for (i = 0; i < 7; ++i)
-        if (i == 6) scr_printf("%s %-21s OPEN\\n", selection==i?">":" ",shop_item_name(i));
-        else scr_printf("%s %-21s P %d\\n",selection==i?">":" ",shop_item_name(i),shop_item_price(i));
+        if (i == 6) scr_printf("%s %-21s OPEN\n", selection==i?">":" ",shop_item_name(i));
+        else scr_printf("%s %-21s P %d\n",selection==i?">":" ",shop_item_name(i),shop_item_price(i));
     scr_printf("\nYOUR BAG / SUPPLIES\n");
     scr_printf("Poke Balls: %d | Potions: %d | Antidotes: %d\n", balls, potions, antidotes);
     scr_printf("Food packs: %d | Hygiene kits: %d | Home crates: %d\n", food, hygiene, home_crates);
@@ -1396,15 +1396,15 @@ int main(void)
         }
 
         if (craft_screen) {
-            scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\\n==============================\\n\\n");
-            scr_printf("%s Potion: 2 herbs + 1 berry\\n",craft_selection==0?">":" ");
-            scr_printf("%s Antidote: 2 herbs + 1 mushroom\\n",craft_selection==1?">":" ");
-            scr_printf("%s Berry meal: 2 berries + 1 mushroom\\n",craft_selection==2?">":" ");
-            scr_printf("%s Poke Ball: 2 fiber + 1 wood\\n",craft_selection==3?">":" ");
-            scr_printf("%s Home crate: 3 wood + 2 fiber\\n",craft_selection==4?">":" ");
-            scr_printf("%s Hygiene kit: 1 herb + 1 berry\\n",craft_selection==5?">":" ");
-            scr_printf("\\nBerries %d Herbs %d Fiber %d Wood %d Mushrooms %d Ore %d\\n",berries,herbs,fiber,wood,mushrooms,ore);
-            scr_printf("SQUARE: recipe | CROSS: craft | TRIANGLE: back\\n");
+            scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\n==============================\n\n");
+            scr_printf("%s Potion: 2 herbs + 1 berry\n",craft_selection==0?">":" ");
+            scr_printf("%s Antidote: 2 herbs + 1 mushroom\n",craft_selection==1?">":" ");
+            scr_printf("%s Berry meal: 2 berries + 1 mushroom\n",craft_selection==2?">":" ");
+            scr_printf("%s Poke Ball: 2 fiber + 1 wood\n",craft_selection==3?">":" ");
+            scr_printf("%s Home crate: 3 wood + 2 fiber\n",craft_selection==4?">":" ");
+            scr_printf("%s Hygiene kit: 1 herb + 1 berry\n",craft_selection==5?">":" ");
+            scr_printf("\nBerries %d Herbs %d Fiber %d Wood %d Mushrooms %d Ore %d\n",berries,herbs,fiber,wood,mushrooms,ore);
+            scr_printf("SQUARE: recipe | CROSS: craft | TRIANGLE: back\n");
         } else if (shop_screen) {
             draw_shop(shop_selection, money, capture_balls, potions, antidotes, food_packs, hygiene_kits, home_crates);
         } else if (dex_screen) {
