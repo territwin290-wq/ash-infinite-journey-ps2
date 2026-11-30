@@ -1353,3 +1353,12 @@ The PS2 prototype now has a separate versioned `AIJ_BOND.DAT` record so relation
 Wild-Pokemon trust is tracked separately by species in the same save. Calm, respectful interaction can raise trust slightly; offering a berry raises it more and consumes the berry. These values are saved independently from the player's party and survive a restart. The current prototype uses species-level wild trust, not a unique persistent record for every wild individual.
 
 Temperament labels and bond values are early scaffolding. Later systems should give individual Pokemon distinct likes, dislikes, fears, favourite foods, preferred play/training styles, memories of specific events, and context-sensitive reactions. A full personality simulation must respect each Pokemon's boundaries and allow it to decline interaction. Party roster changes and save migration will need careful identity-based tracking before expanding the memory model.
+
+
+## Personality reactions and preferences, next prototype layer
+
+The conversation panel now shows an authored preference and activity style for the current lead Pokemon, plus a simple mood band derived from its bond score. Wild-Pokemon conversations show their temperament, mood and species-level trust separately. Example preferences are deliberately lightweight: Pikachu likes berries and playful training; Pidgey enjoys small seeds, flying practice and open skies; Rattata favours crunchy berries and quick games.
+
+Kind conversation and partner interaction now add small bond gains and record which of the four conversation topics were selected. Sharing a snack adds a slightly larger gain. Offering a berry to a wild Pokemon consumes one berry and raises that species' trust. These are starter rules, not a complete simulation of appetite or emotion: the preference labels are authored by species, snack effects are not yet ingredient-specific, and the same species-level wild trust applies to every wild individual of that species.
+
+Next engineering steps include per-individual personality seeds, actual favourite/disliked food reactions, fear and comfort triggers, weather and habitat responses, memory of specific player actions, and bond migration tied to stable Pokemon identities rather than party slots. No Pokemon should be forced to accept food, touch, training or company.
