@@ -169,6 +169,29 @@ static void draw_achievement_archive(unsigned int mask, int save_ok, int comedy_
     scr_printf("\nL2 or TRIANGLE: Return to adventure\n");
 }
 
+static void draw_achievement_room(unsigned int mask, int selection, int comedy_count)
+{
+    scr_clear();
+    scr_printf("ASH INFINITE JOURNEY - YOUR ACHIEVEMENT ROOM\\n");
+    scr_printf("=============================================\\n\\n");
+    scr_printf("        [ TROPHY SHELF ]       [ PHOTO WALL ]\\n");
+    scr_printf("          _________              | | | |\\n");
+    scr_printf("         |  %s  |             | A B |\\n", (mask & ACH_FRIENDSHIP) ? "BOND" : "....");
+    scr_printf("         |_________|             |___|\\n\\n");
+    scr_printf("DISPLAY CASES\\n");
+    scr_printf("%s Story & Friendship: %s\\n", selection == 0 ? ">" : " ", (mask & ACH_FRIENDSHIP) ? "A Bond Begins" : "Awaiting first milestone");
+    scr_printf("%s Brock's Comedy Shelf: %s\\n", selection == 1 ? ">" : " ", (mask & ACH_BROCK_COMEDY) ? "Love Is Complicated" : "Empty for now");
+    scr_printf("%s Lucy's Keepsake: %s\\n", selection == 2 ? ">" : " ", (mask & ACH_LUCY_HEART) ? "The Heart Behind the Smile" : "A space reserved");
+    scr_printf("%s Hidden Discoveries: %s\\n", selection == 3 ? ">" : " ", (mask & ACH_BROCK_NOT_AGAIN) ? "Brock, Not Again!" : "Mystery display");
+    scr_printf("\\nBrock incidents remembered: %d\\n", comedy_count);
+    if (selection == 0) scr_printf("A framed memory of a friendship's beginning.\\n");
+    else if (selection == 1) scr_printf("A little plaque reads: 'Here we go again...'\\n");
+    else if (selection == 2) scr_printf("A quiet keepsake from the Battle Pike.\\n");
+    else scr_printf("Something is hidden behind the velvet curtain.\\n");
+    scr_printf("\\nSQUARE: Inspect next display | TRIANGLE: Leave room\\n");
+    scr_printf("Prototype room layout. Furnishing and visitor AI are future work.\\n");
+}
+
 static int clamp(int value, int minimum, int maximum)
 {
     if (value < minimum)
@@ -422,6 +445,8 @@ int main(void)
     int save_available = 0;
     int achievement_save_available = 0;
     int achievement_screen = 0;
+    int achievement_room = 0;
+    int room_selection = 0;
     unsigned int achievement_mask = 0;
     int battle_victories = 0;
     int battle_escapes = 0;
@@ -474,7 +499,14 @@ int main(void)
 
                 sprinting = (pressed & PAD_CROSS) ? 1 : 0;
 
-                if (achievement_screen) {
+                if (achievement_room) {
+                    if (triangle_pressed) {
+                        achievement_room = 0;
+                        message = "You leave your achievement room and return home.";
+                    } else if (square_pressed) {
+                        room_selection = (room_selection + 1) % 4;
+                    }
+                } else if (achievement_screen) {
                     if (triangle_pressed || l2_pressed) {
                         achievement_screen = 0;
                         message = "Returned from the independent achievement archive.";
@@ -595,18 +627,18 @@ int main(void)
                 }
 
                 /* PS2 pad bits are active-low: a new press changes 1 to 0. */
-                if (!scene_active && !in_battle && !pending_choice && l2_pressed) {
+                if (!achievement_room && !scene_active && !in_battle && !pending_choice && l2_pressed) {
                     achievement_screen = 1;
                 }
 
-                if (!achievement_screen && !scene_active && !in_battle && !pending_choice &&
+                if (!achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice &&
                     (select_pressed || start_pressed || r1_pressed)) {
                     scene_active = 1;
                     scene_step = 0;
                     scene_type = select_pressed ? 0 : (start_pressed ? 1 : 2);
                 }
 
-                if (!scene_active && !in_battle && !pending_choice && circle_pressed) {
+                if (!achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
                     if (nearby_landmark(player_x, player_z) && nearby_landmark(player_x, player_z)[0] == 'V') {
                         if (!helped_villager) {
                             pending_choice = 1;
@@ -616,6 +648,9 @@ int main(void)
                         } else {
                             message = "The neighbour greets you warmly. Their supply stand is open thanks to you.";
                         }
+                    } else if (nearby_landmark(player_x, player_z) && nearby_landmark(player_x, player_z)[0] == 'H') {
+                        achievement_room = 1;
+                        room_selection = 0;
                     } else if (world_tile(player_x, player_z) == 'g') {
                         in_battle = 1;
                         player_hp = 10;
@@ -633,7 +668,9 @@ int main(void)
             previous_buttons = 0xFFFF;
         }
 
-        if (achievement_screen) {
+        if (achievement_room) {
+            draw_achievement_room(achievement_mask, room_selection, brock_comedy_count);
+        } else if (achievement_screen) {
             draw_achievement_archive(achievement_mask, achievement_save_available, brock_comedy_count);
         } else if (scene_active) {
             draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, battle_victories);
