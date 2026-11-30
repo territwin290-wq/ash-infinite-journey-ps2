@@ -721,6 +721,26 @@ static const char *interact_with_landmark(int region, int player_x, int player_z
     return "A little village home. Someone may be inside.";
 }
 
+static void draw_conversation(int target, int selection, int memories, int trust, int snacks, unsigned int lead)
+{
+    scr_clear();
+    if (target) {
+        scr_printf("TALK WITH %s\n==============================\n", pokemon_name((int)lead));
+        scr_printf("%s Say something kind\n", selection==0?">":" ");
+        scr_printf("%s Ask how they feel\n", selection==1?">":" ");
+        scr_printf("%s Offer a travel snack (%d)\n", selection==2?">":" ",snacks);
+        scr_printf("%s Talk about training\n", selection==3?">":" ");
+    } else {
+        scr_printf("TALK WITH A LOCAL RESIDENT\n==============================\n");
+        scr_printf("%s Say hello\n", selection==0?">":" ");
+        scr_printf("%s Ask about this town\n", selection==1?">":" ");
+        scr_printf("%s Ask about the journey\n", selection==2?">":" ");
+        scr_printf("%s Ask what needs doing\n", selection==3?">":" ");
+    }
+    scr_printf("\nConversation memories: %d | Town trust: %d\n",memories,trust);
+    scr_printf("SQUARE: choose | CROSS: speak | TRIANGLE: finish\n");
+}
+
 static void draw_story_scene(int scene_type, int scene_step,
                               int friendship_achievement,
                               int brock_achievement,
@@ -925,6 +945,7 @@ int main(void)
     int party_screen = 0;
     int shop_screen = 0;
     int shop_selection = 0;
+    int conversation_screen = 0, conversation_target = 0, conversation_selection = 0;
     int craft_screen=0, craft_selection=0;
     int money = 3000;
     int potions = 0;
