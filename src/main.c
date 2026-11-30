@@ -730,6 +730,12 @@ static void draw_conversation(int target, int selection, int memories, int trust
         scr_printf("%s Ask how they feel\n", selection==1?">":" ");
         scr_printf("%s Offer a travel snack (%d)\n", selection==2?">":" ",snacks);
         scr_printf("%s Talk about training\n", selection==3?">":" ");
+    } else if (target == 2) {
+        scr_printf("A WILD %s IS WATCHING YOU\n==============================\n", pokemon_name((int)lead));
+        scr_printf("%s Stay calm and speak gently\n", selection==0?">":" ");
+        scr_printf("%s Offer a berry (%d)\n", selection==1?">":" ",snacks);
+        scr_printf("%s Observe its behaviour\n", selection==2?">":" ");
+        scr_printf("%s Give it space and leave\n", selection==3?">":" ");
     } else {
         scr_printf("TALK WITH A LOCAL RESIDENT\n==============================\n");
         scr_printf("%s Say hello\n", selection==0?">":" ");
@@ -1054,16 +1060,29 @@ int main(void)
                     } else if (square_pressed) {
                         conversation_selection = (conversation_selection + 1) % 4;
                     } else if (cross_pressed) {
-                        if (conversation_target) {
-                            if (conversation_selection == 0) message = friendship_memory > 2 ? "Your partner leans close, comfortable with your affection." : "Your partner perks up at your kind words and stays close.";
-                            else if (conversation_selection == 1) message = player_hp < pokemon_max_hp((int)party_species[0]) ? "Your partner seems tired. A rest at the Pokemon Center may help." : "Your partner seems cheerful and ready to explore.";
+                        if (conversation_target == 2) {
+                            if (conversation_selection == 0) message = "The wild " /* species name is shown above */ " watches you carefully, then relaxes a little as you keep your distance.";
+                            else if (conversation_selection == 1 && berries > 0) {
+                                berries--;
+                                save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
+                                message = "You place a berry on the ground and step back. The wild Pokemon cautiously approaches to investigate.";
+                            } else if (conversation_selection == 1) message = "You have no berries to offer. It is best not to crowd the wild Pokemon.";
+                            else if (conversation_selection == 2) message = "You notice its ears, posture and movements. It seems alert, but not ready to come closer.";
+                            else { conversation_screen = 0; message = "You quietly leave the wild Pokemon in peace. It watches you disappear into the grass."; }
+                        } else if (conversation_target == 1) {
+                            if (conversation_selection == 0) {
+                                if ((int)party_species[0] == 1) message = friendship_memory ? "Pikachu gives a bright, confident cry and rubs against your leg." : "Pikachu tilts its head, then answers with a curious cheerful cry.";
+                                else if ((int)party_species[0] == 2) message = "Pidgey chirps and flutters its wings, eager to feel the breeze.";
+                                else if ((int)party_species[0] == 3) message = "Rattata twitches its whiskers and gives an energetic squeak.";
+                                else message = "Your Pokemon responds with a small sound and an affectionate gesture.";
+                            } else if (conversation_selection == 1) message = player_hp < pokemon_max_hp((int)party_species[0]) ? "Your partner looks worn out. A rest at the Pokemon Center may help." : "Your partner seems cheerful and ready to explore.";
                             else if (conversation_selection == 2 && food_packs > 0) {
                                 food_packs--;
                                 save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
                                 message = "Your Pokemon happily shares a travel snack with you.";
                             } else if (conversation_selection == 2) message = "You have no travel snacks. Visit a shop or craft a meal.";
-                            else message = "You practise a simple command together. Patience builds teamwork.";
-                            friendship_memory = clamp(friendship_memory + 1,0,999);
+                            else message = "You practise a simple command together. Your partner watches closely and tries to follow.";
+                            if (!friendship_memory) friendship_memory = 1;
                             save_game(helped_villager,declined_villager,village_trust,lucy_relationship,brock_comedy_count,friendship_memory,battle_victories,battle_escapes);
                         } else {
                             if (conversation_selection == 0) message = "The resident smiles and returns your greeting.";
@@ -1455,6 +1474,20 @@ int main(void)
                     } else {
                         message = interact_with_landmark(region, player_x, player_z);
                     }
+                }
+
+                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && square_pressed && world_tile(region, player_x, player_z) == 'g') {
+                    int encounter_roll = battle_victories + battle_escapes + party_count;
+                    if (region == REGION_FOREST)
+                        wild_species_id = ((encounter_roll + 1) % 5 == 0) ? 1 : 4 + (encounter_roll % 4);
+                    else if (region == REGION_ROUTE2)
+                        wild_species_id = 2 + (encounter_roll % 4);
+                    else
+                        wild_species_id = 2 + (encounter_roll % 2);
+                    conversation_screen = 1;
+                    conversation_target = 2;
+                    conversation_selection = 0;
+                    message = "You spot a wild Pokemon. Stay calm and let it choose whether to approach.";
                 }
 
                 previous_buttons = pressed;
