@@ -1119,3 +1119,14 @@ The PS2 prototype now begins with Pikachu in the player's party and a small supp
 - This is a foundational prototype: species stats, individual personalities, movesets, status conditions, evolution, party switching, PC storage, Pokédex pages, and balanced capture formulas remain to be developed.
 
 The party file is local and offline-capable. Its header and version are validated on load; invalid or missing data initializes the starter party. Real memory-card behaviour still requires emulator or console testing.
+
+
+## PS2 prototype: party management and lead companion
+
+A dedicated Party Management screen is opened with L1 while exploring the village. It lists the current party in order and marks the lead Pokémon.
+
+- Square cycles the selection; Circle moves the selected Pokémon into the lead slot; Triangle closes the screen. L1 also closes it.
+- Reordering is saved to the independent party memory-card file, without overwriting the adventure save or achievement archive.
+- The screen shows party capacity and remaining capture capsules. The six-slot limit remains in force.
+- This is the first management slice. Individual stats, moves, status, healing items, party member switching during battle, storage boxes, nicknames, and detailed Pokédex records are planned follow-ups.
+- The current battle prototype still uses a shared HP value and a single basic attack. Party order is saved, but full per-Pokémon battle data is not yet implemented.
