@@ -35,7 +35,7 @@ static char padBuf[256] __attribute__((aligned(64)));
 #define SHOP_VERSION 2
 #define BOND_FILE "mc0:/AIJ_BOND.DAT"
 #define BOND_MAGIC 0x41494231
-#define BOND_VERSION 1
+#define BOND_VERSION 2
 #define REGION_PALLET 0
 #define REGION_ROUTE1 1
 #define REGION_VIRIDIAN 2
@@ -102,11 +102,18 @@ typedef struct { unsigned int magic, version, money, potions, antidotes, food_pa
 typedef struct {
     unsigned int magic;
     unsigned int version;
-    unsigned int party_species[PARTY_CAPACITY];
+    unsigned int individual_id[PARTY_CAPACITY];
     unsigned int bond[PARTY_CAPACITY];
     unsigned int conversation_flags[PARTY_CAPACITY];
     unsigned int wild_trust[8];
 } BondSave;
+typedef struct {
+    unsigned int magic, version;
+    unsigned int party_species[PARTY_CAPACITY];
+    unsigned int bond[PARTY_CAPACITY];
+    unsigned int conversation_flags[PARTY_CAPACITY];
+    unsigned int wild_trust[8];
+} BondSaveV1;
 
 
 typedef struct {
@@ -117,14 +124,14 @@ typedef struct {
     unsigned int caught_mask;
 } DexSave;
 
-static int save_bonds(const unsigned int species[PARTY_CAPACITY], const unsigned int bond[PARTY_CAPACITY], const unsigned int flags[PARTY_CAPACITY], const unsigned int wild_trust[8])
+static int save_bonds(const unsigned int individual_id[PARTY_CAPACITY], const unsigned int bond[PARTY_CAPACITY], const unsigned int flags[PARTY_CAPACITY], const unsigned int wild_trust[8])
 {
     BondSave data;
     int fd, written, i;
     data.magic = BOND_MAGIC;
     data.version = BOND_VERSION;
     for (i = 0; i < PARTY_CAPACITY; ++i) {
-        data.party_species[i] = species[i];
+        data.individual_id[i] = individual_id[i];
         data.bond[i] = bond[i] > 100 ? 100 : bond[i];
         data.conversation_flags[i] = flags[i] & 255u;
     }
@@ -137,18 +144,41 @@ static int save_bonds(const unsigned int species[PARTY_CAPACITY], const unsigned
     return written == (int)sizeof(data);
 }
 
-static int load_bonds(const unsigned int species[PARTY_CAPACITY], unsigned int bond[PARTY_CAPACITY], unsigned int flags[PARTY_CAPACITY], unsigned int wild_trust[8])
+static int load_bonds(const unsigned int individual_id[PARTY_CAPACITY], const unsigned int species[PARTY_CAPACITY], unsigned int bond[PARTY_CAPACITY], unsigned int flags[PARTY_CAPACITY], unsigned int wild_trust[8])
 {
     BondSave data;
+    BondSaveV1 old;
     int fd = open(BOND_FILE, O_RDONLY), received, i;
     if (fd < 0) return 0;
     received = read(fd, &data, sizeof(data));
     close(fd);
-    if (received != (int)sizeof(data) || data.magic != BOND_MAGIC || data.version != BOND_VERSION)
-        return 0;
+
+    if (received == (int)sizeof(old)) {
+        /* Migrate slot-based memories onto the stable IDs in the saved party. */
+        fd = open(BOND_FILE, O_RDONLY);
+        if (fd < 0) return 0;
+        received = read(fd, &old, sizeof(old));
+        close(fd);
+        if (received != (int)sizeof(old) || old.magic != BOND_MAGIC ||
+            old.version != 1) return 0;
+        for (i = 0; i < PARTY_CAPACITY; ++i) {
+            if (old.party_species[i] != species[i] || old.bond[i] > 100 ||
+                old.conversation_flags[i] > 255) return 0;
+            bond[i] = old.bond[i];
+            flags[i] = old.conversation_flags[i];
+        }
+        for (i = 0; i < 8; ++i) {
+            if (old.wild_trust[i] > 100) return 0;
+            wild_trust[i] = old.wild_trust[i];
+        }
+        return save_bonds(individual_id, bond, flags, wild_trust);
+    }
+
+    if (received != (int)sizeof(data) || data.magic != BOND_MAGIC ||
+        data.version != BOND_VERSION) return 0;
     for (i = 0; i < PARTY_CAPACITY; ++i) {
-        if (data.party_species[i] != species[i] || data.bond[i] > 100 || data.conversation_flags[i] > 255)
-            return 0;
+        if (data.individual_id[i] != individual_id[i] || data.bond[i] > 100 ||
+            data.conversation_flags[i] > 255) return 0;
         bond[i] = data.bond[i];
         flags[i] = data.conversation_flags[i];
     }
@@ -1160,8 +1190,8 @@ int main(void)
         capture_balls = 5;
         save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
     }
-    if (!load_bonds(party_species, pokemon_bond, pokemon_memory, wild_trust))
-        save_bonds(party_species, pokemon_bond, pokemon_memory, wild_trust);
+    if (!load_bonds(party_individual_id, party_species, pokemon_bond, pokemon_memory, wild_trust))
+        save_bonds(party_individual_id, pokemon_bond, pokemon_memory, wild_trust);
     friendship_achievement = (achievement_mask & ACH_FRIENDSHIP) ? 1 : 0;
     brock_achievement = (achievement_mask & ACH_BROCK_COMEDY) ? 1 : 0;
     lucy_achievement = (achievement_mask & ACH_LUCY_HEART) ? 1 : 0;
