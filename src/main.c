@@ -1457,6 +1457,14 @@ int main(void)
     padInit(0);
     padPortOpen(0, 0, padBuf);
 
+    /* Diagnostic checkpoint: prove the ELF reached the game before GS graphics setup. */
+    scr_clear();
+    scr_printf("\\n\\nASH INFINITE JOURNEY\\n");
+    scr_printf("PS2 TEST BUILD - STARTUP CHECK\\n");
+    scr_printf("If this text appears, the ELF has launched.\\n");
+    scr_printf("Next: QUANTUM ANGEL graphics test...\\n");
+    DelayThread(1500000);
+
     /* Render the QUANTUM ANGEL graphical PS2 brand ident before the story. */
     draw_quantum_graphics_show();
     scr_clear();
