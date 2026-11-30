@@ -1173,11 +1173,12 @@ static void draw_quantum_graphics_show(void)
     static const int cx[16] = {100,92,71,38,0,-38,-71,-92,-100,-92,-71,-38,0,38,71,92};
     static const int cy[16] = {0,38,71,92,100,92,71,38,0,-38,-71,-92,-100,-92,-71,-38};
 
-    frame.width = 640; frame.height = 448; frame.mask = 0; frame.psm = GS_PSM_32;
+    frame.width = 640; frame.height = (graph_get_region() == GRAPH_MODE_PAL) ? 512 : 448; frame.mask = 0; frame.psm = GS_PSM_32;
     frame.address = graph_vram_allocate(frame.width,frame.height,frame.psm,GRAPH_ALIGN_PAGE);
     z.enable = 0; z.address = 0; z.mask = 0; z.zsm = 0;
     packet = packet_init(512,PACKET_NORMAL);
-    if (!packet || frame.address == GRAPH_VRAM_INVALID) return;
+    if (frame.address < 0) return;
+    if (!packet) { graph_vram_free(frame.address); return; }
 
     dma_channel_initialize(DMA_CHANNEL_GIF,NULL,0);
     dma_channel_fast_waits(DMA_CHANNEL_GIF);
@@ -1195,7 +1196,7 @@ static void draw_quantum_graphics_show(void)
         int pulse = 2 + ((f / 5) % 10);
         dma_wait_fast();
         q = packet->data;
-        q = draw_clear(q,0,0,0,640,448,0,0,0);
+        q = draw_clear(q,0,0,0,640,(float)frame.height,0,0,0);
 
         /* A sparse moving starfield, restrained to cool Aurora tones. */
         if (phase >= 1) {
@@ -1458,6 +1459,14 @@ int main(void)
 
     /* Render the QUANTUM ANGEL graphical PS2 brand ident before the story. */
     draw_quantum_graphics_show();
+    scr_clear();
+    scr_printf("\\n\\n\\n");
+    scr_printf("             QUANTUM ANGEL\\n");
+    scr_printf("                   INFINITY\\n\\n");
+    scr_printf("       INFINITE WORLDS. ONE SYSTEM.\\n");
+    scr_printf("          A TJ NORTHEAST CREATION\\n");
+    scr_printf("             PS2 TEST EDITION\\n");
+    DelayThread(1500000);
     scr_clear();
 
     /* Short, controller-advanced opening sequence. */
