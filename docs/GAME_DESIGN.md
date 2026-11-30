@@ -12,6 +12,20 @@ The project has two distinct scopes:
 
 The PS2 Edition is not expected to contain every feature planned for modern platforms. It is a foundation and proof of concept, not a hardware-equivalent port of the complete modern game.
 
+## QUANTUM ANGEL startup identity
+
+The game's own startup identity appears immediately after the platform BIOS hands control to the game. On PS2, the PlayStation boot logo is produced by the BIOS before the ELF runs, so an ordinary game executable cannot replace that system-level screen. Compatible emulators may offer a setting to skip or hide the BIOS intro.
+
+Planned identity sequence:
+1. A single point of light appears on black.
+2. The point pulses faster, gathering smaller sparks.
+3. The sparks expand into a rotating galaxy and luminous nebula.
+4. The galaxy resolves into the QUANTUM ANGEL infinity mark, wings, and halo.
+5. The finished mark appears with the Aurora-inspired glow and a subtle hidden maple leaf.
+6. The identity fades into the Ash Infinite Journey opening cinematic.
+
+The PS2 text-mode prototype currently stages this as a short ASCII/text animation. The finished presentation requires a graphical renderer, original logo artwork, animation, and audio. Keep the logo legible and dignified; avoid a rainbow finish. The intended finish is luminous white with restrained Aurora colour and the maple leaf as a quiet detail.
+
 ## Initial story and content timeline: Kanto through Hoenn
 
 For the first planned story scope, begin at the start of the Pokémon anime and follow Ash's journey through the Hoenn era. This is the initial content boundary for the PS2 Edition's regional roster and story planning.
