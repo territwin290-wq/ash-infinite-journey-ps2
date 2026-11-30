@@ -1414,3 +1414,7 @@ The PS2 startup flow now begins with a four-panel text-cinematic introducing the
 New Journey resets the active campaign's story/world/party/supply records to the Pallet Town starting state while leaving the separate achievement archive intact. Continue Journey is available only when a valid adventure save was loaded. Options currently displays a control and presentation preview; audio, display configuration, and graphical settings are not implemented yet.
 
 This is a functional PS2 text-mode presentation prototype. It does not yet contain rendered character animation, voice acting, music playback, or a 3D camera sequence. The modern editions can expand the same scene beats into fully staged cinematic sequences and a richer animated title environment.
+
+
+## Battle control refinement
+PS2 directional dodge input is edge-triggered. A new D-pad press issues one dodge command; holding a direction does not continuously retrigger the action. This supports readable timing for enemy attacks and future visible repositioning.
