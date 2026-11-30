@@ -778,6 +778,42 @@ These works can inspire optional themed locations, festival details, background 
 - **Modern editions:** May support a larger licensed crossover hub, richer guest schedules, conversations, animations, and optional crossover storylines if rights and production resources allow.
 - All crossover content remains optional and offline-capable where practical. The core adventure must not depend on a third-party license remaining active.
 
+## Anime Multiverse Festival
+
+The Anime Multiverse Festival is an optional, recurring crossover celebration and tribute hub. It brings together licensed guest characters from the anime inspiration list when the required permissions are secured, while keeping the Pokémon adventure fully playable without crossover content.
+
+### Festival grounds and activities
+- Create a dedicated festival district or special event island with themed stages, a central plaza, food stalls, market booths, gardens, friendly activity areas, photo spots, and creator-appreciation exhibits.
+- Give the festival a lively daily rhythm: guests arrive, wander, browse, chat, watch performances, take part in activities, rest, and leave. Important guests may have recognizable routines and optional conversations.
+- Include rotating decorations, seasonal themes, regional food stalls, performances, contests, demonstrations, friendly tournaments, scavenger hunts, trivia activities, and cooperative community challenges.
+- Allow Ash, companions, and the custom trainer to attend together. Friends and Pokémon can react to the festival, take photos, meet guests, and remember memorable encounters.
+- Team Rocket may attempt absurd festival schemes, disguises, stage acts, or gadget stunts. Their plans can create optional comedic incidents, with outcomes that vary rather than repeating one scripted gag.
+- Festival activities should emphasize friendly participation and discovery. Combat challenges are opt-in, safely staged, and never force guests into out-of-character hostility.
+
+### Guest interactions and crossover moments
+- With appropriate licenses, guests appear as their recognizable animated selves and retain approved designs, personalities, names, signature details, and voices where separately authorized.
+- Guests can talk with one another, Ash, companions, and visitors. Conversations may produce amusing culture clashes, shared interests, friendly rivalries, teamwork, and small optional quests.
+- Build short authored crossover scenes that respect each character's established personality while making clear these are non-canon festival encounters.
+- Use licensed character interactions only within the scope and duration of the relevant agreements. Keep the festival modular so content can be removed or replaced if a license expires.
+- The proposed Akira Toriyama-inspired robot tribute mascot and Eiichiro Oda-inspired fish-head tribute mascot may host creator-appreciation activities only if the relevant name, likeness, avatar, and design permissions are secured. Otherwise use distinct original mascots and do not imply creator participation or endorsement.
+
+### Rewards and progression
+- Offer festival souvenirs, decorative items, clothing inspired by original festival themes, recipes, photo frames, badges, and keepsakes.
+- Rewards should be cosmetic, social, or convenience-focused. No exclusive power advantage or required main-story progression.
+- Maintain a festival journal with discovered guests, completed activities, photos, conversations, and memorable moments, subject to platform storage limits.
+- Returning visits can feature new decorations, guest rotations, side stories, and community activities without requiring online connectivity.
+
+### Accessibility, rights, and offline design
+- Provide options to reduce crowd density, visual effects, timed challenges, and audio intensity.
+- Make key festival activities replayable and avoid missable rewards tied to a single real-world date.
+- The festival and its core activities should work offline. Online events may add optional rotations but must not be required.
+- Clearly label authorized crossovers and creator tributes. Credits and disclaimers must be accurate and must not imply endorsement.
+- Until written permissions are secured, use only original non-infringing guest characters, mascots, music, dialogue, logos, and visual designs. A tribute or fan-project label is not a substitute for licensing.
+
+### Platform scale
+- **PS2 Edition:** Treat the festival as a compact showcase area with a small number of authored activities, low crowd counts, simple NPC routines, and original tribute-inspired content unless specific licenses are secured.
+- **Modern editions:** Expand to a larger explorable festival district, more guests and activities, richer schedules, photo tools, crowd simulation, and optional rotating content, subject to licensing and performance budgets.
+
 ## Online features, designed as optional modules
 - Online identity/profile and player display name.
 - Friend codes and presence.
