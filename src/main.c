@@ -172,24 +172,24 @@ static void draw_achievement_archive(unsigned int mask, int save_ok, int comedy_
 static void draw_achievement_room(unsigned int mask, int selection, int comedy_count)
 {
     scr_clear();
-    scr_printf("ASH INFINITE JOURNEY - YOUR ACHIEVEMENT ROOM\\n");
-    scr_printf("=============================================\\n\\n");
-    scr_printf("        [ TROPHY SHELF ]       [ PHOTO WALL ]\\n");
-    scr_printf("          _________              | | | |\\n");
-    scr_printf("         |  %s  |             | A B |\\n", (mask & ACH_FRIENDSHIP) ? "BOND" : "....");
-    scr_printf("         |_________|             |___|\\n\\n");
-    scr_printf("DISPLAY CASES\\n");
-    scr_printf("%s Story & Friendship: %s\\n", selection == 0 ? ">" : " ", (mask & ACH_FRIENDSHIP) ? "A Bond Begins" : "Awaiting first milestone");
-    scr_printf("%s Brock's Comedy Shelf: %s\\n", selection == 1 ? ">" : " ", (mask & ACH_BROCK_COMEDY) ? "Love Is Complicated" : "Empty for now");
-    scr_printf("%s Lucy's Keepsake: %s\\n", selection == 2 ? ">" : " ", (mask & ACH_LUCY_HEART) ? "The Heart Behind the Smile" : "A space reserved");
-    scr_printf("%s Hidden Discoveries: %s\\n", selection == 3 ? ">" : " ", (mask & ACH_BROCK_NOT_AGAIN) ? "Brock, Not Again!" : "Mystery display");
-    scr_printf("\\nBrock incidents remembered: %d\\n", comedy_count);
-    if (selection == 0) scr_printf("A framed memory of a friendship's beginning.\\n");
-    else if (selection == 1) scr_printf("A little plaque reads: 'Here we go again...'\\n");
-    else if (selection == 2) scr_printf("A quiet keepsake from the Battle Pike.\\n");
-    else scr_printf("Something is hidden behind the velvet curtain.\\n");
-    scr_printf("\\nSQUARE: Inspect next display | TRIANGLE: Leave room\\n");
-    scr_printf("Prototype room layout. Furnishing and visitor AI are future work.\\n");
+    scr_printf("ASH INFINITE JOURNEY - YOUR ACHIEVEMENT ROOM\n");
+    scr_printf("=============================================\n\n");
+    scr_printf("        [ TROPHY SHELF ]       [ PHOTO WALL ]\n");
+    scr_printf("          _________              | | | |\n");
+    scr_printf("         |  %s  |             | A B |\n", (mask & ACH_FRIENDSHIP) ? "BOND" : "....");
+    scr_printf("         |_________|             |___|\n\n");
+    scr_printf("DISPLAY CASES\n");
+    scr_printf("%s Story & Friendship: %s\n", selection == 0 ? ">" : " ", (mask & ACH_FRIENDSHIP) ? "A Bond Begins" : "Awaiting first milestone");
+    scr_printf("%s Brock's Comedy Shelf: %s\n", selection == 1 ? ">" : " ", (mask & ACH_BROCK_COMEDY) ? "Love Is Complicated" : "Empty for now");
+    scr_printf("%s Lucy's Keepsake: %s\n", selection == 2 ? ">" : " ", (mask & ACH_LUCY_HEART) ? "The Heart Behind the Smile" : "A space reserved");
+    scr_printf("%s Hidden Discoveries: %s\n", selection == 3 ? ">" : " ", (mask & ACH_BROCK_NOT_AGAIN) ? "Brock, Not Again!" : "Mystery display");
+    scr_printf("\nBrock incidents remembered: %d\n", comedy_count);
+    if (selection == 0) scr_printf("A framed memory of a friendship's beginning.\n");
+    else if (selection == 1) scr_printf("A little plaque reads: 'Here we go again...'\n");
+    else if (selection == 2) scr_printf("A quiet keepsake from the Battle Pike.\n");
+    else scr_printf("Something is hidden behind the velvet curtain.\n");
+    scr_printf("\nSQUARE: Inspect next display | TRIANGLE: Leave room\n");
+    scr_printf("Prototype room layout. Furnishing and visitor AI are future work.\n");
 }
 
 static int clamp(int value, int minimum, int maximum)
@@ -206,6 +206,7 @@ static char world_tile(int x, int z)
 {
     if (x == 10 && z == 2) return 'C'; /* Church */
     if (x == 10 && z == 5) return 'P'; /* Plaza */
+    if (x == 16 && z == 2) return 'N'; /* Pokemon Center */
     if (x == 4 && z == 4) return 'H';  /* House */
 
     if ((x == 3 && z == 2) || (x == 4 && z == 2) ||
@@ -225,7 +226,7 @@ static char world_tile(int x, int z)
 static int is_blocked(int x, int z)
 {
     char tile = world_tile(x, z);
-    return tile == 'C' || tile == 'P' || tile == 'H' ||
+    return tile == 'C' || tile == 'P' || tile == 'H' || tile == 'N' ||
            tile == 'T' || tile == '~';
 }
 
@@ -237,11 +238,15 @@ static const char *nearby_landmark(int player_x, int player_z)
 
     if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
         (player_z == 5 && (player_x == 9 || player_x == 11)))
-        return "Village Plaza";
+        return "Plaza";
+
+    if ((player_x == 16 && (player_z == 1 || player_z == 3)) ||
+        (player_z == 2 && (player_x == 15 || player_x == 17)))
+        return "Pokemon Center";
 
     if ((player_x == 4 && (player_z == 3 || player_z == 5)) ||
         (player_z == 4 && (player_x == 3 || player_x == 5)))
-        return "Village House";
+        return "House";
 
     return 0;
 }
@@ -258,8 +263,10 @@ static const char *interact_with_landmark(int player_x, int player_z)
 
     if (landmark[0] == 'C')
         return "A quiet chapel. The village feels peaceful here.";
-    if (landmark[0] == 'V')
+    if (landmark[0] == 'P')
         return "The village plaza. A good place to meet neighbours.";
+    if (landmark[0] == 'N')
+        return "The Pokemon Center. Your team can rest and recover here.";
     return "A little village home. Someone may be inside.";
 }
 
@@ -411,9 +418,9 @@ static void draw_world(int player_x, int player_z, int connected,
                lucy_achievement ? "earned" : "locked");
     scr_printf("Brock comedy memories: %d | Lucy bond chapter: %d/4\n", brock_comedy_count, lucy_relationship + 1);
     scr_printf("Friendship memory recorded: %s\n", friendship_memory ? "Yes" : "Not yet");
-    scr_printf("Battle memories: %d victories | %d safe retreats\n", battle_victories, battle_escapes);
+    scr_printf("Battle HP: %d/10 | %d victories | %d safe retreats\n", player_hp, battle_victories, battle_escapes);
     scr_printf("Memory card: %s\n", save_available ? "Save loaded/written" : "No valid save yet");
-    scr_printf("Map: C church, P plaza, S supply stand, H home, T trees, ~ pond, g tall grass\n");
+    scr_printf("Map: C chapel, P plaza, S supply stand, H home, N Pokemon Center, T trees, ~ pond, g tall grass\n");
     scr_printf("Movement: %s\n", sprinting ? "Fast" : "Walking");
     scr_printf("Village trust: %d | Neighbour helped: %s\n",
                village_trust, helped_villager ? "Yes" : "No");
@@ -639,7 +646,7 @@ int main(void)
                 }
 
                 if (!achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
-                    if (nearby_landmark(player_x, player_z) && nearby_landmark(player_x, player_z)[0] == 'V') {
+                    if (nearby_landmark(player_x, player_z) && nearby_landmark(player_x, player_z)[0] == 'P') {
                         if (!helped_villager) {
                             pending_choice = 1;
                             message = declined_villager ?
@@ -651,6 +658,9 @@ int main(void)
                     } else if (nearby_landmark(player_x, player_z) && nearby_landmark(player_x, player_z)[0] == 'H') {
                         achievement_room = 1;
                         room_selection = 0;
+                    } else if (nearby_landmark(player_x, player_z) && nearby_landmark(player_x, player_z)[0] == 'N') {
+                        player_hp = 10;
+                        message = "Your Pokemon are fully rested. HP restored to 10.";
                     } else if (world_tile(player_x, player_z) == 'g') {
                         in_battle = 1;
                         player_hp = 10;
