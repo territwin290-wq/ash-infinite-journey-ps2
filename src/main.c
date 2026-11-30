@@ -1882,6 +1882,7 @@ int main(void)
                         } else {
                         trainer_battle = 1;
                         in_battle = 1;
+                        wild_poisoned = 0;
                         wild_species_id = 2;
                         wild_hp = pokemon_max_hp(wild_species_id);
                         dex_seen |= 1u << (wild_species_id - 1);
@@ -1911,6 +1912,7 @@ int main(void)
                             message = "Your lead Pokemon is exhausted. Visit a Pokemon Center before entering tall grass again.";
                         } else {
                         in_battle = 1;
+                        wild_poisoned = 0;
                         if (region == REGION_FOREST) {
                             int encounter_roll = battle_victories + battle_escapes + party_count;
                             wild_species_id = ((encounter_roll + 1) % 5 == 0) ? 1 :
@@ -1973,6 +1975,10 @@ int main(void)
                     pokemon_memory[0] |= 128u;
                     save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                     message = "Opponent attacks! Move, dodge, or prepare a counter!";
+                }
+                if (wild_poisoned && wild_hp > 1) {
+                    wild_hp--;
+                    message = "Poison saps the opponent's strength!";
                 }
                 if (player_hp <= 0) {
                     player_hp = 0;
