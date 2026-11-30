@@ -924,3 +924,50 @@ The PS2 build and modern editions may use different rendering, input, memory, an
 The PS2 has limited memory, CPU/GPU performance, storage, and network bandwidth. Keep its prototype deliberately compact. Modern editions can support richer systems but still need platform-specific optimization. Network features must remain optional and fail gracefully so the offline campaign remains playable.
 
 Use original placeholder creatures and art until all necessary intellectual-property permissions are secured. A commercial release using Pokémon or other third-party protected material requires the appropriate licenses.
+
+
+## Emotional moments, anime-inspired cutscenes, and scene achievements
+
+The game preserves the emotional range of the Pokémon anime: joyful, funny, tender, romantic, hopeful, frightening, sad, bittersweet, courageous, and comforting moments. These are authored story events, not random mood labels or achievement farming.
+
+### Scene identity and presentation
+- Give important emotional scenes a memorable scene title, often using the episode title when recreating an authorized story moment, or an original emotion-led title for new scenes.
+- Example tribute reference: **Pikachu's Goodbye** is the emotional farewell episode/scene reference. Preserve the core feeling of friendship, the possibility of separation, the characters' hesitation, and the warmth of their bond.
+- Other original scene-title examples: **The Promise to Return**, **A Friend's Embrace**, **A Heartfelt Confession**, **Laughter After the Storm**, **When the Lights Go Out**, and **Together Again**.
+- Scene titles and achievement names should be distinct where useful, but should reinforce the same emotional identity.
+- Cutscenes use character expressions, body language, pauses, camera framing, environmental sound, music, and dialogue pacing to let the moment breathe.
+- Do not interrupt an emotional climax with a loud achievement banner, tutorial, menu, or unrelated gameplay prompt. Award the achievement quietly during the scene or display it after the scene ends.
+- Provide subtitles, dialogue speed options, audio controls, camera/flash accessibility options, and a way to review unlocked scenes in a memory album where technically supported.
+- Use original music and sound for the project unless licensed music is available. Do not copy anime recordings, scripts, soundtrack arrangements, or footage without permission.
+
+### Emotional categories and event examples
+- **Happy / joyful:** reunions, celebrations, first victories, shared meals, Pokémon playing, a town festival, a surprise gift.
+- **Sad / grieving:** farewells, a lost opportunity, a character's difficult memory, memorials, a companion needing comfort. Handle sensitively and avoid making grief a cheap reward mechanic.
+- **Romantic / affectionate:** age-appropriate, consensual, character-led affection between appropriate adult human characters, including tender conversations, mutual support, anniversaries, and confessions. Friendship and non-romantic bonds remain equally meaningful. No sexual content involving minors or Pokémon.
+- **Friendship / family:** promises, reconciliation, protection, trust earned, a Pokémon choosing to stay, family milestones.
+- **Funny / light-hearted:** Team Rocket mishaps, playful misunderstandings, friendly teasing, unexpected Pokémon antics.
+- **Courage / tension / relief:** standing up for someone, facing danger, overcoming fear, and the calm after a crisis.
+- **Hope / wonder:** discoveries, first journeys, new beginnings, stargazing, rare Pokémon encounters, and dreams shared.
+
+### Achievements for experiencing scenes
+- Achievements can recognize experiencing a meaningful scene or completing its story conditions, for example **Pikachu's Goodbye**, **A Promise Kept**, **A Warm Welcome Home**, **A Heartfelt Confession**, or **Laughter After the Storm**.
+- For a pure viewing achievement, unlock it when the player reaches the intended scene conclusion, not for skipping through dialogue or repeatedly replaying it.
+- Some scenes can have separate outcome achievements when player choices genuinely change the result; do not require one specific emotional response or moral choice.
+- Achievements are optional recognition, not a score for happiness, romance, grief, or relationships. Never punish players for missing an optional scene.
+- Avoid duplicate or grindable awards for replaying the same cutscene. Scene replay in the memory album does not repeatedly grant the achievement.
+- The journal/memory album records the scene title, when and where it occurred, the characters present, and a short spoiler-aware summary. Player choices and prior relationships may alter dialogue, staging, or outcome.
+- Some moments are missable because the world moves on, but provide fair hints and a journal trail; core story comprehension must not depend on obscure timing.
+
+### Player agency and emotional continuity
+- Emotional scenes should arise from established relationships, remembered actions, story events, and character personalities. Do not force romance or assume every bond becomes romantic.
+- Characters may initiate meaningful moments themselves: a Pokémon may seek comfort, a friend may arrange a surprise, a companion may request a private conversation, or a rival may offer a sincere apology.
+- A scene can be different on a replay or alternate save if earlier choices changed trust, promises, team membership, or who was present.
+- Keep the emotional tone consistent with the moment. A farewell should have room for silence and tenderness; a comedy scene should not be undercut by a serious achievement pop-up.
+- The player can choose whether to watch optional extended scenes where appropriate, but essential story context remains accessible.
+- The game remembers important moments so characters can refer to them later naturally.
+
+### Platform implementation
+- **PS2 Edition:** small set of authored, compact cutscenes; scene flags; simple relationship conditions; short original music cues and dialogue; achievement-like milestones tracked in the local save/journal where feasible. The PS2 prototype currently has no completed save system or platform achievement integration, so these are future implementation milestones, not current features.
+- **Modern editions:** richer animation, facial/body performance, branching scene variations, voice/subtitle options, memory album, platform achievement integration where supported, and persistent event history.
+- Offline campaign scenes and their unlock conditions must work without an online connection. Platform account achievements may require the platform's own services.
+- Licensed episode recreations, character designs, dialogue, music, and exact episode titles require rights-holder permission. Until licensed, use original scenes and clearly original wording/designs; a tribute intention alone does not grant rights.
