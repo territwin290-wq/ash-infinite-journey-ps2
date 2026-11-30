@@ -58,3 +58,7 @@ The PS2 prototype now includes a Kanto Pokédex screen on R2, with separate seen
 
 ### Species-specific battle prototype
 The PS2 battle loop now uses species-specific prototype HP and attack values, supports Pikachu's Thunder Shock on Cross, basic attacks on Square, and L1 party-lead switching during an encounter. Pokémon Center healing uses the active species' maximum HP. These are early battle values, not the final type/PP/status/experience system. Trainer battles and route-specific trainer teams remain upcoming work.
+
+
+### First route trainer encounter
+Route 1 now has a trainer marker that starts a Pidgey trainer battle. Trainer-owned Pokémon cannot be captured, and the encounter uses the same species-specific battle stats, moves, and party switching as wild battles. This is a repeatable prototype trainer; named teams, persistent defeat flags, rewards, and additional anime-placed trainers remain future work.
