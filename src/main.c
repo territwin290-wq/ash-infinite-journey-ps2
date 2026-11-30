@@ -974,8 +974,10 @@ static void draw_world(int region, int player_x, int player_z, int connected,
         int active_species = (int)party_species[0];
         scr_printf("Wild encounter: %s (%d/%d HP)\n", pokemon_name(wild_species_id), wild_hp, pokemon_max_hp(wild_species_id));
         scr_printf("Active: %s (%d/%d HP)\n", pokemon_name(active_species), player_hp, pokemon_max_hp(active_species));
-        scr_printf("SQUARE: attack | CROSS: special | CIRCLE: capsule | L1: Potion/switch | TRIANGLE: flee\\n");
-        scr_printf("D-pad: dodge | SELECT: choose strategy | R1: issue strategy command\\n");
+        scr_printf("SQUARE: attack | CROSS: special | CIRCLE: capsule | L1: Potion/switch | TRIANGLE: flee
+");
+        scr_printf("D-pad: dodge | SELECT: choose strategy | R1: issue strategy command
+");
     }
     scr_printf("Battle victories: %d | Safe retreats: %d\n", battle_victories, battle_escapes);
     scr_printf("Memory card: %s\n", save_available ? "Save loaded/written" : "No valid save yet");
@@ -1595,7 +1597,7 @@ int main(void)
         } else { enemy_clock = 0; dodge_ticks = 0; }
 
         if (conversation_screen) {
-            draw_conversation(conversation_target,conversation_selection,friendship_memory,village_trust,conversation_target==2?berries:food_packs,conversation_target==2?(unsigned int)wild_species_id:party_species[0],message);
+            draw_conversation(conversation_target,conversation_selection,friendship_memory,village_trust,conversation_target==2?berries:food_packs,conversation_target==2?(unsigned int)wild_species_id:party_species[0],pokemon_bond[0],conversation_target==2?wild_trust[wild_species_id]:0,pokemon_temperament(conversation_target==2?wild_species_id:(int)party_species[0]),message);
         } else if (craft_screen) {
             scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\n==============================\n\n");
             scr_printf("%s Potion: 2 herbs + 1 berry\n",craft_selection==0?">":" ");
