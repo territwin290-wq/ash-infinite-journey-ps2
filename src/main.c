@@ -522,8 +522,7 @@ int main(void)
                         declined_villager = 1;
                         pending_choice = 0;
                         save_available = save_game(helped_villager, declined_villager,
-                            village_trust, friendship_achievement, brock_achievement,
-                            lucy_achievement, lucy_relationship, brock_comedy_count,
+                            village_trust, lucy_relationship, brock_comedy_count,
                             friendship_memory, battle_victories, battle_escapes);
                         message = save_available ?
                             "You politely declined. Your choice was saved." :
@@ -556,8 +555,7 @@ int main(void)
                         in_battle = 0;
                         battle_escapes = clamp(battle_escapes + 1, 0, 9999);
                         save_available = save_game(helped_villager, declined_villager,
-                            village_trust, friendship_achievement, brock_achievement,
-                            lucy_achievement, lucy_relationship, brock_comedy_count,
+                            village_trust, lucy_relationship, brock_comedy_count,
                             friendship_memory, battle_victories, battle_escapes);
                         message = save_available ?
                             "You safely retreated. The choice is remembered." :
