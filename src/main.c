@@ -242,7 +242,7 @@ static const char *nearby_landmark(int player_x, int player_z)
 
     if ((player_x == 16 && (player_z == 1 || player_z == 3)) ||
         (player_z == 2 && (player_x == 15 || player_x == 17)))
-        return "Pokemon Center";
+        return "Nurse Center";
 
     if ((player_x == 4 && (player_z == 3 || player_z == 5)) ||
         (player_z == 4 && (player_x == 3 || player_x == 5)))
