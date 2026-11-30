@@ -100,3 +100,7 @@ The conversation panel now displays a species-authored favourite food or comfort
 
 ### Pokémon event memories
 Partner Pokémon now record compact memories of shared milestones: winning a battle, becoming the active party lead, sharing a travel snack, and facing a difficult moment together. Battle victories add a small bond increase. Party reorder and battle lead rotation carry bond and memory data with the Pokémon, and newly caught partners start with a fresh record. This is still a prototype: duplicate Pokémon of the same species need stable individual IDs before the game can support complete independent life histories.
+
+
+### Stable individual Pokémon IDs
+Each party Pokémon now receives a unique persistent identity, even when two share the same species. IDs are saved, assigned to new captures, preserved through party rearrangement and battle lead rotation, and displayed with a personality variation in partner conversations. Existing version 1 party saves migrate to the new format while retaining their roster and capture-ball count. This is the foundation for future nicknames and truly independent histories; the bond save still needs a later identity-keyed upgrade for full duplicate-species separation.
