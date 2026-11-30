@@ -215,7 +215,8 @@ static void draw_shop(int selection, int money, int balls, int potions, int anti
     scr_printf("Wallet: P %d\n", money);
     scr_printf("Choose supplies for your journey and home:\n\n");
     for (i = 0; i < 7; ++i)
-        scr_printf("%s %-21s %s\n", selection == i ? ">" : " ", shop_item_name(i), i==6 ? "OPEN" : "P (see price)");
+        if (i == 6) scr_printf("%s %-21s OPEN\\n", selection==i?">":" ",shop_item_name(i));
+        else scr_printf("%s %-21s P %d\\n",selection==i?">":" ",shop_item_name(i),shop_item_price(i));
     scr_printf("\nYOUR BAG / SUPPLIES\n");
     scr_printf("Poke Balls: %d | Potions: %d | Antidotes: %d\n", balls, potions, antidotes);
     scr_printf("Food packs: %d | Hygiene kits: %d | Home crates: %d\n", food, hygiene, home_crates);
@@ -1038,7 +1039,7 @@ int main(void)
                         shop_screen = 0;
                         message = "You leave the Poke Mart with your purchases safely packed.";
                     } else if (square_pressed) {
-                        shop_selection = (shop_selection + 1) % 6;
+                        shop_selection = (shop_selection + 1) % 7;
                     } else if(cross_pressed && shop_selection==6){craft_screen=1;craft_selection=0;message="Choose a recipe from the crafting book.";
                     } else if (cross_pressed) {
                         int price = shop_item_price(shop_selection);
@@ -1059,7 +1060,7 @@ int main(void)
                             else if (shop_selection == 3) food_packs++;
                             else if (shop_selection == 4) hygiene_kits++;
                             else home_crates++;
-                            save_shop(money, potions, antidotes, food_packs, hygiene_kits, home_crates);
+                            save_shop(money, potions, antidotes, food_packs, hygiene_kits, home_crates, berries, herbs, fiber, wood, mushrooms, ore);
                             save_party(party_count, party_species, capture_balls);
                             message = "Purchase complete. Your wallet and supply bag have been saved.";
                         }
@@ -1206,6 +1207,16 @@ int main(void)
                             wild_hp = 0;
                             in_battle = 0;
                             battle_victories = clamp(battle_victories + 1, 0, 9999);
+                            money = clamp(money + (trainer_battle ? 100 : 20), 0, 999999);
+                            berries = clamp(berries + 1, 0, 999);
+                            if (wild_species_id >= 4) herbs = clamp(herbs + 1, 0, 999);
+                            if (wild_species_id == 2 || wild_species_id == 4 || wild_species_id == 5) fiber = clamp(fiber + 1, 0, 999);
+                            if (region == REGION_FOREST) {
+                                mushrooms = clamp(mushrooms + 1, 0, 999);
+                                wood = clamp(wood + 1, 0, 999);
+                            }
+                            if (trainer_battle) ore = clamp(ore + 1, 0, 999);
+                            save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
                             save_available = save_game(helped_villager, declined_villager,
                                 village_trust, lucy_relationship, brock_comedy_count,
                                 friendship_memory, battle_victories, battle_escapes);
@@ -1232,6 +1243,16 @@ int main(void)
                             wild_hp = 0;
                             in_battle = 0;
                             battle_victories = clamp(battle_victories + 1, 0, 9999);
+                            money = clamp(money + (trainer_battle ? 100 : 20), 0, 999999);
+                            berries = clamp(berries + 1, 0, 999);
+                            if (wild_species_id >= 4) herbs = clamp(herbs + 1, 0, 999);
+                            if (wild_species_id == 2 || wild_species_id == 4 || wild_species_id == 5) fiber = clamp(fiber + 1, 0, 999);
+                            if (region == REGION_FOREST) {
+                                mushrooms = clamp(mushrooms + 1, 0, 999);
+                                wood = clamp(wood + 1, 0, 999);
+                            }
+                            if (trainer_battle) ore = clamp(ore + 1, 0, 999);
+                            save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
                             save_available = save_game(helped_villager, declined_villager,
                                 village_trust, lucy_relationship, brock_comedy_count,
                                 friendship_memory, battle_victories, battle_escapes);
@@ -1285,7 +1306,7 @@ int main(void)
                 next_x = clamp(next_x, 0, MAP_WIDTH - 1);
                 next_z = clamp(next_z, 0, MAP_HEIGHT - 1);
 
-                if (!dex_screen && !party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(region, next_x, next_z)) {
+                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(region, next_x, next_z)) {
                     player_x = next_x;
                     player_z = next_z;
                     if (changed_region) save_world(region, player_x, player_z);
@@ -1299,7 +1320,7 @@ int main(void)
                     party_selection = 0;
                 }
 
-                if (!dex_screen && !party_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && r2_pressed) {
+                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && r2_pressed) {
                     dex_screen = 1;
                     dex_selection = 0;
                 }
@@ -1308,14 +1329,14 @@ int main(void)
                     achievement_screen = 1;
                 }
 
-                if (!party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice &&
+                if (!party_screen && !shop_screen && !craft_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice &&
                     (select_pressed || start_pressed || r1_pressed)) {
                     scene_active = 1;
                     scene_step = 0;
                     scene_type = select_pressed ? 0 : (start_pressed ? 1 : 2);
                 }
 
-                if (!dex_screen && !party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
+                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
                     if (region == REGION_PALLET && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'P') {
                         if (!helped_villager) {
                             pending_choice = 1;
