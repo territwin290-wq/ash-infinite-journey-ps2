@@ -120,3 +120,6 @@ Startup now presents a four-step text cinematic, followed by an animated title s
 
 ### Battle input refinement
 Directional dodge commands are now edge-triggered: a dodge is issued when a D-pad direction is newly pressed, rather than repeatedly while a direction is held. This prevents idle battle frames from accidentally issuing dodge commands and makes the timed opponent-action window easier to read.
+
+### Region-aware field objectives
+The PS2 exploration HUD now gives a short field objective for each connected Kanto area: help the neighbour in Pallet Town, meet the Route 1 trainer, visit Viridian City's Center and Mart, explore Route 2, and discover Pokemon in Viridian Forest. The map legend also identifies the Route 1 trainer marker. These prompts guide exploration without forcing a single order for optional encounters.
