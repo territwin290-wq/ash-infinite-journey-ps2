@@ -86,3 +86,9 @@ The PS2 prototype now has a basic conversation menu outside battle. Triangle ope
 This is an authored text-menu foundation, not natural-language AI or microphone support. Context-aware dialogue, a larger NPC roster, wild-Pokemon approach behaviour, richer individual memories, and optional spoken conversations remain planned work.
 
 Wild Pokemon can also be approached outside battle: stand in tall grass and press Square to observe, speak gently, offer a berry, or leave them in peace. Circle continues to start a battle encounter. Berry offerings consume one gathered berry. Partner Pokemon have initial species-specific reactions for Pikachu, Pidgey and Rattata; broader personality and memory systems are still planned.
+
+
+### Pokemon personality, bond and memory prototype
+A separate versioned `AIJ_BOND.DAT` save now tracks a bond score and compact conversation-memory flags for each party slot, plus species-level trust for wild Pokemon. Respectful conversation raises trust gradually; offering a berry gives a larger increase and consumes the berry. The current lead Pokemon also gains bond from conversations, and the screen shows a starter temperament label such as Bold and loyal or Alert and curious.
+
+This is an early foundation: temperament labels are authored by species, and wild trust is currently shared by species rather than saved for each individual wild Pokemon. Distinct likes, dislikes, fears, favourite foods, deeper event memories, and identity-safe tracking through party rearrangement remain future work.
