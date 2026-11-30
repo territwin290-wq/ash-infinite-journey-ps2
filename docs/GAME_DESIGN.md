@@ -1361,7 +1361,7 @@ The conversation panel now shows an authored preference and activity style for t
 
 Kind conversation and partner interaction now add small bond gains and record which of the four conversation topics were selected. Sharing a snack adds a slightly larger gain. Offering a berry to a wild Pokemon consumes one berry and raises that species' trust. These are starter rules, not a complete simulation of appetite or emotion: the preference labels are authored by species, snack effects are not yet ingredient-specific, and the same species-level wild trust applies to every wild individual of that species.
 
-Next engineering steps include per-individual personality seeds, actual favourite/disliked food reactions, fear and comfort triggers, weather and habitat responses, memory of specific player actions, and bond migration tied to stable Pokemon identities rather than party slots. No Pokemon should be forced to accept food, touch, training or company.
+Next engineering steps include per-individual personality seeds, actual favourite/disliked food reactions, fear and comfort triggers, weather and habitat responses, memory of specific player actions, and bond migration tied to stable Pokemon identities. No Pokemon should be forced to accept food, touch, training or company.
 
 
 ## Pokémon event memories and identity continuity
@@ -1380,3 +1380,12 @@ The PS2 party save has been upgraded to version 2 with a unique persistent ID fo
 Existing version 1 party saves are migrated by assigning IDs to the existing roster, preserving the saved species and capture-ball count. The conversation panel now displays the partner's individual ID and a deterministic personality variation, so same-species partners can begin to feel distinct.
 
 This is the foundation for independent personal histories and later nickname, likes/dislikes, fears, growth, and storage support. Personality variations are currently generated from the ID and species rather than fully simulated; the existing bond/memory save is still position/species-based and needs a future identity-keyed migration before duplicate Pokémon can retain completely independent relationship histories through every roster/storage operation.
+
+
+## Identity-keyed bond and memory records
+
+The bond save is now version 2 and stores each party member's bond score and event-memory flags against its stable individual ID, rather than relying on species or the current party slot. Two Pikachu can therefore hold separate relationship progress and memories. Reordering the party or rotating the battle lead carries the identity and its record together.
+
+Existing version 1 bond saves are migrated using the saved party roster and its newly assigned individual IDs. Migration validates the old species/slot data before attaching it to the corresponding IDs; malformed or mismatched legacy data is rejected rather than silently assigned to the wrong partner. Wild trust remains a separate species-level value in this prototype.
+
+The current record set is still limited to the active six-member party. A future storage/PC system should retain identity records for every owned Pokemon, including those outside the active party, and should add per-individual likes, dislikes, fears, comfort triggers and weather responses.
