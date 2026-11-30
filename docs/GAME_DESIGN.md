@@ -1180,11 +1180,11 @@ The precise model appearance, voice, animation, interface language, and episode-
 ### PS2 prototype implementation
 
 - The current Kanto prototype has an independent, versioned AIJ_DEX.DAT file, separate from adventure, party, world-location, and achievement saves.
-- The Kanto model contains the current prototype entries for Pikachu, Pidgey, Rattata, and Caterpie.
-- The interface displays their actual Kanto National Pokédex numbers and follows National Dex ordering: Caterpie #010, Pidgey #016, Rattata #019, Pikachu #025.
+- The Kanto model contains the current prototype entries for Pikachu, Pidgey, Rattata, Caterpie, Weedle, Metapod, and Kakuna.
+- The interface displays their actual Kanto National Pokédex numbers and follows National Dex ordering: Caterpie #010, Metapod #011, Weedle #013, Kakuna #014, Pidgey #016, Rattata #019, Pikachu #025.
 - Pikachu begins registered as Ash's starter. Wild encounters record a seen entry; successful captures also mark the species caught.
-- R2 opens the Pokédex, Square cycles entries, and Triangle or R2 closes it.
-- The current prototype supports only the Kanto model and four sample entries. Johto/Hoenn devices, full regional species catalogues, richer scan animations, voice, and model upgrade cutscenes are future milestones.
+- R2 opens the Pokédex, Square cycles through seven entries, and Triangle or R2 closes it. Route 1 favours Pidgey and Rattata; Route 2 adds Caterpie and Weedle; Viridian Forest features Caterpie, Weedle, Metapod, Kakuna, and a rare Pikachu encounter.
+- The current prototype supports only the Kanto model and seven sample entries. Johto/Hoenn devices, full regional species catalogues, richer scan animations, voice, and model upgrade cutscenes are future milestones.
 - Memory-card persistence still requires emulator or physical-console testing.
 
 ## Anime-accurate geography with player-driven local change
