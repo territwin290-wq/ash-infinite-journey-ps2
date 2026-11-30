@@ -1130,3 +1130,23 @@ A dedicated Party Management screen is opened with L1 while exploring the villag
 - The screen shows party capacity and remaining capture capsules. The six-slot limit remains in force.
 - This is the first management slice. Individual stats, moves, status, healing items, party member switching during battle, storage boxes, nicknames, and detailed Pokédex records are planned follow-ups.
 - The current battle prototype still uses a shared HP value and a single basic attack. Party order is saved, but full per-Pokémon battle data is not yet implemented.
+
+
+## PS2 prototype: connected opening Kanto route
+
+The opening overworld is organized as five connected areas in the correct northbound order:
+
+1. **Pallet Town** - the starting settlement and home base.
+2. **Route 1** - the first grassy route between Pallet Town and Viridian City.
+3. **Viridian City** - a proper town stop between Route 1 and Route 2, with a Pokémon Center, Poké Mart, Gym building, plaza, and homes represented in the blockout.
+4. **Route 2** - the northbound route leaving Viridian City.
+5. **Viridian Forest** - the woodland exploration area beyond Route 2.
+
+- The player follows the central north/south path to cross between areas and can retrace the journey south.
+- Area transitions preserve the active party, capture capsule count, battle records, relationship flags, and other in-memory adventure state.
+- A separate versioned AIJ_WORLD.DAT memory-card record stores the last entered region and entry position. This keeps location persistence independent from the adventure save, party file, and achievement archive.
+- Route 1, Route 2, and Viridian Forest have distinct blockout layouts, trees, grass patches, and walkable paths. Tall grass can trigger the existing wild encounter prototype.
+- Viridian City includes separate interactable Pokémon Center, Poké Mart, and Gym landmarks. The Center heals the current prototype HP; the Mart and Gym have contextual interactions, while shop inventory and the Gym challenge remain future systems.
+- The current areas are compact text-map blockouts using a shared grid, not final route scale, 3D environments, trainer schedules, story encounters, or full city interiors.
+- Future work adds named trainers and route events, regional encounter tables, items and shops, story gates, signs and landmarks, and proper forest paths and clearings. The route must remain in this geographic order; Viridian City must never be skipped between Route 1 and Route 2.
+- Memory-card location persistence still requires emulator or physical-console testing.
