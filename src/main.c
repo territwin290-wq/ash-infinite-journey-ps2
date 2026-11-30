@@ -878,7 +878,7 @@ static void draw_world(int region, int player_x, int player_z, int connected,
         int active_species = (int)party_species[0];
         scr_printf("Wild encounter: %s (%d/%d HP)\n", pokemon_name(wild_species_id), wild_hp, pokemon_max_hp(wild_species_id));
         scr_printf("Active: %s (%d/%d HP)\n", pokemon_name(active_species), player_hp, pokemon_max_hp(active_species));
-        scr_printf("SQUARE: Tackle/attack | CROSS: special/Quick Attack | CIRCLE: capsule | L1: switch | TRIANGLE: flee\n");
+        scr_printf("SQUARE: attack | CROSS: special | CIRCLE: capsule | L1: Potion if injured, otherwise switch | TRIANGLE: flee\\n");
     }
     scr_printf("Battle victories: %d | Safe retreats: %d\n", battle_victories, battle_escapes);
     scr_printf("Memory card: %s\n", save_available ? "Save loaded/written" : "No valid save yet");
@@ -1160,7 +1160,12 @@ int main(void)
                             "You declined, but the memory-card save failed.";
                     }
                 } else if (in_battle) {
-                    if (l1_pressed && party_count > 1) {
+                    if (l1_pressed && potions > 0 && player_hp < pokemon_max_hp((int)party_species[0])) {
+                        player_hp = clamp(player_hp + 6, 0, pokemon_max_hp((int)party_species[0]));
+                        potions--;
+                        save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
+                        message = "Potion used! Your partner recovered up to 6 HP.";
+                    } else if (l1_pressed && party_count > 1) {
                         unsigned int outgoing = party_species[0];
                         unsigned int incoming = party_species[1];
                         party_species[0] = incoming;
