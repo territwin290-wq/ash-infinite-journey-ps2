@@ -1418,3 +1418,6 @@ This is a functional PS2 text-mode presentation prototype. It does not yet conta
 
 ## Battle control refinement
 PS2 directional dodge input is edge-triggered. A new D-pad press issues one dodge command; holding a direction does not continuously retrigger the action. This supports readable timing for enemy attacks and future visible repositioning.
+
+## Kanto field objective prompts
+The PS2 exploration HUD displays a concise objective appropriate to the current connected area. Pallet Town points the player toward the neighbour's plaza request; Route 1 introduces the local trainer; Viridian City points to the Center and Mart; Route 2 encourages exploration and gathering; and Viridian Forest encourages discovery. These are guidance prompts, not hard gates, so players remain free to explore in a different order.
