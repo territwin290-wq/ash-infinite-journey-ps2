@@ -83,7 +83,7 @@ static const char *interact_with_landmark(int player_x, int player_z)
 
 static void draw_world(int player_x, int player_z, int connected,
                        int sprinting, int in_battle, int player_hp,
-                       int wild_hp, int pending_choice, int helped_villager, int village_trust, const char *message)
+                       int wild_hp, int pending_choice, int helped_villager, int declined_villager, int village_trust, const char *message)
 {
     int x, z;
     const char *nearby = nearby_landmark(player_x, player_z);
@@ -101,6 +101,8 @@ static void draw_world(int player_x, int player_z, int connected,
         scr_printf("|");
         for (x = 0; x < MAP_WIDTH; ++x) {
             char tile = world_tile(x, z);
+            if (x == 10 && z == 5 && helped_villager)
+                tile = 'S'; /* Neighbour's new supply stand */
             if (x == player_x && z == player_z)
                 tile = '@';
             scr_printf("%c", tile);
@@ -134,6 +136,7 @@ int main(void)
     int in_battle = 0;
     int pending_choice = 0;
     int helped_villager = 0;
+    int declined_villager = 0;
     int village_trust = 0;
     int player_hp = 10;
     int wild_hp = 10;
@@ -168,11 +171,13 @@ int main(void)
                     if (square_pressed) {
                         helped_villager = 1;
                         village_trust = clamp(village_trust + 1, 0, 9);
+                        declined_villager = 0;
                         pending_choice = 0;
                         message = "You helped carry supplies. The neighbour remembers your kindness.";
                     } else if (triangle_pressed) {
+                        declined_villager = 1;
                         pending_choice = 0;
-                        message = "You politely declined. The neighbour will remember you stopped to listen.";
+                        message = "You politely declined. The neighbour remembers your conversation.";
                     }
                 } else if (in_battle) {
                     if (square_pressed) {
@@ -215,9 +220,11 @@ int main(void)
                     if (nearby_landmark(player_x, player_z) && nearby_landmark(player_x, player_z)[0] == 'V') {
                         if (!helped_villager) {
                             pending_choice = 1;
-                            message = "A neighbour needs help carrying supplies. Will you help?";
+                            message = declined_villager ?
+                                "The neighbour remembers you. They ask once more if you can help." :
+                                "A neighbour needs help carrying supplies. Will you help?";
                         } else {
-                            message = "The neighbour greets you warmly and thanks you again.";
+                            message = "The neighbour greets you warmly. Their supply stand is open thanks to you.";
                         }
                     } else if (world_tile(player_x, player_z) == 'g') {
                         in_battle = 1;
@@ -237,7 +244,7 @@ int main(void)
         }
 
         draw_world(player_x, player_z, connected, sprinting, in_battle,
-                   player_hp, wild_hp, pending_choice, helped_villager, village_trust, message);
+                   player_hp, wild_hp, pending_choice, helped_villager, declined_villager, village_trust, message);
         DelayThread(16000);
     }
 
