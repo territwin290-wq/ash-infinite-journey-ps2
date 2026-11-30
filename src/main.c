@@ -240,6 +240,22 @@ static void draw_achievement_archive(unsigned int mask, int save_ok, int comedy_
     scr_printf("\nL2 or TRIANGLE: Return to adventure\n");
 }
 
+static void draw_party_screen(int count, const unsigned int species[PARTY_CAPACITY], int selected, int balls)
+{
+    int i;
+    scr_clear();
+    scr_printf("ASH INFINITE JOURNEY - PARTY MANAGEMENT\n");
+    scr_printf("========================================\n\n");
+    scr_printf("Choose a Pokemon to place in the lead slot.\n");
+    for (i = 0; i < count; ++i) {
+        scr_printf("%s %d. %-12s  %s\n", i == selected ? ">" : " ", i + 1,
+                   pokemon_name((int)species[i]), i == 0 ? "[LEAD]" : "");
+    }
+    scr_printf("\nCapture capsules: %d\n", balls);
+    scr_printf("\nSQUARE: Select next | CIRCLE: Make lead | TRIANGLE: Close\n");
+    scr_printf("Party capacity: %d / %d\n", count, PARTY_CAPACITY);
+}
+
 static void draw_achievement_room(unsigned int mask, int selection, int comedy_count)
 {
     scr_clear();
@@ -482,6 +498,7 @@ static void draw_world(int player_x, int player_z, int connected,
     scr_printf("Trainer position: X=%d Z=%d\n", player_x, player_z);
     scr_printf("Controller: %s\n", connected ? "DualShock 2 detected" : "Waiting for controller");
     scr_printf("D-pad: move | CROSS: sprint | CIRCLE: interact / capture in battle\n");
+    scr_printf("L1: Party management | L2: Achievement archive\n");
     scr_printf("SELECT: Ash/Pikachu | START: Brock comedy | R1: Lucy scene\n");
     scr_printf("Achievements: Bond %s | Brock %s | Lucy %s\n",
                friendship_achievement ? "earned" : "locked",
@@ -531,6 +548,8 @@ int main(void)
     int achievement_screen = 0;
     int achievement_room = 0;
     int room_selection = 0;
+    int party_screen = 0;
+    int party_selection = 0;
     unsigned int achievement_mask = 0;
     int battle_victories = 0;
     int battle_escapes = 0;
@@ -590,10 +609,26 @@ int main(void)
                 int start_pressed = !(pressed & PAD_START) && (previous_buttons & PAD_START);
                 int r1_pressed = !(pressed & PAD_R1) && (previous_buttons & PAD_R1);
                 int l2_pressed = !(pressed & PAD_L2) && (previous_buttons & PAD_L2);
+                int l1_pressed = !(pressed & PAD_L1) && (previous_buttons & PAD_L1);
 
                 sprinting = (pressed & PAD_CROSS) ? 1 : 0;
 
-                if (achievement_room) {
+                if (party_screen) {
+                    if (triangle_pressed || l1_pressed) {
+                        party_screen = 0;
+                        message = "Party management closed.";
+                    } else if (square_pressed && party_count > 0) {
+                        party_selection = (party_selection + 1) % party_count;
+                    } else if (circle_pressed && party_count > 0) {
+                        unsigned int swap = party_species[0];
+                        party_species[0] = party_species[party_selection];
+                        party_species[party_selection] = swap;
+                        party_selection = 0;
+                        message = save_party(party_count, party_species, capture_balls) ?
+                            "Your chosen Pokemon now leads the party. Party saved." :
+                            "Lead Pokemon changed, but party saving failed.";
+                    }
+                } else if (achievement_room) {
                     if (triangle_pressed) {
                         achievement_room = 0;
                         message = "You leave your achievement room and return home.";
@@ -740,7 +775,7 @@ int main(void)
                 next_x = clamp(next_x, 0, MAP_WIDTH - 1);
                 next_z = clamp(next_z, 0, MAP_HEIGHT - 1);
 
-                if (!in_battle && !is_blocked(next_x, next_z)) {
+                if (!party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(next_x, next_z)) {
                     player_x = next_x;
                     player_z = next_z;
                     if (world_tile(player_x, player_z) == 'g')
@@ -748,18 +783,23 @@ int main(void)
                 }
 
                 /* PS2 pad bits are active-low: a new press changes 1 to 0. */
-                if (!achievement_room && !scene_active && !in_battle && !pending_choice && l2_pressed) {
+                if (!party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && l1_pressed) {
+                    party_screen = 1;
+                    party_selection = 0;
+                }
+
+                if (!party_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && l2_pressed) {
                     achievement_screen = 1;
                 }
 
-                if (!achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice &&
+                if (!party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice &&
                     (select_pressed || start_pressed || r1_pressed)) {
                     scene_active = 1;
                     scene_step = 0;
                     scene_type = select_pressed ? 0 : (start_pressed ? 1 : 2);
                 }
 
-                if (!achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
+                if (!party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
                     if (nearby_landmark(player_x, player_z) && nearby_landmark(player_x, player_z)[0] == 'P') {
                         if (!helped_villager) {
                             pending_choice = 1;
@@ -793,7 +833,9 @@ int main(void)
             previous_buttons = 0xFFFF;
         }
 
-        if (achievement_room) {
+        if (party_screen) {
+            draw_party_screen(party_count, party_species, party_selection, capture_balls);
+        } else if (achievement_room) {
             draw_achievement_room(achievement_mask, room_selection, brock_comedy_count);
         } else if (achievement_screen) {
             draw_achievement_archive(achievement_mask, achievement_save_available, brock_comedy_count);
