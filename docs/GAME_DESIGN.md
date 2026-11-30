@@ -1421,3 +1421,7 @@ PS2 directional dodge input is edge-triggered. A new D-pad press issues one dodg
 
 ## Kanto field objective prompts
 The PS2 exploration HUD displays a concise objective appropriate to the current connected area. Pallet Town points the player toward the neighbour's plaza request; Route 1 introduces the local trainer; Viridian City points to the Center and Mart; Route 2 encourages exploration and gathering; and Viridian Forest encourages discovery. These are guidance prompts, not hard gates, so players remain free to explore in a different order.
+
+## First Route 1 trainer milestone
+
+Defeating the Route 1 trainer unlocks **First Route Victory** in the separate profile achievement archive (`AIJ_ACH.DAT`). It persists independently of the active adventure save and is retained when a new journey begins. The archive currently tracks six achievements and computes its completion percentage against those six entries. This first trainer milestone establishes the reward/achievement loop; named rival arcs, multiple trainer teams, rematches, and broader trainer progression remain future work.
