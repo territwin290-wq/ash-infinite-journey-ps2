@@ -200,8 +200,11 @@ static void draw_world(int player_x, int player_z, int connected,
     scr_printf("Trainer position: X=%d Z=%d\n", player_x, player_z);
     scr_printf("Controller: %s\n", connected ? "DualShock 2 detected" : "Waiting for controller");
     scr_printf("D-pad: move | CROSS: sprint | CIRCLE: interact\n");
-    scr_printf("SELECT: friendship scene | Achievement: %s\n",
-               friendship_achievement ? "A Bond Begins" : "Not yet earned");
+    scr_printf("SELECT: Ash/Pikachu | START: Brock comedy | R1: Lucy scene\n");
+    scr_printf("Achievements: Bond %s | Brock %s | Lucy %s\n",
+               friendship_achievement ? "earned" : "locked",
+               brock_achievement ? "earned" : "locked",
+               lucy_achievement ? "earned" : "locked");
     scr_printf("Map: C church, P plaza, S supply stand, H home, T trees, ~ pond, g tall grass\n");
     scr_printf("Movement: %s\n", sprinting ? "Fast" : "Walking");
     scr_printf("Village trust: %d | Neighbour helped: %s\n",
