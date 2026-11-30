@@ -1408,7 +1408,8 @@ int main(void)
                                 "The neighbour remembers you. They ask once more if you can help." :
                                 "A neighbour needs help carrying supplies. Will you help?";
                         } else {
-                            message = "The neighbour greets you warmly. Their supply stand is open thanks to you.";
+                            conversation_screen = 1; conversation_target = 0; conversation_selection = 0;
+                            message = "The neighbour welcomes you back. What would you like to talk about?";
                         }
                     } else if (region == REGION_VIRIDIAN && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'P') {
                         conversation_screen = 1; conversation_target = 0; conversation_selection = 0;
@@ -1491,7 +1492,7 @@ int main(void)
         } else { enemy_clock = 0; dodge_ticks = 0; }
 
         if (conversation_screen) {
-            draw_conversation(conversation_target,conversation_selection,friendship_memory,village_trust,food_packs,party_species[0]);
+            draw_conversation(conversation_target,conversation_selection,friendship_memory,village_trust,food_packs,party_species[0],message);
         } else if (craft_screen) {
             scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\n==============================\n\n");
             scr_printf("%s Potion: 2 herbs + 1 berry\n",craft_selection==0?">":" ");
