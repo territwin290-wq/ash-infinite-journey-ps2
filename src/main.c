@@ -183,6 +183,35 @@ static int load_party(int *count, unsigned int species[PARTY_CAPACITY], int *bal
     return 1;
 }
 
+static int pokemon_max_hp(int species)
+{
+    switch (species) {
+    case 1: return 12; /* Pikachu */
+    case 2: return 10; /* Pidgey */
+    case 3: return 11; /* Rattata */
+    case 4: return 12; /* Caterpie */
+    case 5: return 12; /* Weedle */
+    case 6: return 15; /* Metapod */
+    case 7: return 15; /* Kakuna */
+    default: return 10;
+    }
+}
+
+static int pokemon_attack_power(int species, int special_move)
+{
+    if (species == 1 && special_move) return 5; /* Thunder Shock */
+    if (species == 1) return 3; /* Quick Attack */
+    if (species == 6 || species == 7) return 2;
+    return special_move ? 3 : 3;
+}
+
+static int pokemon_enemy_power(int species)
+{
+    if (species == 6 || species == 7) return 1;
+    if (species == 3 || species == 5) return 3;
+    return 2;
+}
+
 static const char *dex_name(int species)
 {
     switch (species) {
@@ -750,9 +779,13 @@ static void draw_world(int region, int player_x, int player_z, int connected,
     for (x = 0; x < party_count; ++x)
         scr_printf("%s%s", x ? ", " : "", pokemon_name((int)party_species[x]));
     scr_printf("\nCapture capsules: %d\n", capture_balls);
-    if (in_battle)
-        scr_printf("Wild encounter: %s (%d/10 HP)\n", pokemon_name(wild_species_id), wild_hp);
-    scr_printf("Battle HP: %d/10 | %d victories | %d safe retreats\n", player_hp, battle_victories, battle_escapes);
+    if (in_battle) {
+        int active_species = (int)party_species[0];
+        scr_printf("Wild encounter: %s (%d/%d HP)\n", pokemon_name(wild_species_id), wild_hp, pokemon_max_hp(wild_species_id));
+        scr_printf("Active: %s (%d/%d HP)\n", pokemon_name(active_species), player_hp, pokemon_max_hp(active_species));
+        scr_printf("SQUARE: Tackle/attack | CROSS: special/Quick Attack | CIRCLE: capsule | L1: switch | TRIANGLE: flee\n");
+    }
+    scr_printf("Battle victories: %d | Safe retreats: %d\n", battle_victories, battle_escapes);
     scr_printf("Memory card: %s\n", save_available ? "Save loaded/written" : "No valid save yet");
     scr_printf("Follow the central path north and south to travel between areas.\n");
     scr_printf("Symbols: N Center, M Mart, G Gym, P plaza, H home, T trees, g grass.\n");
@@ -804,7 +837,7 @@ int main(void)
     int helped_villager = 0;
     int declined_villager = 0;
     int village_trust = 0;
-    int player_hp = 10;
+    int player_hp = 12;
     int wild_hp = 10;
     int wild_species_id = 2;
     int party_count = 0;
@@ -867,6 +900,7 @@ int main(void)
                 int l2_pressed = !(pressed & PAD_L2) && (previous_buttons & PAD_L2);
                 int l1_pressed = !(pressed & PAD_L1) && (previous_buttons & PAD_L1);
                 int r2_pressed = !(pressed & PAD_R2) && (previous_buttons & PAD_R2);
+                int cross_pressed = !(pressed & PAD_CROSS) && (previous_buttons & PAD_CROSS);
 
                 sprinting = (pressed & PAD_CROSS) ? 1 : 0;
 
@@ -972,7 +1006,15 @@ int main(void)
                             "You declined, but the memory-card save failed.";
                     }
                 } else if (in_battle) {
-                    if (circle_pressed) {
+                    if (l1_pressed && party_count > 1) {
+                        unsigned int outgoing = party_species[0];
+                        unsigned int incoming = party_species[1];
+                        party_species[0] = incoming;
+                        party_species[1] = outgoing;
+                        player_hp = clamp(player_hp, 1, pokemon_max_hp((int)incoming));
+                        save_party(party_count, party_species, capture_balls);
+                        message = "You called your next partner into battle! L1 rotates your party lead.";
+                    } else if (circle_pressed) {
                         if (capture_balls <= 0) {
                             message = "No capture capsules remain. Visit a shop when one is available.";
                         } else if (party_count >= PARTY_CAPACITY) {
@@ -991,7 +1033,7 @@ int main(void)
                                     friendship_memory, battle_victories, battle_escapes);
                                 message = "Capture successful! The new Pokemon joined your party.";
                             } else {
-                                player_hp -= 2;
+                                player_hp -= pokemon_enemy_power(wild_species_id);
                                 if (player_hp <= 0) {
                                     player_hp = 0;
                                     in_battle = 0;
@@ -1003,7 +1045,7 @@ int main(void)
                             save_party(party_count, party_species, capture_balls);
                         }
                     } else if (square_pressed) {
-                        wild_hp -= 3;
+                        wild_hp -= pokemon_attack_power((int)party_species[0], 0);
                         if (wild_hp <= 0) {
                             wild_hp = 0;
                             in_battle = 0;
@@ -1015,13 +1057,39 @@ int main(void)
                                 "Victory remembered and saved. The village may hear about it." :
                                 "Victory remembered this session; memory-card save failed.";
                         } else {
-                            player_hp -= 2;
+                            player_hp -= pokemon_enemy_power(wild_species_id);
                             if (player_hp <= 0) {
                                 player_hp = 0;
                                 in_battle = 0;
                                 message = "Your Pokemon needs a rest. Visit the Pokemon Centre.";
                             } else {
                                 message = "Your Pokemon used Tackle! The wild Pokemon counterattacked.";
+                            }
+                        }
+                    } else if (cross_pressed) {
+                        int active_species = (int)party_species[0];
+                        int damage = pokemon_attack_power(active_species, 1);
+                        wild_hp -= damage;
+                        if (wild_hp <= 0) {
+                            wild_hp = 0;
+                            in_battle = 0;
+                            battle_victories = clamp(battle_victories + 1, 0, 9999);
+                            save_available = save_game(helped_villager, declined_villager,
+                                village_trust, lucy_relationship, brock_comedy_count,
+                                friendship_memory, battle_victories, battle_escapes);
+                            message = save_available ?
+                                (active_species == 1 ? "Thunder Shock wins the battle! Victory saved." : "Quick Attack wins the battle! Victory saved.") :
+                                "The battle is won, but the memory-card save failed.";
+                        } else {
+                            player_hp -= pokemon_enemy_power(wild_species_id);
+                            if (player_hp <= 0) {
+                                player_hp = 0;
+                                in_battle = 0;
+                                message = "Your partner needs a rest at the Pokemon Center.";
+                            } else {
+                                message = active_species == 1 ?
+                                    "Pikachu used Thunder Shock! The wild Pokemon counterattacked." :
+                                    "Your Pokemon used Quick Attack! The wild Pokemon counterattacked.";
                             }
                         }
                     } else if (triangle_pressed) {
@@ -1095,20 +1163,20 @@ int main(void)
                         } else {
                             message = "The neighbour greets you warmly. Their supply stand is open thanks to you.";
                         }
-                    } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'H') {
+                    } else if (region == REGION_PALLET && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'H') {
                         achievement_room = 1;
                         room_selection = 0;
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'N') {
-                        player_hp = 10;
-                        message = "Your Pokemon are fully rested. HP restored to 10.";
+                        player_hp = pokemon_max_hp((int)party_species[0]);
+                        message = "Your party is fully rested at the Pokemon Center.";
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'M') {
                         message = "The Mart shelves are ready. Shop inventory is coming next.";
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'G') {
                         message = "The Viridian Gym is part of the later Kanto challenge. Its doors remain closed for now.";
                     } else if (world_tile(region, player_x, player_z) == 'g') {
                         in_battle = 1;
-                        player_hp = 10;
-                        wild_hp = 10;
+                        player_hp = pokemon_max_hp((int)party_species[0]);
+                        wild_hp = pokemon_max_hp(wild_species_id);
                         if (region == REGION_FOREST) {
                             int encounter_roll = battle_victories + battle_escapes + party_count;
                             wild_species_id = ((encounter_roll + 1) % 5 == 0) ? 1 :
