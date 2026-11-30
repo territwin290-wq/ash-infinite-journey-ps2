@@ -657,6 +657,70 @@ Create an optional, wholesome Pokémon family and heritage system. Pokémon can 
 - **Modern editions:** Expand compatibility, hybrid species catalogue, inherited trait combinations, family histories, richer growth stages, and social behaviours. Use curated procedural assembly and authored assets to maintain quality.
 - Keep all core egg, family, and hybrid features available offline. Online services must not be required for breeding, hatching, or recording discoveries.
 
+## Generational life, aging, and community succession
+
+Build a persistent life-cycle system for human characters and Pokémon. Characters should grow, change, form families, develop careers, age, and eventually leave roles or pass away where the chosen world settings allow. The world should continue through successors and new generations rather than freezing when a familiar character is gone.
+
+### Aging and life stages
+- Track age and life stage for major human NPCs, the player character where the selected story mode supports it, companions, and Pokémon.
+- Human life stages may include infant, child, teenager, young adult, adult, middle-aged, and elder. Pokémon life stages should be species-aware and may include egg, baby, young, mature adult, and elder where appropriate.
+- Growth should affect appearance, proportions, voice, animations, abilities, needs, routines, dialogue, responsibilities, and relationships in age-appropriate ways.
+- Use species-specific Pokémon growth and lifespan rules. Different species mature and age at different rates; do not assume one universal lifespan or that every Pokémon visibly ages at the same speed.
+- Keep established characters recognizable as they grow older through preserved features, personality, memories, mannerisms, and signature clothing or accessories where appropriate.
+- Aging should be paced by the in-game calendar and configurable world-time settings. Players should be able to choose a relaxed pace, a faster generational simulation, or a story-focused setting where key characters age only when the narrative calls for it.
+- Do not make players feel they must log in every day to prevent a character from aging or losing progress. Offline time and missed sessions must not create unfair losses.
+- For the main anime-inspired Ash campaign, preserve the recognizable story age and continuity unless the player chooses a generational or extended-life mode. The custom trainer's aging can follow the selected campaign rules.
+
+### Careers, roles, and succession
+- Important community roles must be persistent world positions, not permanently attached to one NPC.
+- Roles can include Pokémon Professors and researchers, teachers, doctors and Pokémon Center staff, shopkeepers, farmers, builders, rangers, caretakers, contest officials, gym leaders, and other community workers.
+- Characters can learn skills, gain experience, become apprentices, take on responsibilities, and qualify to succeed a retiring or deceased role-holder.
+- Establish successors through believable relationships and preparation: students, assistants, family members, trusted colleagues, or capable community members.
+- When a professor retires or passes away, a prepared successor can take over the laboratory, research projects, teaching duties, records, and community responsibilities.
+- Example: if Professor Oak eventually leaves his position, a former assistant, researcher, or qualified student could become the next head of the laboratory. Oak's discoveries, notes, relationships, and legacy remain part of the world.
+- Succession should not always be automatic or immediate. The community may appoint an interim caretaker, hold a selection event, or ask the player to help identify and support a successor.
+- Allow more than one suitable candidate where appropriate. Their skills, values, relationships, and plans can influence how the role changes under new leadership.
+- Preserve institutional continuity: labs, schools, shops, farms, and community services should continue operating during transitions.
+- Some successors may improve, modernize, or change an institution while respecting its history. Others may have different priorities that create optional storylines.
+- Family businesses and community roles can pass between generations, but characters should not be forced into a parent's career.
+
+### Retirement, death, remembrance, and legacy
+- Characters may retire, move away, become mentors, reduce their workload, or pass away after a long life, depending on world settings and story requirements.
+- Handle death with sensitivity and restraint. Use quiet story scenes, remembrance, family and community reactions, and lasting memories rather than graphic depictions.
+- Important characters should not die unexpectedly as a random punishment or because the player missed a task.
+- Main-story characters whose presence is essential to a fixed story chapter should be protected by that chapter's continuity rules. Later generational modes can explore longer timelines.
+- Provide memorials, portraits, journals, recorded messages, named facilities, research discoveries, family stories, and commemorative events where suitable.
+- NPCs can remember people who shaped their lives. Relationships and shared history can influence how a community responds to retirement or loss.
+- Allow the player to visit memorial places and support affected friends, families, and Pokémon. These moments should be optional and handled respectfully.
+- Preserve important records and player-created memories across generations within the save, subject to storage limits.
+
+### Families and new generations
+- Human NPCs can form families, raise children, build friendships, and develop family histories where supported by the selected story mode.
+- Children grow through age-appropriate stages, attend school, discover interests, learn skills, and gradually choose their own paths.
+- Pokémon families use the separate Pokémon heritage and egg system, with species-aware growth and family relationships.
+- Human and Pokémon relationships remain appropriate to their respective family, friendship, care, and companionship systems. No romantic or reproductive human-Pokémon relationships.
+- New generations can inherit family traditions, keepsakes, homes, businesses, research interests, and community stories without being copies of their predecessors.
+- Player choices can help shape opportunities for younger characters, but should not dictate every character's future.
+
+### Living world continuity
+- Maintain a community history of major changes: new leadership, research discoveries, school improvements, town restoration, festivals, family milestones, and important departures.
+- NPC schedules, jobs, friendships, and community needs adapt when a role-holder retires or dies.
+- A vacancy may temporarily change opening hours or services, but essential facilities should have interim support and a route to stable succession.
+- New characters should enter the world over time through families, migration, apprenticeships, visitors, and regional events.
+- Keep simulation focused on meaningful characters and nearby communities. Distant populations can use simplified generational updates rather than simulating every person continuously.
+
+### Player settings and safeguards
+- Offer clear world settings for aging speed, generational progression, and whether ordinary NPCs can die of old age.
+- Provide a story-preservation option that prevents key named characters from aging out or dying during the main campaign.
+- Avoid sudden irreversible losses caused by random events, offline time, or missed play sessions.
+- Keep the system optional and accessible. Players who want a classic adventure can disable generational aging and continue with a stable cast.
+- Explain major time jumps and succession events clearly so players understand what changed and why.
+
+### Platform scale
+- **PS2 Edition:** Use a compact calendar, a few visible life-stage changes, limited named character aging, simple retirement and succession flags, and authored story scenes. Focus on continuity rather than simulating a whole population.
+- **Modern editions:** Support richer aging, family histories, career progression, apprenticeships, succession candidates, memorials, and generational community changes, with efficient simulation for distant NPCs.
+- Keep the core simulation offline and save its state locally. Online services must not be required for aging, succession, or story continuity.
+
 ## Online features, designed as optional modules
 - Online identity/profile and player display name.
 - Friend codes and presence.
