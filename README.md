@@ -116,3 +116,7 @@ The `AIJ_BOND.DAT` save is now version 2. Bond scores and event-memory flags are
 ### Opening cinematic and live title menu
 
 Startup now presents a four-step text cinematic, followed by an animated title screen with New Journey, Continue Journey, and Options. Cross/Start advances the opening, Triangle skips it, and the title menu uses the D-pad and Cross/Start. Starting a new journey resets the active campaign to Pallet Town while preserving the separate achievement archive. The current PS2 presentation is text-mode with simple animated title decoration; 3D cinematics, music, voice acting, and full options are future work.
+
+
+### Battle input refinement
+Directional dodge commands are now edge-triggered: a dodge is issued when a D-pad direction is newly pressed, rather than repeatedly while a direction is held. This prevents idle battle frames from accidentally issuing dodge commands and makes the timed opponent-action window easier to read.
