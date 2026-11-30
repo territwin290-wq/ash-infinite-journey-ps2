@@ -423,6 +423,33 @@ static int pokemon_enemy_power(int species)
     return 2;
 }
 
+/* Compact type interactions for the current Kanto sample roster. */
+static int pokemon_type_effectiveness(int attacker, int defender)
+{
+    if (attacker == 1 && defender == 2) return 2;
+    if (attacker == 2 && (defender == 4 || defender == 5 || defender == 6 || defender == 7)) return 2;
+    if ((attacker == 4 || attacker == 6) && defender == 2) return 0;
+    return 1;
+}
+static int pokemon_move_damage(int attacker, int defender, int special_move)
+{
+    int damage = pokemon_attack_power(attacker, special_move);
+    int effectiveness = pokemon_type_effectiveness(attacker, defender);
+    if (effectiveness == 2) return damage * 2;
+    if (effectiveness == 0) return (damage + 1) / 2;
+    return damage;
+}
+static const char *pokemon_move_name(int species, int special_move)
+{
+    if (species == 1) return special_move ? "Thunder Shock" : "Quick Attack";
+    if (species == 2) return special_move ? "Wing Attack" : "Gust";
+    if (species == 3) return special_move ? "Hyper Fang" : "Quick Attack";
+    if (species == 4) return special_move ? "Bug Bite" : "Tackle";
+    if (species == 5 || species == 7) return "Poison Sting";
+    if (species == 6) return special_move ? "Tackle" : "Harden";
+    return special_move ? "Special Move" : "Tackle";
+}
+
 static const char *dex_name(int species)
 {
     switch (species) {
@@ -1082,7 +1109,8 @@ static void draw_world(int region, int player_x, int player_z, int connected,
         int active_species = (int)party_species[0];
         scr_printf("Wild encounter: %s (%d/%d HP)\n", pokemon_name(wild_species_id), wild_hp, pokemon_max_hp(wild_species_id));
         scr_printf("Active: %s (%d/%d HP)\n", pokemon_name(active_species), player_hp, pokemon_max_hp(active_species));
-        scr_printf("SQUARE: attack | CROSS: special | CIRCLE: capsule | L1: Potion/switch | TRIANGLE: flee\\n");
+        scr_printf("SQUARE: %s | CROSS: %s | CIRCLE: capsule | L1: Potion/switch | TRIANGLE: flee\\n",
+                   pokemon_move_name(active_species, 0), pokemon_move_name(active_species, 1));
         scr_printf("D-pad: dodge | SELECT: choose strategy | R1: issue strategy command\\n");
     }
     scr_printf("Battle victories: %d | Safe retreats: %d\n", battle_victories, battle_escapes);
@@ -1173,6 +1201,7 @@ int main(void)
     int in_battle = 0;
     int trainer_battle = 0;
     int battle_clock = 0, enemy_clock = 0, dodge_ticks = 0;
+    int wild_poisoned = 0;
     int strategy_mode = 0, strategy_bonus = 0, shield_ready = 0, scare_ready = 0;
     int scene_active = 0;
     int scene_step = 0;
@@ -1675,8 +1704,16 @@ int main(void)
                             save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
                         }
                     } else if (square_pressed) {
-                        wild_hp -= pokemon_attack_power((int)party_species[0], 0) + strategy_bonus;
-                        strategy_bonus = 0;
+                        {
+                            int active_species = (int)party_species[0];
+                            int effectiveness = pokemon_type_effectiveness(active_species, wild_species_id);
+                            int damage = pokemon_move_damage(active_species, wild_species_id, 0) + strategy_bonus;
+                            wild_hp -= damage;
+                            strategy_bonus = 0;
+                            if (effectiveness == 2) message = "It's super effective!";
+                            else if (effectiveness == 0) message = "The opponent resists that move.";
+                            else message = "Your Pokemon used its move!";
+                        }
                         if (wild_hp <= 0) {
                             wild_hp = 0;
                             in_battle = 0;
@@ -1706,9 +1743,17 @@ int main(void)
                         }
                     } else if (cross_pressed) {
                         int active_species = (int)party_species[0];
-                        int damage = pokemon_attack_power(active_species, 1) + strategy_bonus;
+                        int effectiveness = pokemon_type_effectiveness(active_species, wild_species_id);
+                        int damage = pokemon_move_damage(active_species, wild_species_id, 1) + strategy_bonus;
                         strategy_bonus = 0;
                         wild_hp -= damage;
+                        if (effectiveness == 2) message = "It's super effective!";
+                        else if (effectiveness == 0) message = "The opponent resists that move.";
+                        else message = "Your Pokemon used its move!";
+                        if ((active_species == 5 || active_species == 7) && !wild_poisoned) {
+                            wild_poisoned = 1;
+                            message = "Poison Sting connected! The opponent is poisoned.";
+                        }
                         if (wild_hp <= 0) {
                             wild_hp = 0;
                             in_battle = 0;
