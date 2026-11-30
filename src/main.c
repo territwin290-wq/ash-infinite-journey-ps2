@@ -279,33 +279,18 @@ static void draw_shop(int selection, int money, int balls, int potions, int anti
 {
     int i;
     scr_clear();
-    scr_printf("VIRIDIAN CITY - POKE MART
-");
-    scr_printf("==========================
-
-");
-    scr_printf("Wallet: P %d
-", money);
-    scr_printf("Choose supplies for your journey and home:
-
-");
+    scr_printf("VIRIDIAN CITY - POKE MART\n");
+    scr_printf("==========================\n\n");
+    scr_printf("Wallet: P %d\n", money);
+    scr_printf("Choose supplies for your journey and home:\n\n");
     for (i = 0; i < 7; ++i)
-        if (i == 6) scr_printf("%s %-21s OPEN
-", selection==i?">":" ",shop_item_name(i));
-        else scr_printf("%s %-21s P %d
-",selection==i?">":" ",shop_item_name(i),shop_item_price(i));
-    scr_printf("
-YOUR BAG / SUPPLIES
-");
-    scr_printf("Poke Balls: %d | Potions: %d | Antidotes: %d
-", balls, potions, antidotes);
-    scr_printf("Food packs: %d | Hygiene kits: %d | Home crates: %d
-", food, hygiene, home_crates);
-    scr_printf("
-SQUARE: Browse | CROSS: Buy / craft | TRIANGLE: Leave shop
-");
-    scr_printf("Everyday supplies are stored separately from your Pokemon party.
-");
+        if (i == 6) scr_printf("%s %-21s OPEN\n", selection==i?">":" ",shop_item_name(i));
+        else scr_printf("%s %-21s P %d\n",selection==i?">":" ",shop_item_name(i),shop_item_price(i));
+    scr_printf("\nYOUR BAG / SUPPLIES\n");
+    scr_printf("Poke Balls: %d | Potions: %d | Antidotes: %d\n", balls, potions, antidotes);
+    scr_printf("Food packs: %d | Hygiene kits: %d | Home crates: %d\n", food, hygiene, home_crates);
+    scr_printf("\nSQUARE: Browse | CROSS: Buy / craft | TRIANGLE: Leave shop\n");
+    scr_printf("Everyday supplies are stored separately from your Pokemon party.\n");
 }
 
 static int save_party(int count, const unsigned int species[PARTY_CAPACITY], int balls)
@@ -484,53 +469,32 @@ static void draw_pokedex(int model, unsigned int seen, unsigned int caught, int 
     int caught_count = 0;
     int selected_species = dex_order[selected];
     scr_clear();
-    scr_printf("ASH INFINITE JOURNEY - POKEDEX
-");
-    scr_printf("===============================
-
-");
-    scr_printf("DEVICE: KANTO REGIONAL POKEDEX / MODEL 01
-");
-    scr_printf("REGIONAL DATASET: KANTO (FIRST JOURNEY)
-");
-    scr_printf("Later-region entries are not installed yet.
-
-");
+    scr_printf("ASH INFINITE JOURNEY - POKEDEX\n");
+    scr_printf("===============================\n\n");
+    scr_printf("DEVICE: KANTO REGIONAL POKEDEX / MODEL 01\n");
+    scr_printf("REGIONAL DATASET: KANTO (FIRST JOURNEY)\n");
+    scr_printf("Later-region entries are not installed yet.\n\n");
     for (i = 0; i < 7; ++i) {
         int species = dex_order[i];
         unsigned int bit = 1u << (species - 1);
         const char *status = (caught & bit) ? "CAUGHT" : ((seen & bit) ? "SEEN" : "UNKNOWN");
         if (seen & bit) registered++;
         if (caught & bit) caught_count++;
-        scr_printf("%s #%03d %-10s  %s
-", selected == i ? ">" : " ",
+        scr_printf("%s #%03d %-10s  %s\n", selected == i ? ">" : " ",
                    dex_number(species), (seen & bit) ? dex_name(species) : "----------", status);
     }
-    scr_printf("
-Kanto entries recorded: %d / 7
-", registered);
-    scr_printf("Caught: %d / 7
-", caught_count);
+    scr_printf("\nKanto entries recorded: %d / 7\n", registered);
+    scr_printf("Caught: %d / 7\n", caught_count);
     if (seen & (1u << (selected_species - 1))) {
-        scr_printf("
-ENTRY #%03d: %s
-", dex_number(selected_species), dex_name(selected_species));
-        scr_printf("TYPE: %s
-", dex_type(selected_species));
-        scr_printf("%s
-", dex_note(selected_species));
+        scr_printf("\nENTRY #%03d: %s\n", dex_number(selected_species), dex_name(selected_species));
+        scr_printf("TYPE: %s\n", dex_type(selected_species));
+        scr_printf("%s\n", dex_note(selected_species));
     } else {
-        scr_printf("
-ENTRY #%03d: DATA NOT YET RECORDED
-", dex_number(selected_species));
-        scr_printf("Encounter this Pokemon to reveal its Kanto entry.
-");
+        scr_printf("\nENTRY #%03d: DATA NOT YET RECORDED\n", dex_number(selected_species));
+        scr_printf("Encounter this Pokemon to reveal its Kanto entry.\n");
     }
-    scr_printf("
-SQUARE: Next entry | TRIANGLE or R2: Close
-");
-    scr_printf("Future regional upgrades add data without erasing old records.
-");
+    scr_printf("\nSQUARE: Next entry | TRIANGLE or R2: Close\n");
+    scr_printf("Future regional upgrades add data without erasing old records.\n");
     (void)model;
 }
 
@@ -647,114 +611,64 @@ static void draw_achievement_archive(unsigned int mask, int save_ok, int comedy_
 {
     int unlocked = 0;
     scr_clear();
-    scr_printf("ASH INFINITE JOURNEY - ACHIEVEMENT ARCHIVE
-");
-    scr_printf("------------------------------------------
-
-");
-    scr_printf("PROFILE COLLECTION - SEPARATE FROM ADVENTURE SAVES
-");
-    scr_printf("STORY & FRIENDSHIP
-");
-    scr_printf("[ %s ] A BOND BEGINS - Ash and Pikachu
-", (mask & ACH_FRIENDSHIP) ? "UNLOCKED" : "LOCKED");
-    scr_printf("[ %s ] THE HEART BEHIND THE SMILE - Brock and Lucy
-", (mask & ACH_LUCY_HEART) ? "UNLOCKED" : "LOCKED");
-    scr_printf("
-COMEDY COLLECTION
-");
-    scr_printf("[ %s ] LOVE IS COMPLICATED - First Brock disaster
-", (mask & ACH_BROCK_COMEDY) ? "UNLOCKED" : "LOCKED");
-    scr_printf("[ %s ] BROCK, NOT AGAIN! - Witness 5 romantic disasters
-", (mask & ACH_BROCK_NOT_AGAIN) ? "UNLOCKED" : "LOCKED");
-    scr_printf("[ %s ] TWENTY TIMES?! - Witness 20 romantic disasters (hidden)
-", (mask & ACH_BROCK_TWENTY) ? "UNLOCKED" : "HIDDEN");
-    scr_printf("
-Brock incidents in this adventure: %d / 20
-", comedy_count);
+    scr_printf("ASH INFINITE JOURNEY - ACHIEVEMENT ARCHIVE\n");
+    scr_printf("------------------------------------------\n\n");
+    scr_printf("PROFILE COLLECTION - SEPARATE FROM ADVENTURE SAVES\n");
+    scr_printf("STORY & FRIENDSHIP\n");
+    scr_printf("[ %s ] A BOND BEGINS - Ash and Pikachu\n", (mask & ACH_FRIENDSHIP) ? "UNLOCKED" : "LOCKED");
+    scr_printf("[ %s ] THE HEART BEHIND THE SMILE - Brock and Lucy\n", (mask & ACH_LUCY_HEART) ? "UNLOCKED" : "LOCKED");
+    scr_printf("\nCOMEDY COLLECTION\n");
+    scr_printf("[ %s ] LOVE IS COMPLICATED - First Brock disaster\n", (mask & ACH_BROCK_COMEDY) ? "UNLOCKED" : "LOCKED");
+    scr_printf("[ %s ] BROCK, NOT AGAIN! - Witness 5 romantic disasters\n", (mask & ACH_BROCK_NOT_AGAIN) ? "UNLOCKED" : "LOCKED");
+    scr_printf("[ %s ] TWENTY TIMES?! - Witness 20 romantic disasters (hidden)\n", (mask & ACH_BROCK_TWENTY) ? "UNLOCKED" : "HIDDEN");
+    scr_printf("\nBrock incidents in this adventure: %d / 20\n", comedy_count);
     unlocked += !!(mask & ACH_FRIENDSHIP);
     unlocked += !!(mask & ACH_LUCY_HEART);
     unlocked += !!(mask & ACH_BROCK_COMEDY);
     unlocked += !!(mask & ACH_BROCK_NOT_AGAIN);
     unlocked += !!(mask & ACH_BROCK_TWENTY);
-    scr_printf("Overall completion: %d / 5 (%d%%)
-", unlocked, unlocked * 20);
-    scr_printf("Archive file: %s
-", save_ok ? "Available" : "Missing or write failed");
-    scr_printf("
-L2 or TRIANGLE: Return to adventure
-");
+    scr_printf("Overall completion: %d / 5 (%d%%)\n", unlocked, unlocked * 20);
+    scr_printf("Archive file: %s\n", save_ok ? "Available" : "Missing or write failed");
+    scr_printf("\nL2 or TRIANGLE: Return to adventure\n");
 }
 
 static void draw_party_screen(int count, const unsigned int species[PARTY_CAPACITY], int selected, int balls)
 {
     int i;
     scr_clear();
-    scr_printf("ASH INFINITE JOURNEY - PARTY MANAGEMENT
-");
-    scr_printf("========================================
-
-");
-    scr_printf("Choose a Pokemon to place in the lead slot.
-");
+    scr_printf("ASH INFINITE JOURNEY - PARTY MANAGEMENT\n");
+    scr_printf("========================================\n\n");
+    scr_printf("Choose a Pokemon to place in the lead slot.\n");
     for (i = 0; i < count; ++i) {
-        scr_printf("%s %d. %-12s  %s
-", i == selected ? ">" : " ", i + 1,
+        scr_printf("%s %d. %-12s  %s\n", i == selected ? ">" : " ", i + 1,
                    pokemon_name((int)species[i]), i == 0 ? "[LEAD]" : "");
     }
-    scr_printf("
-Capture capsules: %d
-", balls);
-    scr_printf("
-SQUARE: Select next | CIRCLE: Make lead | TRIANGLE: Close
-");
-    scr_printf("Party capacity: %d / %d
-", count, PARTY_CAPACITY);
+    scr_printf("\nCapture capsules: %d\n", balls);
+    scr_printf("\nSQUARE: Select next | CIRCLE: Make lead | TRIANGLE: Close\n");
+    scr_printf("Party capacity: %d / %d\n", count, PARTY_CAPACITY);
 }
 
 static void draw_achievement_room(unsigned int mask, int selection, int comedy_count)
 {
     scr_clear();
-    scr_printf("ASH INFINITE JOURNEY - YOUR ACHIEVEMENT ROOM
-");
-    scr_printf("=============================================
-
-");
-    scr_printf("        [ TROPHY SHELF ]       [ PHOTO WALL ]
-");
-    scr_printf("          _________              | | | |
-");
-    scr_printf("         |  %s  |             | A B |
-", (mask & ACH_FRIENDSHIP) ? "BOND" : "....");
-    scr_printf("         |_________|             |___|
-
-");
-    scr_printf("DISPLAY CASES
-");
-    scr_printf("%s Story & Friendship: %s
-", selection == 0 ? ">" : " ", (mask & ACH_FRIENDSHIP) ? "A Bond Begins" : "Awaiting first milestone");
-    scr_printf("%s Brock's Comedy Shelf: %s
-", selection == 1 ? ">" : " ", (mask & ACH_BROCK_COMEDY) ? "Love Is Complicated" : "Empty for now");
-    scr_printf("%s Lucy's Keepsake: %s
-", selection == 2 ? ">" : " ", (mask & ACH_LUCY_HEART) ? "The Heart Behind the Smile" : "A space reserved");
-    scr_printf("%s Hidden Discoveries: %s
-", selection == 3 ? ">" : " ", (mask & ACH_BROCK_NOT_AGAIN) ? "Brock, Not Again!" : "Mystery display");
-    scr_printf("
-Brock incidents remembered: %d
-", comedy_count);
-    if (selection == 0) scr_printf("A framed memory of a friendship's beginning.
-");
-    else if (selection == 1) scr_printf("A little plaque reads: 'Here we go again...'
-");
-    else if (selection == 2) scr_printf("A quiet keepsake from the Battle Pike.
-");
-    else scr_printf("Something is hidden behind the velvet curtain.
-");
-    scr_printf("
-SQUARE: Inspect next display | TRIANGLE: Leave room
-");
-    scr_printf("Prototype room layout. Furnishing and visitor AI are future work.
-");
+    scr_printf("ASH INFINITE JOURNEY - YOUR ACHIEVEMENT ROOM\n");
+    scr_printf("=============================================\n\n");
+    scr_printf("        [ TROPHY SHELF ]       [ PHOTO WALL ]\n");
+    scr_printf("          _________              | | | |\n");
+    scr_printf("         |  %s  |             | A B |\n", (mask & ACH_FRIENDSHIP) ? "BOND" : "....");
+    scr_printf("         |_________|             |___|\n\n");
+    scr_printf("DISPLAY CASES\n");
+    scr_printf("%s Story & Friendship: %s\n", selection == 0 ? ">" : " ", (mask & ACH_FRIENDSHIP) ? "A Bond Begins" : "Awaiting first milestone");
+    scr_printf("%s Brock's Comedy Shelf: %s\n", selection == 1 ? ">" : " ", (mask & ACH_BROCK_COMEDY) ? "Love Is Complicated" : "Empty for now");
+    scr_printf("%s Lucy's Keepsake: %s\n", selection == 2 ? ">" : " ", (mask & ACH_LUCY_HEART) ? "The Heart Behind the Smile" : "A space reserved");
+    scr_printf("%s Hidden Discoveries: %s\n", selection == 3 ? ">" : " ", (mask & ACH_BROCK_NOT_AGAIN) ? "Brock, Not Again!" : "Mystery display");
+    scr_printf("\nBrock incidents remembered: %d\n", comedy_count);
+    if (selection == 0) scr_printf("A framed memory of a friendship's beginning.\n");
+    else if (selection == 1) scr_printf("A little plaque reads: 'Here we go again...'\n");
+    else if (selection == 2) scr_printf("A quiet keepsake from the Battle Pike.\n");
+    else scr_printf("Something is hidden behind the velvet curtain.\n");
+    scr_printf("\nSQUARE: Inspect next display | TRIANGLE: Leave room\n");
+    scr_printf("Prototype room layout. Furnishing and visitor AI are future work.\n");
 }
 
 static int clamp(int value, int minimum, int maximum)
@@ -880,50 +794,27 @@ static void draw_conversation(int target, int selection, int memories, int trust
 {
     scr_clear();
     if (target) {
-        scr_printf("TALK WITH %s
-==============================
-", pokemon_name((int)lead));
-        scr_printf("%s Say something kind
-", selection==0?">":" ");
-        scr_printf("%s Ask how they feel
-", selection==1?">":" ");
-        scr_printf("%s Offer a travel snack (%d)
-", selection==2?">":" ",snacks);
-        scr_printf("%s Talk about training
-", selection==3?">":" ");
+        scr_printf("TALK WITH %s\n==============================\n", pokemon_name((int)lead));
+        scr_printf("%s Say something kind\n", selection==0?">":" ");
+        scr_printf("%s Ask how they feel\n", selection==1?">":" ");
+        scr_printf("%s Offer a travel snack (%d)\n", selection==2?">":" ",snacks);
+        scr_printf("%s Talk about training\n", selection==3?">":" ");
     } else if (target == 2) {
-        scr_printf("A WILD %s IS WATCHING YOU
-==============================
-", pokemon_name((int)lead));
-        scr_printf("%s Stay calm and speak gently
-", selection==0?">":" ");
-        scr_printf("%s Offer a berry (%d)
-", selection==1?">":" ",snacks);
-        scr_printf("%s Observe its behaviour
-", selection==2?">":" ");
-        scr_printf("%s Give it space and leave
-", selection==3?">":" ");
+        scr_printf("A WILD %s IS WATCHING YOU\n==============================\n", pokemon_name((int)lead));
+        scr_printf("%s Stay calm and speak gently\n", selection==0?">":" ");
+        scr_printf("%s Offer a berry (%d)\n", selection==1?">":" ",snacks);
+        scr_printf("%s Observe its behaviour\n", selection==2?">":" ");
+        scr_printf("%s Give it space and leave\n", selection==3?">":" ");
     } else {
-        scr_printf("TALK WITH A LOCAL RESIDENT
-==============================
-");
-        scr_printf("%s Say hello
-", selection==0?">":" ");
-        scr_printf("%s Ask about this town
-", selection==1?">":" ");
-        scr_printf("%s Ask about the journey
-", selection==2?">":" ");
-        scr_printf("%s Ask what needs doing
-", selection==3?">":" ");
+        scr_printf("TALK WITH A LOCAL RESIDENT\n==============================\n");
+        scr_printf("%s Say hello\n", selection==0?">":" ");
+        scr_printf("%s Ask about this town\n", selection==1?">":" ");
+        scr_printf("%s Ask about the journey\n", selection==2?">":" ");
+        scr_printf("%s Ask what needs doing\n", selection==3?">":" ");
     }
-    scr_printf("
-Conversation memories: %d | Town trust: %d
-",memories,trust);
-    scr_printf("
-%s
-", response);
-    scr_printf("SQUARE: choose | CROSS: speak | TRIANGLE: finish
-");
+    scr_printf("\nConversation memories: %d | Town trust: %d\n",memories,trust);
+    scr_printf("\n%s\n", response);
+    scr_printf("SQUARE: choose | CROSS: speak | TRIANGLE: finish\n");
 }
 
 static void draw_story_scene(int scene_type, int scene_step,
@@ -970,110 +861,68 @@ static void draw_story_scene(int scene_type, int scene_step,
     }
 
     scr_clear();
-    scr_printf("ASH INFINITE JOURNEY - STORY EVENT
-");
-    scr_printf("----------------------------------
-
-");
-    scr_printf("%s
-
-", lines[scene_step]);
+    scr_printf("ASH INFINITE JOURNEY - STORY EVENT\n");
+    scr_printf("----------------------------------\n\n");
+    scr_printf("%s\n\n", lines[scene_step]);
     if (scene_type == 0) {
         if (scene_step == 0)
-            scr_printf("A first meeting is not yet a friendship.
-");
+            scr_printf("A first meeting is not yet a friendship.\n");
         else if (scene_step == 1)
-            scr_printf("No grabbing, no pressure. Ash lets Pikachu choose.
-");
+            scr_printf("No grabbing, no pressure. Ash lets Pikachu choose.\n");
         else if (scene_step == 2)
-            scr_printf("A small step closer. The silence says enough.
-");
+            scr_printf("A small step closer. The silence says enough.\n");
         else if (scene_step == 3)
-            scr_printf("A shared look becomes the beginning of trust.
-");
+            scr_printf("A shared look becomes the beginning of trust.\n");
         else
-            scr_printf("Scene recorded in the memory album.
-");
+            scr_printf("Scene recorded in the memory album.\n");
     } else if (scene_type == 1) {
         if (scene_step == 0)
-            scr_printf("Brock's heart skips a beat. His friends know what is coming.
-");
+            scr_printf("Brock's heart skips a beat. His friends know what is coming.\n");
         else if (scene_step == 1) {
             if (battle_victories > 0)
-                scr_printf("Brock: I heard about your %d battle victories. Now watch my winning introduction!
-", battle_victories);
+                scr_printf("Brock: I heard about your %d battle victories. Now watch my winning introduction!\n", battle_victories);
             else
-                scr_printf("Brock: May I say you look absolutely wonderful today?
-");
+                scr_printf("Brock: May I say you look absolutely wonderful today?\n");
         }
         else if (scene_step == 2)
-            scr_printf("Woman: That's kind, but no thank you. Brock accepts her answer.
-");
+            scr_printf("Woman: That's kind, but no thank you. Brock accepts her answer.\n");
         else if (scene_step == 3)
-            scr_printf("Misty: Come on, lovestruck! Ash: Here we go again!
-");
+            scr_printf("Misty: Come on, lovestruck! Ash: Here we go again!\n");
         else
-            scr_printf("Brock's friends remember comedy incident #%d.
-", brock_comedy_count);
+            scr_printf("Brock's friends remember comedy incident #%d.\n", brock_comedy_count);
     } else {
         if (lucy_relationship == 0) {
-            if (scene_step == 0) scr_printf("The Battle Pike is quieter now. Lucy has time to talk.
-");
-            else if (scene_step == 1) scr_printf("Brock: I wanted to see how your day went.
-");
-            else if (scene_step == 2) scr_printf("Lucy: I like this side of you. You don't have to impress me.
-");
-            else if (scene_step == 3) scr_printf("Brock smiles, a little speechless for once.
-");
-            else scr_printf("Their first quiet conversation is remembered.
-");
+            if (scene_step == 0) scr_printf("The Battle Pike is quieter now. Lucy has time to talk.\n");
+            else if (scene_step == 1) scr_printf("Brock: I wanted to see how your day went.\n");
+            else if (scene_step == 2) scr_printf("Lucy: I like this side of you. You don't have to impress me.\n");
+            else if (scene_step == 3) scr_printf("Brock smiles, a little speechless for once.\n");
+            else scr_printf("Their first quiet conversation is remembered.\n");
         } else if (lucy_relationship == 1) {
-            if (scene_step == 0) scr_printf("Lucy remembers their time helping a Pokemon together.
-");
-            else if (scene_step == 1) scr_printf("Brock shares why caring for Pokemon means so much to him.
-");
-            else if (scene_step == 2) scr_printf("Lucy remembers his kindness from their earlier adventure.
-");
-            else if (scene_step == 3) scr_printf("They discover another thing they have in common.
-");
-            else scr_printf("Their shared adventure becomes part of their history.
-");
+            if (scene_step == 0) scr_printf("Lucy remembers their time helping a Pokemon together.\n");
+            else if (scene_step == 1) scr_printf("Brock shares why caring for Pokemon means so much to him.\n");
+            else if (scene_step == 2) scr_printf("Lucy remembers his kindness from their earlier adventure.\n");
+            else if (scene_step == 3) scr_printf("They discover another thing they have in common.\n");
+            else scr_printf("Their shared adventure becomes part of their history.\n");
         } else if (lucy_relationship == 2) {
-            if (scene_step == 0) scr_printf("Lucy admits she has been looking forward to Brock's visits.
-");
-            else if (scene_step == 1) scr_printf("Brock listens carefully. He wants to understand her life too.
-");
-            else if (scene_step == 2) scr_printf("They talk about keeping in touch while he travels.
-");
-            else if (scene_step == 3) scr_printf("A promise is made freely, with no pressure or demands.
-");
-            else scr_printf("Their growing trust is remembered.
-");
+            if (scene_step == 0) scr_printf("Lucy admits she has been looking forward to Brock's visits.\n");
+            else if (scene_step == 1) scr_printf("Brock listens carefully. He wants to understand her life too.\n");
+            else if (scene_step == 2) scr_printf("They talk about keeping in touch while he travels.\n");
+            else if (scene_step == 3) scr_printf("A promise is made freely, with no pressure or demands.\n");
+            else scr_printf("Their growing trust is remembered.\n");
         } else {
-            if (scene_step == 0) scr_printf("Lucy and Brock look back on the adventures they have shared.
-");
-            else if (scene_step == 1) scr_printf("Lucy: Wherever your journey takes you, come back and tell me.
-");
-            else if (scene_step == 2) scr_printf("Brock: I will. I want you to be part of the stories still ahead.
-");
-            else if (scene_step == 3) scr_printf("They share a warm smile and enjoy the quiet moment.
-");
-            else scr_printf("The promise to return is now part of their shared history.
-");
+            if (scene_step == 0) scr_printf("Lucy and Brock look back on the adventures they have shared.\n");
+            else if (scene_step == 1) scr_printf("Lucy: Wherever your journey takes you, come back and tell me.\n");
+            else if (scene_step == 2) scr_printf("Brock: I will. I want you to be part of the stories still ahead.\n");
+            else if (scene_step == 3) scr_printf("They share a warm smile and enjoy the quiet moment.\n");
+            else scr_printf("The promise to return is now part of their shared history.\n");
         }
-        scr_printf("Lucy bond chapter: %d of 4
-", lucy_relationship + 1);
+        scr_printf("Lucy bond chapter: %d of 4\n", lucy_relationship + 1);
     }
 
     if (scene_step == max_step && earned)
-        scr_printf("
-Achievement earned: %s
-", achievement);
-    scr_printf("
-SQUARE: Continue | TRIANGLE: Return to village
-");
-    scr_printf("Prototype scene text. Final animation, music and voices are future work.
-");
+        scr_printf("\nAchievement earned: %s\n", achievement);
+    scr_printf("\nSQUARE: Continue | TRIANGLE: Return to village\n");
+    scr_printf("Prototype scene text. Final animation, music and voices are future work.\n");
 }
 
 static void draw_world(int region, int player_x, int player_z, int connected,
@@ -1084,20 +933,13 @@ static void draw_world(int region, int player_x, int player_z, int connected,
     const char *nearby = nearby_landmark(region, player_x, player_z);
 
     scr_clear();
-    scr_printf("ASH INFINITE JOURNEY
-");
-    scr_printf("PS2 EDITION - VILLAGE GAMEPLAY PROTOTYPE
-");
-    scr_printf("------------------------------------------
-");
-    scr_printf("Created by TJ Northeast
+    scr_printf("ASH INFINITE JOURNEY\n");
+    scr_printf("PS2 EDITION - VILLAGE GAMEPLAY PROTOTYPE\n");
+    scr_printf("------------------------------------------\n");
+    scr_printf("Created by TJ Northeast\n\n");
 
-");
-
-    scr_printf("%s
-", region_name(region));
-    scr_printf("+---------------------+
-");
+    scr_printf("%s\n", region_name(region));
+    scr_printf("+---------------------+\n");
 
     for (z = 0; z < MAP_HEIGHT; ++z) {
         scr_printf("|");
@@ -1109,77 +951,47 @@ static void draw_world(int region, int player_x, int player_z, int connected,
                 tile = '@';
             scr_printf("%c", tile);
         }
-        scr_printf("|
-");
+        scr_printf("|\n");
     }
 
-    scr_printf("+---------------------+
-
-");
-    scr_printf("Trainer position: X=%d Z=%d
-", player_x, player_z);
-    scr_printf("Controller: %s
-", connected ? "DualShock 2 detected" : "Waiting for controller");
-    scr_printf("D-pad: move | CROSS: sprint | CIRCLE: interact / capture in battle
-");
-    scr_printf("L1: Party | L2: Achievement archive | R2: Kanto Pokedex
-");
-    scr_printf("SELECT: Ash/Pikachu | START: Brock comedy | R1: Lucy scene
-");
-    scr_printf("Achievements: Bond %s | Brock %s | Lucy %s
-",
+    scr_printf("+---------------------+\n\n");
+    scr_printf("Trainer position: X=%d Z=%d\n", player_x, player_z);
+    scr_printf("Controller: %s\n", connected ? "DualShock 2 detected" : "Waiting for controller");
+    scr_printf("D-pad: move | CROSS: sprint | CIRCLE: interact / capture in battle\n");
+    scr_printf("L1: Party | L2: Achievement archive | R2: Kanto Pokedex\n");
+    scr_printf("SELECT: Ash/Pikachu | START: Brock comedy | R1: Lucy scene\n");
+    scr_printf("Achievements: Bond %s | Brock %s | Lucy %s\n",
                friendship_achievement ? "earned" : "locked",
                brock_achievement ? "earned" : "locked",
                lucy_achievement ? "earned" : "locked");
-    scr_printf("Brock comedy memories: %d | Lucy bond chapter: %d/4
-", brock_comedy_count, lucy_relationship + 1);
-    scr_printf("Friendship memory recorded: %s
-", friendship_memory ? "Yes" : "Not yet");
+    scr_printf("Brock comedy memories: %d | Lucy bond chapter: %d/4\n", brock_comedy_count, lucy_relationship + 1);
+    scr_printf("Friendship memory recorded: %s\n", friendship_memory ? "Yes" : "Not yet");
     scr_printf("Party (%d/6): ", party_count);
     for (x = 0; x < party_count; ++x)
         scr_printf("%s%s", x ? ", " : "", pokemon_name((int)party_species[x]));
-    scr_printf("
-Capture capsules: %d
-", capture_balls);
+    scr_printf("\nCapture capsules: %d\n", capture_balls);
     if (in_battle) {
         int active_species = (int)party_species[0];
-        scr_printf("Wild encounter: %s (%d/%d HP)
-", pokemon_name(wild_species_id), wild_hp, pokemon_max_hp(wild_species_id));
-        scr_printf("Active: %s (%d/%d HP)
-", pokemon_name(active_species), player_hp, pokemon_max_hp(active_species));
-        scr_printf("SQUARE: attack | CROSS: special | CIRCLE: capsule | L1: Potion/switch | TRIANGLE: flee\
-");
-        scr_printf("D-pad: dodge | SELECT: choose strategy | R1: issue strategy command\
-");
+        scr_printf("Wild encounter: %s (%d/%d HP)\n", pokemon_name(wild_species_id), wild_hp, pokemon_max_hp(wild_species_id));
+        scr_printf("Active: %s (%d/%d HP)\n", pokemon_name(active_species), player_hp, pokemon_max_hp(active_species));
+        scr_printf("SQUARE: attack | CROSS: special | CIRCLE: capsule | L1: Potion/switch | TRIANGLE: flee\\n");
+        scr_printf("D-pad: dodge | SELECT: choose strategy | R1: issue strategy command\\n");
     }
-    scr_printf("Battle victories: %d | Safe retreats: %d
-", battle_victories, battle_escapes);
-    scr_printf("Memory card: %s
-", save_available ? "Save loaded/written" : "No valid save yet");
-    scr_printf("Follow the central path north and south to travel between areas.
-");
-    scr_printf("Symbols: N Center, M Mart, G Gym, P plaza, H home, T trees, g grass.
-");
-    scr_printf("Movement: %s
-", sprinting ? "Fast" : "Walking");
-    scr_printf("Village trust: %d | Neighbour helped: %s
-",
+    scr_printf("Battle victories: %d | Safe retreats: %d\n", battle_victories, battle_escapes);
+    scr_printf("Memory card: %s\n", save_available ? "Save loaded/written" : "No valid save yet");
+    scr_printf("Follow the central path north and south to travel between areas.\n");
+    scr_printf("Symbols: N Center, M Mart, G Gym, P plaza, H home, T trees, g grass.\n");
+    scr_printf("Movement: %s\n", sprinting ? "Fast" : "Walking");
+    scr_printf("Village trust: %d | Neighbour helped: %s\n",
                village_trust, helped_villager ? "Yes" : "No");
     if (pending_choice)
-        scr_printf("SQUARE: Help | TRIANGLE: Decline
-");
+        scr_printf("SQUARE: Help | TRIANGLE: Decline\n");
     if (nearby)
-        scr_printf("Nearby: %s - press CIRCLE
-", nearby);
+        scr_printf("Nearby: %s - press CIRCLE\n", nearby);
     else
-        scr_printf("Nearby: village paths and scenery
-");
-    scr_printf("
-%s
-", message);
-    scr_printf("
-Prototype blockout, not final 3D graphics.
-");
+        scr_printf("Nearby: village paths and scenery\n");
+    scr_printf("\n%s\n", message);
+    scr_printf("\nPrototype blockout, not final 3D graphics.\n");
 }
 
 int main(void)
@@ -1790,27 +1602,15 @@ int main(void)
         if (conversation_screen) {
             draw_conversation(conversation_target,conversation_selection,friendship_memory,village_trust,conversation_target==2?berries:food_packs,conversation_target==2?(unsigned int)wild_species_id:party_species[0],pokemon_bond[0],conversation_target==2?wild_trust[wild_species_id]:0,pokemon_temperament(conversation_target==2?wild_species_id:(int)party_species[0]),message);
         } else if (craft_screen) {
-            scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK
-==============================
-
-");
-            scr_printf("%s Potion: 2 herbs + 1 berry
-",craft_selection==0?">":" ");
-            scr_printf("%s Antidote: 2 herbs + 1 mushroom
-",craft_selection==1?">":" ");
-            scr_printf("%s Berry meal: 2 berries + 1 mushroom
-",craft_selection==2?">":" ");
-            scr_printf("%s Poke Ball: 2 fiber + 1 wood
-",craft_selection==3?">":" ");
-            scr_printf("%s Home crate: 3 wood + 2 fiber
-",craft_selection==4?">":" ");
-            scr_printf("%s Hygiene kit: 1 herb + 1 berry
-",craft_selection==5?">":" ");
-            scr_printf("
-Berries %d Herbs %d Fiber %d Wood %d Mushrooms %d Ore %d
-",berries,herbs,fiber,wood,mushrooms,ore);
-            scr_printf("SQUARE: recipe | CROSS: craft | TRIANGLE: back
-");
+            scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\n==============================\n\n");
+            scr_printf("%s Potion: 2 herbs + 1 berry\n",craft_selection==0?">":" ");
+            scr_printf("%s Antidote: 2 herbs + 1 mushroom\n",craft_selection==1?">":" ");
+            scr_printf("%s Berry meal: 2 berries + 1 mushroom\n",craft_selection==2?">":" ");
+            scr_printf("%s Poke Ball: 2 fiber + 1 wood\n",craft_selection==3?">":" ");
+            scr_printf("%s Home crate: 3 wood + 2 fiber\n",craft_selection==4?">":" ");
+            scr_printf("%s Hygiene kit: 1 herb + 1 berry\n",craft_selection==5?">":" ");
+            scr_printf("\nBerries %d Herbs %d Fiber %d Wood %d Mushrooms %d Ore %d\n",berries,herbs,fiber,wood,mushrooms,ore);
+            scr_printf("SQUARE: recipe | CROSS: craft | TRIANGLE: back\n");
         } else if (shop_screen) {
             draw_shop(shop_selection, money, capture_balls, potions, antidotes, food_packs, hygiene_kits, home_crates);
         } else if (dex_screen) {
