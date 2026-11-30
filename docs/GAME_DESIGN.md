@@ -1344,3 +1344,12 @@ Microphone use remains optional. Future platforms may support push-to-talk conve
 - Wild Pokemon are not treated as conversational humans. Their reactions are expressed through posture, movement, sounds, and whether they approach or retreat.
 - This is a first interaction prototype. Individual temperament, persistent wild-Pokemon trust, follow-up visits, and rescue/return-to-habitat systems remain future work.
 - Partner Pokemon now have a few species-specific authored reactions in the conversation prototype, beginning with Pikachu, Pidgey, and Rattata. Other species use a general response until their dialogue sets are authored.
+
+
+## Pokemon personality, bond, and conversation memory
+
+The PS2 prototype now has a separate versioned `AIJ_BOND.DAT` record so relationship growth does not overload the main adventure save. Each party slot tracks a bond score (0-100) and four compact conversation-memory flags. The current lead Pokemon gains a small amount of bond from conversation choices, with a slightly larger increase when sharing a snack. A short species-authored temperament label gives the first glimpse of individual character.
+
+Wild-Pokemon trust is tracked separately by species in the same save. Calm, respectful interaction can raise trust slightly; offering a berry raises it more and consumes the berry. These values are saved independently from the player's party and survive a restart. The current prototype uses species-level wild trust, not a unique persistent record for every wild individual.
+
+Temperament labels and bond values are early scaffolding. Later systems should give individual Pokemon distinct likes, dislikes, fears, favourite foods, preferred play/training styles, memories of specific events, and context-sensitive reactions. A full personality simulation must respect each Pokemon's boundaries and allow it to decline interaction. Party roster changes and save migration will need careful identity-based tracking before expanding the memory model.
