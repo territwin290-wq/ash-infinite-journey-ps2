@@ -104,6 +104,105 @@ Winning the Kanto / Indigo League is a major milestone, not the end of the main 
 - Modern editions can expand appearance options, profile slots, branching interactions, and long-term character progression.
 - Keep all campaign paths playable offline; online identity and multiplayer remain optional.
 
+## Building, homes, community projects, and crafting
+
+The world should let players do more than travel and battle. Players can earn, gather materials, build useful structures, improve homes, and help towns grow. Building is a creative side of the adventure, not a requirement for completing Ash's main story.
+
+### Player building and personal spaces
+- Let players obtain a home base or personal plot in selected towns and settlements.
+- Build and upgrade structures such as a small house, cabin, workshop, storage shed, farm buildings, fences, paths, gardens, and outdoor decorations.
+- Customize interiors and exteriors with furniture, colours, signs, lighting, storage, and collected decorations.
+- Place facilities that support gameplay, such as a cooking area, crafting bench, Pokémon rest area, training space, greenhouse, or item storage.
+- Use modular building pieces and a snap/grid placement option so construction works comfortably with a controller.
+- Provide clear placement previews, rotation, undo/cancel, material costs, and warnings when an object cannot be placed.
+- Allow repairs and upgrades after storms, accidents, or story events where appropriate.
+
+### Community construction and town improvement
+- Offer town projects such as repairing a bridge, rebuilding a damaged shop, improving a Pokémon centre garden, creating a public park, restoring a path, or expanding a community facility.
+- NPCs can contribute materials, money, labour, plans, or specialist skills.
+- Completed projects visibly change the settlement and can unlock services, shortcuts, events, jobs, or new visitors.
+- Towns should retain their identity and story importance; player construction complements established locations rather than replacing every canonical building.
+- Modern editions can support larger shared projects and more detailed construction. PS2 should use a small set of fixed project sites and predefined upgrade stages.
+
+### Gathering and crafting
+- Gather appropriate resources through exploration, foraging, fishing, mining, recycling, harvesting, and rewards.
+- Craft practical items, furniture, decorations, tools, basic building components, and useful adventure supplies.
+- Recipes can be learned from teachers, books, NPC specialists, quests, shops, and experimentation.
+- Resource gathering should have clear locations, sensible respawn rules, and optional tools or skill improvements.
+- Keep crafting useful but approachable. Avoid turning the adventure into repetitive material grinding.
+
+## Farming, gardening, and food
+
+Players can grow crops, care for gardens, raise suitable farm animals where the setting supports them, and prepare food for themselves, visitors, and Pokémon.
+
+### Farm activities
+- Start with a small garden or farm plot and expand it with earned upgrades.
+- Prepare soil, plant seeds, water crops, remove weeds, harvest produce, and store or sell the results.
+- Include crop growth stages, different harvest times, and seasonal or weather influences in modern editions.
+- Add orchards, berry patches, greenhouses, flower beds, and decorative gardens as optional expansions.
+- Keep animal care gentle and welfare-focused if livestock or other farm animals are included: provide food, water, shelter, space, and routine care.
+- Let Pokémon help with suitable farm tasks through their abilities and individual preferences, without making every species perform every task.
+
+### Cooking and food economy
+- Use harvested ingredients to cook meals, snacks, packed lunches, and Pokémon treats.
+- Food can restore energy, support a day's activities, provide temporary non-essential bonuses, or become gifts for friends and Pokémon.
+- Players can sell surplus produce, share meals with NPCs, donate food to community events, or fulfil shop and restaurant orders.
+- Food should support exploration and relationships, not replace healing items or make battles pay-to-win.
+
+### Farming progression
+- Improve soil, tools, irrigation, storage, seed variety, and farm structures over time.
+- Weather and seasons can affect yields, while sensible crop choices and greenhouse upgrades offer ways to plan ahead.
+- Farming remains optional. Players who prefer battles, exploration, contests, or story quests should not be forced to maintain a farm.
+
+## School, learning, and trainer education
+
+Schools and learning spaces make towns feel lived in and give players a way to develop knowledge and practical skills.
+
+### School life
+- Include schools, libraries, training academies, and specialist workshops in selected settlements.
+- NPC children and students follow age-appropriate school routines, attend lessons, meet friends, study, and take part in school events.
+- Players can visit as a guest, take optional lessons, help teachers, tutor students through quests, or join suitable clubs and activities.
+- Lessons can cover Pokémon care, battle strategy, type matchups, regional history, first aid, cooking, farming, crafting, nature, and responsible exploration.
+- Use short interactive lessons, quizzes, demonstrations, and practical challenges rather than long mandatory classroom sequences.
+- School events can include science fairs, garden days, friendly tournaments, field trips, and community festivals.
+
+### Player learning and progression
+- Learning activities can unlock recipes, crafting plans, field knowledge, care techniques, map clues, and optional skill improvements.
+- A player can learn by attending lessons, reading, practising with mentors, completing projects, and gaining experience in the world.
+- Keep the system welcoming for players of different ages and play styles. No real-world grades, punishments, or mandatory school attendance are needed.
+- The main Pokémon journey remains available whether the player attends school activities or not.
+
+## Jobs, careers, shops, and the local economy
+
+Players and NPCs should have opportunities to work, earn money, learn skills, and contribute to the community. Jobs are optional activities that fit around the trainer journey.
+
+### Player job opportunities
+Potential part-time jobs and tasks include:
+- Helping at a Pokémon Centre with approved support tasks, cleaning, organizing supplies, or welcoming visitors.
+- Working in a shop, café, restaurant, market stall, or delivery service.
+- Farming, gardening, harvesting, animal care, and produce delivery.
+- Gathering materials, assisting builders, repairing paths, and helping with town improvement projects.
+- Fishing, photography, research assistance, nature guiding, and collecting field observations.
+- Helping at a Pokémon daycare or care facility with feeding, cleaning, play, and supervised activities.
+- Coaching beginner trainers, assisting at a training school, or helping organize friendly competitions.
+- Taking on regional side quests, courier work, contests, and seasonal event duties.
+
+### Job mechanics
+- Each job has a clear task loop, time commitment, requirements, and reward.
+- Some jobs teach skills or unlock new recipes, contacts, equipment, or opportunities.
+- NPC employers can remember reliability, quality of work, and completed tasks, creating a reputation system.
+- Work schedules should be flexible. Players can accept, pause, or leave optional work without blocking the main story.
+- Pay and rewards should be balanced so no single job becomes the only sensible way to earn money.
+- Jobs can be repeatable, but use varied tasks and diminishing repetition where needed to discourage grinding.
+- Some roles are short one-off tasks; others can become recurring shifts or longer career paths in modern editions.
+
+### NPC work and economy simulation
+- Townsfolk have occupations and routines such as shopkeeping, teaching, farming, building, research, transport, healthcare, cooking, and public service.
+- Shops and services can have opening hours, stock, supply needs, and local events.
+- NPCs can exchange goods, buy local produce, commission repairs, and contribute to community projects.
+- The economy should be understandable and stable. Avoid harsh survival mechanics, debt traps, or making essential story items inaccessible.
+- On PS2, represent the economy with a few local shops, fixed job boards, simple schedules, and reward tables. Modern editions can simulate more businesses, supply chains, and independent NPC work.
+
 ## Living characters and relationship systems
 
 A core design goal is for characters to feel like people and Pokémon living in the world, rather than static quest dispensers. The depth of simulation will scale by platform: the PS2 version will use compact, efficient routines and state data, while modern editions can support richer schedules, memories, and independent behaviour.
