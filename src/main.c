@@ -22,6 +22,14 @@ static char padBuf[256] __attribute__((aligned(64)));
 #define PARTY_MAGIC 0x41495031
 #define PARTY_VERSION 1
 #define PARTY_CAPACITY 6
+#define WORLD_FILE "mc0:/AIJ_WORLD.DAT"
+#define WORLD_MAGIC 0x41495731
+#define WORLD_VERSION 1
+#define REGION_PALLET 0
+#define REGION_ROUTE1 1
+#define REGION_VIRIDIAN 2
+#define REGION_ROUTE2 3
+#define REGION_FOREST 4
 #define ACH_FRIENDSHIP 0x01
 #define ACH_BROCK_COMEDY 0x02
 #define ACH_LUCY_HEART 0x04
@@ -55,6 +63,14 @@ typedef struct {
     unsigned int capture_balls;
     unsigned int species[PARTY_CAPACITY];
 } PartySave;
+
+typedef struct {
+    unsigned int magic;
+    unsigned int version;
+    unsigned int region;
+    unsigned int player_x;
+    unsigned int player_z;
+} WorldSave;
 
 static int save_achievements(unsigned int unlocked_mask)
 {
@@ -148,6 +164,51 @@ static int load_party(int *count, unsigned int species[PARTY_CAPACITY], int *bal
     }
     *count = (int)data.count;
     *balls = (int)data.capture_balls;
+    return 1;
+}
+
+static const char *region_name(int region)
+{
+    switch (region) {
+    case REGION_PALLET: return "PALLET TOWN";
+    case REGION_ROUTE1: return "ROUTE 1";
+    case REGION_VIRIDIAN: return "VIRIDIAN CITY";
+    case REGION_ROUTE2: return "ROUTE 2";
+    case REGION_FOREST: return "VIRIDIAN FOREST";
+    default: return "UNKNOWN KANTO AREA";
+    }
+}
+
+static int save_world(int region, int x, int z)
+{
+    WorldSave data;
+    int fd, written;
+    data.magic = WORLD_MAGIC;
+    data.version = WORLD_VERSION;
+    data.region = (unsigned int)region;
+    data.player_x = (unsigned int)x;
+    data.player_z = (unsigned int)z;
+    fd = open(WORLD_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (fd < 0) return 0;
+    written = write(fd, &data, sizeof(data));
+    close(fd);
+    return written == (int)sizeof(data);
+}
+
+static int load_world(int *region, int *x, int *z)
+{
+    WorldSave data;
+    int fd = open(WORLD_FILE, O_RDONLY);
+    int received;
+    if (fd < 0) return 0;
+    received = read(fd, &data, sizeof(data));
+    close(fd);
+    if (received != (int)sizeof(data) || data.magic != WORLD_MAGIC ||
+        data.version != WORLD_VERSION || data.region > REGION_FOREST ||
+        data.player_x >= MAP_WIDTH || data.player_z >= MAP_HEIGHT) return 0;
+    *region = (int)data.region;
+    *x = (int)data.player_x;
+    *z = (int)data.player_z;
     return 1;
 }
 
@@ -289,60 +350,91 @@ static int clamp(int value, int minimum, int maximum)
 }
 
 /* Fixed landmarks and scenery for the first village blockout. */
-static char world_tile(int x, int z)
+static char world_tile(int region, int x, int z)
 {
-    if (x == 10 && z == 2) return 'C'; /* Church */
-    if (x == 10 && z == 5) return 'P'; /* Plaza */
-    if (x == 16 && z == 2) return 'N'; /* Pokemon Center */
-    if (x == 4 && z == 4) return 'H';  /* House */
-
-    if ((x == 3 && z == 2) || (x == 4 && z == 2) ||
-        (x == 16 && z == 3) || (x == 17 && z == 3) ||
-        (x == 6 && z == 8) || (x == 17 && z == 8))
-        return 'T'; /* Trees */
-
-    if ((x >= 14 && x <= 16 && z >= 5 && z <= 6))
-        return '~'; /* Pond */
-
-    if ((x >= 2 && x <= 5 && z >= 7 && z <= 9))
-        return 'g'; /* Tall grass encounter area */
-
+    if (region == REGION_PALLET) {
+        if (x == 10 && z == 2) return 'C';
+        if (x == 10 && z == 5) return 'P';
+        if (x == 16 && z == 2) return 'N';
+        if (x == 4 && z == 4) return 'H';
+        if ((x == 3 && z == 2) || (x == 4 && z == 2) ||
+            (x == 16 && z == 3) || (x == 17 && z == 3) ||
+            (x == 6 && z == 8) || (x == 17 && z == 8)) return 'T';
+        if (x >= 14 && x <= 16 && z >= 5 && z <= 6) return '~';
+        if (x >= 2 && x <= 5 && z >= 7 && z <= 9) return 'g';
+        return '.';
+    }
+    if (region == REGION_ROUTE1) {
+        if (x == 0 || x == 20) return 'T';
+        if ((x >= 3 && x <= 6 && z >= 3 && z <= 8) ||
+            (x >= 14 && x <= 17 && z >= 2 && z <= 7)) return 'g';
+        if ((x == 8 || x == 12) && z >= 1 && z <= 9) return 'T';
+        return '.';
+    }
+    if (region == REGION_VIRIDIAN) {
+        if (x == 5 && z == 3) return 'N';
+        if (x == 15 && z == 3) return 'M';
+        if (x == 15 && z == 8) return 'G';
+        if (x == 10 && z == 5) return 'P';
+        if ((x == 3 && z == 3) || (x == 4 && z == 3) ||
+            (x == 17 && z == 5) || (x == 18 && z == 5) ||
+            (x == 4 && z == 8) || (x == 5 && z == 8)) return 'H';
+        if (x == 0 || x == 20) return 'T';
+        return '.';
+    }
+    if (region == REGION_ROUTE2) {
+        if (x == 0 || x == 20 || ((x == 7 || x == 13) && z >= 1 && z <= 9)) return 'T';
+        if ((x >= 2 && x <= 5 && z >= 2 && z <= 7) ||
+            (x >= 15 && x <= 18 && z >= 3 && z <= 8)) return 'g';
+        return '.';
+    }
+    if (region == REGION_FOREST) {
+        if (x == 0 || x == 20 || (z == 0 && (x < 8 || x > 12))) return 'T';
+        if ((x >= 2 && x <= 6 && z >= 1 && z <= 8) ||
+            (x >= 14 && x <= 18 && z >= 2 && z <= 9)) return 'g';
+        if ((x == 8 || x == 12) && z >= 2 && z <= 8) return 'T';
+        if (x == 4 && z == 5) return 'T';
+        return '.';
+    }
     return '.';
 }
 
-static int is_blocked(int x, int z)
+static int is_blocked(int region, int x, int z)
 {
-    char tile = world_tile(x, z);
+    char tile = world_tile(region, x, z);
     return tile == 'C' || tile == 'P' || tile == 'H' || tile == 'N' ||
-           tile == 'T' || tile == '~';
+           tile == 'M' || tile == 'G' || tile == 'T' || tile == '~';
 }
 
-static const char *nearby_landmark(int player_x, int player_z)
+static const char *nearby_landmark(int region, int player_x, int player_z)
 {
-    if ((player_x == 10 && (player_z == 1 || player_z == 3)) ||
-        (player_z == 2 && (player_x == 9 || player_x == 11)))
-        return "Church";
-
-    if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
-        (player_z == 5 && (player_x == 9 || player_x == 11)))
-        return "Plaza";
-
-    if ((player_x == 16 && (player_z == 1 || player_z == 3)) ||
-        (player_z == 2 && (player_x == 15 || player_x == 17)))
-        return "Nurse Center";
-
-    if ((player_x == 4 && (player_z == 3 || player_z == 5)) ||
-        (player_z == 4 && (player_x == 3 || player_x == 5)))
-        return "House";
-
+    if (region == REGION_PALLET) {
+        if ((player_x == 10 && (player_z == 1 || player_z == 3)) ||
+            (player_z == 2 && (player_x == 9 || player_x == 11))) return "Church";
+        if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
+            (player_z == 5 && (player_x == 9 || player_x == 11))) return "Plaza";
+        if ((player_x == 16 && (player_z == 1 || player_z == 3)) ||
+            (player_z == 2 && (player_x == 15 || player_x == 17))) return "Nurse Center";
+        if ((player_x == 4 && (player_z == 3 || player_z == 5)) ||
+            (player_z == 4 && (player_x == 3 || player_x == 5))) return "House";
+    } else if (region == REGION_VIRIDIAN) {
+        if ((player_x == 5 && (player_z == 2 || player_z == 4)) ||
+            (player_z == 3 && (player_x == 4 || player_x == 6))) return "Nurse Center";
+        if ((player_x == 15 && (player_z == 2 || player_z == 4)) ||
+            (player_z == 3 && (player_x == 14 || player_x == 16))) return "Mart";
+        if ((player_x == 15 && (player_z == 7 || player_z == 9)) ||
+            (player_z == 8 && (player_x == 14 || player_x == 16))) return "Gym";
+        if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
+            (player_z == 5 && (player_x == 9 || player_x == 11))) return "City Plaza";
+    }
     return 0;
 }
 
-static const char *interact_with_landmark(int player_x, int player_z)
+static const char *interact_with_landmark(int region, int player_x, int player_z)
 {
-    const char *landmark = nearby_landmark(player_x, player_z);
+    const char *landmark = nearby_landmark(region, player_x, player_z);
 
-    if (world_tile(player_x, player_z) == 'g')
+    if (world_tile(region, player_x, player_z) == 'g')
         return "The tall grass rustles! A wild Pokemon may be nearby.";
 
     if (!landmark)
@@ -354,6 +446,10 @@ static const char *interact_with_landmark(int player_x, int player_z)
         return "The village plaza. A good place to meet neighbours.";
     if (landmark[0] == 'N')
         return "The Pokemon Center. Your team can rest and recover here.";
+    if (landmark[0] == 'M')
+        return "Viridian Poke Mart. Supplies and capture capsules are sold here.";
+    if (landmark[0] == 'G')
+        return "Viridian Gym. Its doors are not yet open in this story chapter.";
     return "A little village home. Someone may be inside.";
 }
 
@@ -465,12 +561,12 @@ static void draw_story_scene(int scene_type, int scene_step,
     scr_printf("Prototype scene text. Final animation, music and voices are future work.\n");
 }
 
-static void draw_world(int player_x, int player_z, int connected,
+static void draw_world(int region, int player_x, int player_z, int connected,
                        int sprinting, int in_battle, int player_hp,
                        int wild_hp, int wild_species_id, int party_count, const unsigned int party_species[PARTY_CAPACITY], int capture_balls, int pending_choice, int helped_villager, int declined_villager, int village_trust, int friendship_achievement, int brock_achievement, int lucy_achievement, int lucy_relationship, int brock_comedy_count, int friendship_memory, int save_available, int battle_victories, int battle_escapes, const char *message)
 {
     int x, z;
-    const char *nearby = nearby_landmark(player_x, player_z);
+    const char *nearby = nearby_landmark(region, player_x, player_z);
 
     scr_clear();
     scr_printf("ASH INFINITE JOURNEY\n");
@@ -478,13 +574,13 @@ static void draw_world(int player_x, int player_z, int connected,
     scr_printf("------------------------------------------\n");
     scr_printf("Created by TJ Northeast\n\n");
 
-    scr_printf("VILLAGE TEST AREA\n");
+    scr_printf("%s\n", region_name(region));
     scr_printf("+---------------------+\n");
 
     for (z = 0; z < MAP_HEIGHT; ++z) {
         scr_printf("|");
         for (x = 0; x < MAP_WIDTH; ++x) {
-            char tile = world_tile(x, z);
+            char tile = world_tile(region, x, z);
             if (x == 10 && z == 5 && helped_villager)
                 tile = 'S'; /* Neighbour's new supply stand */
             if (x == player_x && z == player_z)
@@ -514,7 +610,8 @@ static void draw_world(int player_x, int player_z, int connected,
         scr_printf("Wild encounter: %s (%d/10 HP)\n", pokemon_name(wild_species_id), wild_hp);
     scr_printf("Battle HP: %d/10 | %d victories | %d safe retreats\n", player_hp, battle_victories, battle_escapes);
     scr_printf("Memory card: %s\n", save_available ? "Save loaded/written" : "No valid save yet");
-    scr_printf("Map: C chapel, P plaza, S supply stand, H home, N Pokemon Center, T trees, ~ pond, g tall grass\n");
+    scr_printf("Follow the central path north and south to travel between areas.\n");
+    scr_printf("Symbols: N Center, M Mart, G Gym, P plaza, H home, T trees, g grass.\n");
     scr_printf("Movement: %s\n", sprinting ? "Fast" : "Walking");
     scr_printf("Village trust: %d | Neighbour helped: %s\n",
                village_trust, helped_villager ? "Yes" : "No");
@@ -530,6 +627,7 @@ static void draw_world(int player_x, int player_z, int connected,
 
 int main(void)
 {
+    int region = REGION_PALLET;
     int player_x = PLAYER_START_X;
     int player_z = PLAYER_START_Z;
     int connected = 0;
@@ -571,6 +669,8 @@ int main(void)
                                 &friendship_memory, &battle_victories,
                                 &battle_escapes);
     achievement_save_available = load_achievements(&achievement_mask);
+    if (!load_world(&region, &player_x, &player_z))
+        save_world(region, player_x, player_z);
     if (!load_party(&party_count, party_species, &capture_balls)) {
         party_count = 1;
         party_species[0] = 1; /* Pikachu joins the first journey. */
@@ -602,6 +702,7 @@ int main(void)
                 int step = (pressed & PAD_CROSS) ? 2 : 1;
                 int next_x = player_x;
                 int next_z = player_z;
+                int changed_region = 0;
                 int circle_pressed = !(pressed & PAD_CIRCLE) && (previous_buttons & PAD_CIRCLE);
                 int square_pressed = !(pressed & PAD_SQUARE) && (previous_buttons & PAD_SQUARE);
                 int triangle_pressed = !(pressed & PAD_TRIANGLE) && (previous_buttons & PAD_TRIANGLE);
@@ -772,13 +873,27 @@ int main(void)
                 else if (!(pressed & PAD_UP)) next_z -= step;
                 else if (!(pressed & PAD_DOWN)) next_z += step;
 
+                if (next_z < 0 && next_x >= 8 && next_x <= 12 && region < REGION_FOREST) {
+                    region++;
+                    next_z = MAP_HEIGHT - 1;
+                    changed_region = 1;
+                    message = region == REGION_VIRIDIAN ?
+                        "You arrive in Viridian City, between Route 1 and Route 2." :
+                        "You continue north along the Kanto road.";
+                } else if (next_z >= MAP_HEIGHT && next_x >= 8 && next_x <= 12 && region > REGION_PALLET) {
+                    region--;
+                    next_z = 0;
+                    changed_region = 1;
+                    message = "You head south along the Kanto road.";
+                }
                 next_x = clamp(next_x, 0, MAP_WIDTH - 1);
                 next_z = clamp(next_z, 0, MAP_HEIGHT - 1);
 
-                if (!party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(next_x, next_z)) {
+                if (!party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(region, next_x, next_z)) {
                     player_x = next_x;
                     player_z = next_z;
-                    if (world_tile(player_x, player_z) == 'g')
+                    if (changed_region) save_world(region, player_x, player_z);
+                    if (world_tile(region, player_x, player_z) == 'g')
                         message = "The grass rustles around you. Press CIRCLE to investigate.";
                 }
 
@@ -800,7 +915,7 @@ int main(void)
                 }
 
                 if (!party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
-                    if (nearby_landmark(player_x, player_z) && nearby_landmark(player_x, player_z)[0] == 'P') {
+                    if (region == REGION_PALLET && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'P') {
                         if (!helped_villager) {
                             pending_choice = 1;
                             message = declined_villager ?
@@ -809,20 +924,24 @@ int main(void)
                         } else {
                             message = "The neighbour greets you warmly. Their supply stand is open thanks to you.";
                         }
-                    } else if (nearby_landmark(player_x, player_z) && nearby_landmark(player_x, player_z)[0] == 'H') {
+                    } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'H') {
                         achievement_room = 1;
                         room_selection = 0;
-                    } else if (nearby_landmark(player_x, player_z) && nearby_landmark(player_x, player_z)[0] == 'N') {
+                    } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'N') {
                         player_hp = 10;
                         message = "Your Pokemon are fully rested. HP restored to 10.";
-                    } else if (world_tile(player_x, player_z) == 'g') {
+                    } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'M') {
+                        message = "The Mart shelves are ready. Shop inventory is coming next.";
+                    } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'G') {
+                        message = "The Viridian Gym is part of the later Kanto challenge. Its doors remain closed for now.";
+                    } else if (world_tile(region, player_x, player_z) == 'g') {
                         in_battle = 1;
                         player_hp = 10;
                         wild_hp = 10;
                         wild_species_id = 2 + ((battle_victories + battle_escapes + party_count) % 3);
                         message = "A wild Pokemon appeared! SQUARE: attack, CIRCLE: capture, TRIANGLE: flee.";
                     } else {
-                        message = interact_with_landmark(player_x, player_z);
+                        message = interact_with_landmark(region, player_x, player_z);
                     }
                 }
 
@@ -842,7 +961,7 @@ int main(void)
         } else if (scene_active) {
             draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, battle_victories);
         } else {
-            draw_world(player_x, player_z, connected, sprinting, in_battle,
+            draw_world(region, player_x, player_z, connected, sprinting, in_battle,
                        player_hp, wild_hp, wild_species_id, party_count, party_species, capture_balls,
                        pending_choice, helped_villager, declined_villager, village_trust, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, friendship_memory, save_available, battle_victories, battle_escapes, message);
         }
