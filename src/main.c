@@ -18,6 +18,10 @@ static char padBuf[256] __attribute__((aligned(64)));
 #define ACHIEVEMENT_FILE "mc0:/AIJ_ACH.DAT"
 #define ACHIEVEMENT_MAGIC 0x41494131
 #define ACHIEVEMENT_VERSION 1
+#define PARTY_FILE "mc0:/AIJ_PARTY.DAT"
+#define PARTY_MAGIC 0x41495031
+#define PARTY_VERSION 1
+#define PARTY_CAPACITY 6
 #define ACH_FRIENDSHIP 0x01
 #define ACH_BROCK_COMEDY 0x02
 #define ACH_LUCY_HEART 0x04
@@ -43,6 +47,14 @@ typedef struct {
     unsigned int version;
     unsigned int unlocked_mask;
 } AchievementSave;
+
+typedef struct {
+    unsigned int magic;
+    unsigned int version;
+    unsigned int count;
+    unsigned int capture_balls;
+    unsigned int species[PARTY_CAPACITY];
+} PartySave;
 
 static int save_achievements(unsigned int unlocked_mask)
 {
@@ -77,6 +89,65 @@ static int load_achievements(unsigned int *unlocked_mask)
         (data.unlocked_mask & ~ACH_ALL))
         return 0;
     *unlocked_mask = data.unlocked_mask;
+    return 1;
+}
+
+static const char *pokemon_name(int species)
+{
+    switch (species) {
+    case 1: return "Pikachu";
+    case 2: return "Pidgey";
+    case 3: return "Rattata";
+    case 4: return "Caterpie";
+    default: return "Unknown Pokemon";
+    }
+}
+
+static int save_party(int count, const unsigned int species[PARTY_CAPACITY], int balls)
+{
+    PartySave data;
+    int fd;
+    int written;
+    int i;
+
+    data.magic = PARTY_MAGIC;
+    data.version = PARTY_VERSION;
+    data.count = (unsigned int)count;
+    data.capture_balls = (unsigned int)balls;
+    for (i = 0; i < PARTY_CAPACITY; ++i)
+        data.species[i] = species[i];
+
+    fd = open(PARTY_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (fd < 0)
+        return 0;
+    written = write(fd, &data, sizeof(data));
+    close(fd);
+    return written == (int)sizeof(data);
+}
+
+static int load_party(int *count, unsigned int species[PARTY_CAPACITY], int *balls)
+{
+    PartySave data;
+    int fd;
+    int received;
+    int i;
+
+    fd = open(PARTY_FILE, O_RDONLY);
+    if (fd < 0)
+        return 0;
+    received = read(fd, &data, sizeof(data));
+    close(fd);
+    if (received != (int)sizeof(data) || data.magic != PARTY_MAGIC ||
+        data.version != PARTY_VERSION || data.count == 0 ||
+        data.count > PARTY_CAPACITY || data.capture_balls > 99)
+        return 0;
+    for (i = 0; i < PARTY_CAPACITY; ++i) {
+        if (data.species[i] > 4)
+            return 0;
+        species[i] = data.species[i];
+    }
+    *count = (int)data.count;
+    *balls = (int)data.capture_balls;
     return 1;
 }
 
@@ -380,7 +451,7 @@ static void draw_story_scene(int scene_type, int scene_step,
 
 static void draw_world(int player_x, int player_z, int connected,
                        int sprinting, int in_battle, int player_hp,
-                       int wild_hp, int pending_choice, int helped_villager, int declined_villager, int village_trust, int friendship_achievement, int brock_achievement, int lucy_achievement, int lucy_relationship, int brock_comedy_count, int friendship_memory, int save_available, int battle_victories, int battle_escapes, const char *message)
+                       int wild_hp, int wild_species_id, int party_count, const unsigned int party_species[PARTY_CAPACITY], int capture_balls, int pending_choice, int helped_villager, int declined_villager, int village_trust, int friendship_achievement, int brock_achievement, int lucy_achievement, int lucy_relationship, int brock_comedy_count, int friendship_memory, int save_available, int battle_victories, int battle_escapes, const char *message)
 {
     int x, z;
     const char *nearby = nearby_landmark(player_x, player_z);
@@ -410,7 +481,7 @@ static void draw_world(int player_x, int player_z, int connected,
     scr_printf("+---------------------+\n\n");
     scr_printf("Trainer position: X=%d Z=%d\n", player_x, player_z);
     scr_printf("Controller: %s\n", connected ? "DualShock 2 detected" : "Waiting for controller");
-    scr_printf("D-pad: move | CROSS: sprint | CIRCLE: interact\n");
+    scr_printf("D-pad: move | CROSS: sprint | CIRCLE: interact / capture in battle\n");
     scr_printf("SELECT: Ash/Pikachu | START: Brock comedy | R1: Lucy scene\n");
     scr_printf("Achievements: Bond %s | Brock %s | Lucy %s\n",
                friendship_achievement ? "earned" : "locked",
@@ -418,6 +489,12 @@ static void draw_world(int player_x, int player_z, int connected,
                lucy_achievement ? "earned" : "locked");
     scr_printf("Brock comedy memories: %d | Lucy bond chapter: %d/4\n", brock_comedy_count, lucy_relationship + 1);
     scr_printf("Friendship memory recorded: %s\n", friendship_memory ? "Yes" : "Not yet");
+    scr_printf("Party (%d/6): ", party_count);
+    for (x = 0; x < party_count; ++x)
+        scr_printf("%s%s", x ? ", " : "", pokemon_name((int)party_species[x]));
+    scr_printf("\nCapture capsules: %d\n", capture_balls);
+    if (in_battle)
+        scr_printf("Wild encounter: %s (%d/10 HP)\n", pokemon_name(wild_species_id), wild_hp);
     scr_printf("Battle HP: %d/10 | %d victories | %d safe retreats\n", player_hp, battle_victories, battle_escapes);
     scr_printf("Memory card: %s\n", save_available ? "Save loaded/written" : "No valid save yet");
     scr_printf("Map: C chapel, P plaza, S supply stand, H home, N Pokemon Center, T trees, ~ pond, g tall grass\n");
@@ -463,6 +540,10 @@ int main(void)
     int village_trust = 0;
     int player_hp = 10;
     int wild_hp = 10;
+    int wild_species_id = 2;
+    int party_count = 0;
+    int capture_balls = 5;
+    unsigned int party_species[PARTY_CAPACITY] = {0, 0, 0, 0, 0, 0};
     unsigned short previous_buttons = 0xFFFF;
     const char *message = "Welcome to the village. Explore and meet its landmarks.";
 
@@ -471,6 +552,12 @@ int main(void)
                                 &friendship_memory, &battle_victories,
                                 &battle_escapes);
     achievement_save_available = load_achievements(&achievement_mask);
+    if (!load_party(&party_count, party_species, &capture_balls)) {
+        party_count = 1;
+        party_species[0] = 1; /* Pikachu joins the first journey. */
+        capture_balls = 5;
+        save_party(party_count, party_species, capture_balls);
+    }
     friendship_achievement = (achievement_mask & ACH_FRIENDSHIP) ? 1 : 0;
     brock_achievement = (achievement_mask & ACH_BROCK_COMEDY) ? 1 : 0;
     lucy_achievement = (achievement_mask & ACH_LUCY_HEART) ? 1 : 0;
@@ -586,7 +673,34 @@ int main(void)
                             "You declined, but the memory-card save failed.";
                     }
                 } else if (in_battle) {
-                    if (square_pressed) {
+                    if (circle_pressed) {
+                        if (capture_balls <= 0) {
+                            message = "No capture capsules remain. Visit a shop when one is available.";
+                        } else if (party_count >= PARTY_CAPACITY) {
+                            message = "Your party is full. A storage system will be added in a later build.";
+                        } else {
+                            capture_balls--;
+                            if (wild_hp <= 4) {
+                                party_species[party_count++] = (unsigned int)wild_species_id;
+                                in_battle = 0;
+                                save_party(party_count, party_species, capture_balls);
+                                save_available = save_game(helped_villager, declined_villager,
+                                    village_trust, lucy_relationship, brock_comedy_count,
+                                    friendship_memory, battle_victories, battle_escapes);
+                                message = "Capture successful! The new Pokemon joined your party.";
+                            } else {
+                                player_hp -= 2;
+                                if (player_hp <= 0) {
+                                    player_hp = 0;
+                                    in_battle = 0;
+                                    message = "The Pokemon broke free. Your partner needs rest at the Pokemon Center.";
+                                } else {
+                                    message = "The Pokemon broke free and counterattacked. Weaken it before trying again.";
+                                }
+                            }
+                            save_party(party_count, party_species, capture_balls);
+                        }
+                    } else if (square_pressed) {
                         wild_hp -= 3;
                         if (wild_hp <= 0) {
                             wild_hp = 0;
@@ -665,7 +779,8 @@ int main(void)
                         in_battle = 1;
                         player_hp = 10;
                         wild_hp = 10;
-                        message = "A wild Pokemon appeared! Choose your move.";
+                        wild_species_id = 2 + ((battle_victories + battle_escapes + party_count) % 3);
+                        message = "A wild Pokemon appeared! SQUARE: attack, CIRCLE: capture, TRIANGLE: flee.";
                     } else {
                         message = interact_with_landmark(player_x, player_z);
                     }
@@ -686,7 +801,8 @@ int main(void)
             draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, battle_victories);
         } else {
             draw_world(player_x, player_z, connected, sprinting, in_battle,
-                       player_hp, wild_hp, pending_choice, helped_villager, declined_villager, village_trust, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, friendship_memory, save_available, battle_victories, battle_escapes, message);
+                       player_hp, wild_hp, wild_species_id, party_count, party_species, capture_balls,
+                       pending_choice, helped_villager, declined_villager, village_trust, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, friendship_memory, save_available, battle_victories, battle_escapes, message);
         }
         DelayThread(16000);
     }
