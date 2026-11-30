@@ -1336,3 +1336,11 @@ Conversation is a first-class activity outside battle. The player can speak with
 
 ### Voice conversation roadmap
 Microphone use remains optional. Future platforms may support push-to-talk conversation and spoken commands, with clear mic-active indicators, privacy controls, language options, and complete controller/text alternatives. PS2 microphone support depends on compatible hardware and a verified SDK input path.
+
+### Wild Pokemon encounters outside battle
+- In a tall-grass tile, Square opens a cautious observation conversation instead of starting a battle. Circle still begins the normal encounter battle.
+- The player can stay calm, offer a berry, observe behaviour, or leave the wild Pokemon alone.
+- Offering a berry consumes one gathered berry and saves the updated materials inventory.
+- Wild Pokemon are not treated as conversational humans. Their reactions are expressed through posture, movement, sounds, and whether they approach or retreat.
+- This is a first interaction prototype. Individual temperament, persistent wild-Pokemon trust, follow-up visits, and rescue/return-to-habitat systems remain future work.
+- Partner Pokemon now have a few species-specific authored reactions in the conversation prototype, beginning with Pikachu, Pidgey, and Rattata. Other species use a general response until their dialogue sets are authored.
