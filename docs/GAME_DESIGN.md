@@ -721,6 +721,51 @@ Build a persistent life-cycle system for human characters and Pokémon. Characte
 - **Modern editions:** Support richer aging, family histories, career progression, apprenticeships, succession candidates, memorials, and generational community changes, with efficient simulation for distant NPCs.
 - Keep the core simulation offline and save its state locally. Online services must not be required for aging, succession, or story continuity.
 
+## Anime tribute and crossover guest appearances
+
+Ash Infinite Journey will celebrate anime storytelling through optional tribute references and a carefully managed crossover framework. These are intended as affectionate acknowledgements of the creators and works that inspired the project, not as claims of endorsement or official collaboration.
+
+### Referenced anime inspirations
+
+The tribute inspiration list includes:
+- **Overlord**
+- **Skeleton Knight in Another World**
+- **Farming Life in Another World**
+- **In Another World with My Smartphone**
+- **Wise Man's Grandchild**
+- **Inuyasha**
+- **Naruto**
+- **Bleach**
+- **One Piece**
+- **Dragon Ball**
+
+These works can inspire optional themed locations, festival details, background conversations, visual motifs, side quests, music direction, and original guest characters that celebrate broad themes such as adventure, friendship, farming, magic, martial arts, found family, and exploration.
+
+### Crossover guest mode
+
+- If the necessary rights and permissions are obtained, an official/licensed crossover mode may feature recognizable animated guest versions of characters from the referenced anime.
+- Licensed guests may appear in the world, walk around, talk with one another, meet Ash and companions, visit shops or festivals, take part in harmless everyday activities, and react to unexpected situations.
+- Guest appearances should feel like lively cameos rather than replacing the Pokémon story. Characters can have short conversations, optional requests, friendly challenges, photo moments, and small comedic encounters.
+- Where authorized, guests may interact with their own licensed supporting cast or other crossover guests. Character voices, designs, names, signature abilities, and recognizable likenesses require the relevant permissions.
+- Cameos should respect each work's tone and characterization while allowing light-hearted, non-canon crossover situations. They must not imply that events are part of the original anime canon.
+
+### Unlicensed development and tribute alternative
+
+- Until written permission or licenses are secured, development builds must not include copied anime footage, soundtrack recordings, dialogue, character models, official logos, or recognizable character lookalikes.
+- The unlicensed version may instead use clearly original characters and designs that pay tribute to broad genre ideas without copying protected character appearances, names, costumes, signature weapons, powers, or distinctive combinations of traits.
+- Keep an internal rights and permissions checklist for every planned guest, design, sound, logo, and piece of promotional material.
+- Credit the original works and rights holders accurately where appropriate, and state clearly that the project is unofficial and unaffiliated unless an authorized partnership is established. A tribute or credit does not itself grant permission.
+- Do not use a creator's or studio's name to suggest approval, participation, or endorsement without their authorization.
+
+### World activity and technical scope
+
+- Guest characters, when licensed, can have simple daily routines and independent movement in shared areas rather than standing motionless as display props.
+- Small ambient scenes can include guests chatting, browsing a market, eating, exploring, helping an NPC, watching a contest, training, or getting involved in a silly misunderstanding.
+- Optional crossover encounters should be discoverable and replayable without blocking the main Pokémon campaign.
+- **PS2 Edition:** Use a very small number of compact, pre-authored tribute references or licensed cameo scenes only if cleared for use. Otherwise use original non-infringing guest characters and environmental nods.
+- **Modern editions:** May support a larger licensed crossover hub, richer guest schedules, conversations, animations, and optional crossover storylines if rights and production resources allow.
+- All crossover content remains optional and offline-capable where practical. The core adventure must not depend on a third-party license remaining active.
+
 ## Online features, designed as optional modules
 - Online identity/profile and player display name.
 - Friend codes and presence.
