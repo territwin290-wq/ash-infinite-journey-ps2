@@ -134,6 +134,56 @@ Use a clear, controller-friendly Build Mode that works with a grid or snap point
 - **Visitors and access:** Set a simple visitor permission option for friends and invited NPCs. Visitors can look around and use approved social spaces, but cannot remove or alter the owner's structures without permission.
 - **Accessibility:** Offer grid size options, rotation snapping, a simple preset mode, clear button prompts, and undo/cancel controls. Avoid requiring precise touch or analog-stick movements.
 
+### Hybrid property placement: atmospheric, modular, and natural
+
+The building system combines four complementary design influences: atmospheric, terrain-aware architecture; flexible room and furniture editing; modular piece-by-piece construction; and cozy habitat and community creation. The result should feel creative and organic, not excessively blocky.
+
+#### 1. Terrain-aware plots and foundations
+- Let players choose a plot or earn permission to develop suitable land through quests and community milestones.
+- Show plot boundaries, terrain slope, nearby paths, water, trees, rocks, views, and access to town services before committing.
+- Allow limited terrain shaping where the location permits it: smooth or level small areas, create garden beds, add paths, and make gentle slopes. Preserve major cliffs, waterways, landmarks, and protected habitats.
+- Foundations adapt to the ground with steps, raised supports, retaining walls, or terraced platforms instead of forcing every property onto a perfectly flat square.
+- Some special locations can support hillside homes, lakeside cabins, forest cottages, coastal homes, or larger ranch properties.
+- Respect environmental and settlement rules. Not every patch of land is buildable, and important story locations should not be covered by player structures.
+
+#### 2. Modular construction without extreme blockiness
+- Build with wall panels, half walls, floor sections, foundations, pillars, beams, stairs, railings, doors, windows, roof sections, chimneys, porches, and architectural trims.
+- Use a consistent modular measurement system behind the scenes, but allow several piece widths, heights, angles, and shapes so structures do not all look like cubes.
+- Support rectangular and selected angled or curved room shapes where the platform can handle them.
+- Let compatible pieces connect and align automatically. Roofs should meet walls cleanly, windows should fit openings, and corners should receive suitable trim.
+- Provide several roof forms such as gabled, hipped, shed, and selected curved or regional roof styles.
+- Offer natural material finishes such as timber, stone, brick, plaster, tile, metal, and glass, with texture and colour variations.
+- Structural pieces should have believable proportions and smooth transitions. Avoid visible oversized grid seams and giant cube-like furniture.
+
+#### 3. Room editing and furnishing
+- Allow players to draw or extend room outlines, add partitions, and create open-plan or separate spaces.
+- Switch between structural editing and furnishing mode. In furnishing mode, move, rotate, resize where appropriate, and place furniture with fine positioning.
+- Furniture can snap to walls, corners, surfaces, and other furniture when useful, while still allowing free placement.
+- Include room functions such as bedrooms, kitchens, living rooms, workshops, storage rooms, Pokémon rest spaces, and display areas.
+- Support wall finishes, floor finishes, ceiling options, lighting, curtains, rugs, shelves, and small decorative details.
+- Allow players to preview a room from different camera angles and walk through the finished interior.
+
+#### 4. Cozy habitats and community design
+- Build more than houses: create Pokémon habitats, gardens, berry groves, ponds, play areas, shelters, greenhouses, barns, cafés, workshops, and community spaces.
+- Use habitat objects, plants, terrain features, water, shade, and suitable decorations to encourage different Pokémon to visit or feel comfortable.
+- Let Pokémon interact with their surroundings naturally, such as resting in sheltered spots, playing in open spaces, exploring gardens, or visiting water features when suitable.
+- Community projects can combine player construction with NPC contributions and visibly improve a settlement.
+- NPCs and Pokémon should use spaces according to their needs and behaviours, rather than treating every building as a static decoration.
+
+#### 5. Build controls and camera
+- Provide a top-down or angled planning camera for plotting rooms and positioning structures, plus a close third-person inspection view.
+- Use a placement ghost with clear valid/invalid feedback, rotation controls, snapping toggles, height adjustment, and undo/cancel.
+- Offer both a guided snap mode for quick building and a precision mode for detailed placement.
+- Keep controller navigation central, with optional touch-friendly controls on supported modern platforms.
+- Include preset room and house plans for players who prefer selecting and customizing a design instead of constructing every wall.
+
+#### 6. Visual and technical rules
+- The visual target is detailed, natural architecture with readable modular construction, not a world made of oversized cubes.
+- Use consistent scale between doors, windows, furniture, trainers, and Pokémon.
+- PS2: use fixed plot sizes, a limited catalogue of well-designed modular pieces, preset roof and room shapes, simple terrain variants, and compact saved placement data. Avoid expensive free-form terrain deformation.
+- Modern editions: expand to more shapes, richer terrain tools, finer placement, more materials, habitat simulation, and detailed interiors while maintaining performance and controller usability.
+- Keep all building optional. The main story remains fully playable without owning property or completing construction projects.
+
 ### Building materials and progression
 
 - Gather or buy common materials such as wood, stone, clay, fibres, glass, and metal components from appropriate in-world sources.
