@@ -20,7 +20,7 @@ static char padBuf[256] __attribute__((aligned(64)));
 #define ACHIEVEMENT_VERSION 1
 #define PARTY_FILE "mc0:/AIJ_PARTY.DAT"
 #define PARTY_MAGIC 0x41495031
-#define PARTY_VERSION 1
+#define PARTY_VERSION 2
 #define PARTY_CAPACITY 6
 #define WORLD_FILE "mc0:/AIJ_WORLD.DAT"
 #define WORLD_MAGIC 0x41495731
@@ -73,7 +73,10 @@ typedef struct {
     unsigned int count;
     unsigned int capture_balls;
     unsigned int species[PARTY_CAPACITY];
+    unsigned int individual_id[PARTY_CAPACITY];
+    unsigned int next_individual_id;
 } PartySave;
+typedef struct { unsigned int magic, version, count, capture_balls, species[PARTY_CAPACITY]; } PartySaveV1;
 
 typedef struct {
     unsigned int magic;
@@ -293,51 +296,71 @@ static void draw_shop(int selection, int money, int balls, int potions, int anti
     scr_printf("Everyday supplies are stored separately from your Pokemon party.\n");
 }
 
-static int save_party(int count, const unsigned int species[PARTY_CAPACITY], int balls)
+static int save_party(int count, const unsigned int species[PARTY_CAPACITY], const unsigned int individual_id[PARTY_CAPACITY], unsigned int next_individual_id, int balls)
 {
     PartySave data;
-    int fd;
-    int written;
-    int i;
-
+    int fd, written, i;
     data.magic = PARTY_MAGIC;
     data.version = PARTY_VERSION;
     data.count = (unsigned int)count;
     data.capture_balls = (unsigned int)balls;
-    for (i = 0; i < PARTY_CAPACITY; ++i)
+    data.next_individual_id = next_individual_id ? next_individual_id : 1;
+    for (i = 0; i < PARTY_CAPACITY; ++i) {
         data.species[i] = species[i];
-
+        data.individual_id[i] = individual_id[i];
+    }
     fd = open(PARTY_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
-    if (fd < 0)
-        return 0;
+    if (fd < 0) return 0;
     written = write(fd, &data, sizeof(data));
     close(fd);
     return written == (int)sizeof(data);
 }
 
-static int load_party(int *count, unsigned int species[PARTY_CAPACITY], int *balls)
+static int load_party(int *count, unsigned int species[PARTY_CAPACITY], unsigned int individual_id[PARTY_CAPACITY], unsigned int *next_individual_id, int *balls)
 {
     PartySave data;
-    int fd;
-    int received;
-    int i;
-
+    PartySaveV1 old_data;
+    int fd, received, i;
     fd = open(PARTY_FILE, O_RDONLY);
-    if (fd < 0)
-        return 0;
+    if (fd < 0) return 0;
     received = read(fd, &data, sizeof(data));
     close(fd);
+    if (received == (int)sizeof(PartySaveV1)) {
+        /* Migrate the original party save without losing the team. */
+        for (i = 0; i < PARTY_CAPACITY; ++i) {
+            old_data.species[i] = data.species[i];
+        }
+        old_data.magic = data.magic;
+        old_data.version = data.version;
+        old_data.count = data.count;
+        old_data.capture_balls = data.capture_balls;
+        if (old_data.magic != PARTY_MAGIC || old_data.version != 1 ||
+            old_data.count == 0 || old_data.count > PARTY_CAPACITY || old_data.capture_balls > 99)
+            return 0;
+        *count = (int)old_data.count;
+        *balls = (int)old_data.capture_balls;
+        for (i = 0; i < PARTY_CAPACITY; ++i) {
+            if (old_data.species[i] > 7) return 0;
+            species[i] = old_data.species[i];
+            individual_id[i] = i < *count ? (unsigned int)(i + 1) : 0;
+        }
+        *next_individual_id = (unsigned int)(*count + 1);
+        return save_party(*count, species, individual_id, *next_individual_id, *balls);
+    }
     if (received != (int)sizeof(data) || data.magic != PARTY_MAGIC ||
         data.version != PARTY_VERSION || data.count == 0 ||
-        data.count > PARTY_CAPACITY || data.capture_balls > 99)
+        data.count > PARTY_CAPACITY || data.capture_balls > 99 ||
+        data.next_individual_id == 0)
         return 0;
     for (i = 0; i < PARTY_CAPACITY; ++i) {
-        if (data.species[i] > 7)
+        if (data.species[i] > 7 || (i < (int)data.count && data.individual_id[i] == 0))
             return 0;
         species[i] = data.species[i];
+        individual_id[i] = data.individual_id[i];
     }
     *count = (int)data.count;
     *balls = (int)data.capture_balls;
+    *next_individual_id = data.next_individual_id;
     return 1;
 }
 
@@ -818,6 +841,16 @@ static const char *pokemon_preferred_activity(int species)
     }
 }
 
+static const char *pokemon_individual_trait(unsigned int individual_id, int species)
+{
+    static const char *traits[4] = {
+        "brave and outgoing", "gentle and observant",
+        "playful and impulsive", "thoughtful and cautious"
+    };
+    unsigned int seed = individual_id * 17u + (unsigned int)species * 7u;
+    return traits[seed % 4u];
+}
+
 static const char *pokemon_mood(unsigned int bond, unsigned int trust)
 {
     if (bond >= 70 || trust >= 70) return "Very comfortable";
@@ -826,7 +859,7 @@ static const char *pokemon_mood(unsigned int bond, unsigned int trust)
     return "Still getting to know you";
 }
 
-static void draw_conversation(int target, int selection, int memories, int trust, int snacks, unsigned int lead, unsigned int bond, unsigned int wild_trust, const char *temperament, const char *response)
+static void draw_conversation(int target, int selection, int memories, int trust, int snacks, unsigned int lead, unsigned int individual_id, unsigned int bond, unsigned int wild_trust, const char *temperament, const char *response)
 {
     scr_clear();
     if (target == 2) {
@@ -845,6 +878,7 @@ static void draw_conversation(int target, int selection, int memories, int trust
         scr_printf("%s Talk about training\n", selection==3?">":" ");
         scr_printf("\nTemperament: %s\nMood: %s\n", temperament, pokemon_mood(bond,0));
         scr_printf("Bond: %u / 100\nLikes: %s\nEnjoys: %s\n", bond, pokemon_favourite_food((int)lead), pokemon_preferred_activity((int)lead));
+        scr_printf("Individual #%u: %s\n", individual_id, pokemon_individual_trait(individual_id,(int)lead));
         if (memories & 16) scr_printf("Memory: We celebrated a battle victory together.\n");
         if (memories & 32) scr_printf("Memory: You chose this partner to lead the party.\n");
         if (memories & 64) scr_printf("Memory: You shared a travel snack.\n");
@@ -1096,6 +1130,8 @@ int main(void)
     int party_count = 0;
     int capture_balls = 5;
     unsigned int party_species[PARTY_CAPACITY] = {0, 0, 0, 0, 0, 0};
+    unsigned int party_individual_id[PARTY_CAPACITY] = {0,0,0,0,0,0};
+    unsigned int next_individual_id = 1;
     unsigned short previous_buttons = 0xFFFF;
     const char *message = "Welcome to the village. Explore and meet its landmarks.";
 
@@ -1117,11 +1153,12 @@ int main(void)
         potions = antidotes = food_packs = hygiene_kits = home_crates = 0;
         save_shop(money, potions, antidotes, food_packs, hygiene_kits, home_crates, berries, herbs, fiber, wood, mushrooms, ore);
     }
-    if (!load_party(&party_count, party_species, &capture_balls)) {
+    if (!load_party(&party_count, party_species, party_individual_id, &next_individual_id, &capture_balls)) {
         party_count = 1;
         party_species[0] = 1; /* Pikachu joins the first journey. */
+        party_individual_id[0] = next_individual_id++;
         capture_balls = 5;
-        save_party(party_count, party_species, capture_balls);
+        save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
     }
     if (!load_bonds(party_species, pokemon_bond, pokemon_memory, wild_trust))
         save_bonds(party_species, pokemon_bond, pokemon_memory, wild_trust);
@@ -1228,7 +1265,7 @@ int main(void)
                      else if(craft_selection==3&&fiber>=2&&wood>=1&&capture_balls<99){fiber-=2;wood--;capture_balls++;made=1;}
                      else if(craft_selection==4&&wood>=3&&fiber>=2&&home_crates<99){wood-=3;fiber-=2;home_crates++;made=1;}
                      else if(craft_selection==5&&herbs>=1&&berries>=1&&hygiene_kits<99){herbs--;berries--;hygiene_kits++;made=1;}
-                     if(made){save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);save_party(party_count,party_species,capture_balls);message="Crafted successfully. Ingredients consumed.";}else message="Missing ingredients or inventory is full.";
+                     if(made){save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);save_party(party_count,party_species,party_individual_id,next_individual_id,capture_balls);message="Crafted successfully. Ingredients consumed.";}else message="Missing ingredients or inventory is full.";
                     }
                 } else if (shop_screen) {
                     if (triangle_pressed) {
@@ -1271,12 +1308,15 @@ int main(void)
                         unsigned int swap = party_species[0];
                         unsigned int bond_swap = pokemon_bond[0];
                         unsigned int memory_swap = pokemon_memory[0];
+                        unsigned int id_swap = party_individual_id[0];
                         party_species[0] = party_species[party_selection];
                         party_species[party_selection] = swap;
                         pokemon_bond[0] = pokemon_bond[party_selection];
                         pokemon_bond[party_selection] = bond_swap;
                         pokemon_memory[0] = pokemon_memory[party_selection];
                         pokemon_memory[party_selection] = memory_swap;
+                        party_individual_id[0] = party_individual_id[party_selection];
+                        party_individual_id[party_selection] = id_swap;
                         party_selection = 0;
                         save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
                         message = save_party(party_count, party_species, capture_balls) ?
@@ -1390,12 +1430,15 @@ int main(void)
                         unsigned int incoming = party_species[1];
                         unsigned int bond_out = pokemon_bond[0];
                         unsigned int memory_out = pokemon_memory[0];
+                        unsigned int id_out = party_individual_id[0];
                         party_species[0] = incoming;
                         party_species[1] = outgoing;
                         pokemon_bond[0] = pokemon_bond[1];
                         pokemon_bond[1] = bond_out;
                         pokemon_memory[0] = pokemon_memory[1];
                         pokemon_memory[1] = memory_out;
+                        party_individual_id[0] = party_individual_id[1];
+                        party_individual_id[1] = id_out;
                         pokemon_memory[0] |= 32u;
                         save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
                         player_hp = clamp(player_hp, 1, pokemon_max_hp((int)incoming));
@@ -1412,6 +1455,7 @@ int main(void)
                             capture_balls--;
                             if (wild_hp <= 4) {
                                 party_species[party_count] = (unsigned int)wild_species_id;
+                                party_individual_id[party_count] = next_individual_id++;
                                 pokemon_bond[party_count] = 0;
                                 pokemon_memory[party_count] = 0;
                                 party_count++;
@@ -1682,7 +1726,7 @@ int main(void)
         } else { enemy_clock = 0; dodge_ticks = 0; }
 
         if (conversation_screen) {
-            draw_conversation(conversation_target,conversation_selection,conversation_target==1?(int)pokemon_memory[0]:friendship_memory,village_trust,conversation_target==2?berries:food_packs,conversation_target==2?(unsigned int)wild_species_id:party_species[0],pokemon_bond[0],conversation_target==2?wild_trust[wild_species_id]:0,pokemon_temperament(conversation_target==2?wild_species_id:(int)party_species[0]),message);
+            draw_conversation(conversation_target,conversation_selection,conversation_target==1?(int)pokemon_memory[0]:friendship_memory,village_trust,conversation_target==2?berries:food_packs,conversation_target==2?(unsigned int)wild_species_id:party_species[0],conversation_target==2?0:party_individual_id[0],pokemon_bond[0],conversation_target==2?wild_trust[wild_species_id]:0,pokemon_temperament(conversation_target==2?wild_species_id:(int)party_species[0]),message);
         } else if (craft_screen) {
             scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\n==============================\n\n");
             scr_printf("%s Potion: 2 herbs + 1 berry\n",craft_selection==0?">":" ");
