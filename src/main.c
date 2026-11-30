@@ -28,11 +28,14 @@ typedef struct {
     unsigned int lucy_relationship;
     unsigned int brock_comedy_count;
     unsigned int friendship_memory;
+    unsigned int battle_victories;
+    unsigned int battle_escapes;
 } GameSave;
 
 static int save_game(int helped, int declined, int trust,
                      int friendship_award, int brock_award, int lucy_award,
-                     int lucy_bond, int brock_gags, int friendship_seen)
+                     int lucy_bond, int brock_gags, int friendship_seen,
+                     int victories, int escapes)
 {
     GameSave data;
     int fd;
@@ -49,6 +52,8 @@ static int save_game(int helped, int declined, int trust,
     data.lucy_relationship = (unsigned int)lucy_bond;
     data.brock_comedy_count = (unsigned int)brock_gags;
     data.friendship_memory = (unsigned int)friendship_seen;
+    data.battle_victories = (unsigned int)victories;
+    data.battle_escapes = (unsigned int)escapes;
 
     fd = open(SAVE_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
     if (fd < 0)
@@ -61,7 +66,8 @@ static int save_game(int helped, int declined, int trust,
 
 static int load_game(int *helped, int *declined, int *trust,
                      int *friendship_award, int *brock_award, int *lucy_award,
-                     int *lucy_bond, int *brock_gags, int *friendship_seen)
+                     int *lucy_bond, int *brock_gags, int *friendship_seen,
+                     int *victories, int *escapes)
 {
     GameSave data;
     int fd;
@@ -81,7 +87,8 @@ static int load_game(int *helped, int *declined, int *trust,
         data.village_trust > 9 || data.friendship_achievement > 1 ||
         data.brock_achievement > 1 || data.lucy_achievement > 1 ||
         data.lucy_relationship > 3 || data.brock_comedy_count > 99 ||
-        data.friendship_memory > 1)
+        data.friendship_memory > 1 || data.battle_victories > 9999 ||
+        data.battle_escapes > 9999)
         return 0;
 
     *helped = (int)data.helped_villager;
@@ -93,6 +100,8 @@ static int load_game(int *helped, int *declined, int *trust,
     *lucy_bond = (int)data.lucy_relationship;
     *brock_gags = (int)data.brock_comedy_count;
     *friendship_seen = (int)data.friendship_memory;
+    *victories = (int)data.battle_victories;
+    *escapes = (int)data.battle_escapes;
     return 1;
 }
 
@@ -173,7 +182,8 @@ static void draw_story_scene(int scene_type, int scene_step,
                               int brock_achievement,
                               int lucy_achievement,
                               int lucy_relationship,
-                              int brock_comedy_count)
+                              int brock_comedy_count,
+                              int battle_victories)
 {
     static const char *friendship[] = {
         "ASH AND PIKACHU: A BOND BEGINS",
@@ -228,8 +238,12 @@ static void draw_story_scene(int scene_type, int scene_step,
     } else if (scene_type == 1) {
         if (scene_step == 0)
             scr_printf("Brock's heart skips a beat. His friends know what is coming.\n");
-        else if (scene_step == 1)
-            scr_printf("Brock: May I say you look absolutely wonderful today?\n");
+        else if (scene_step == 1) {
+            if (battle_victories > 0)
+                scr_printf("Brock: I heard about your %d battle victories. Now watch my winning introduction!\n", battle_victories);
+            else
+                scr_printf("Brock: May I say you look absolutely wonderful today?\n");
+        }
         else if (scene_step == 2)
             scr_printf("Woman: That's kind, but no thank you. Brock accepts her answer.\n");
         else if (scene_step == 3)
@@ -273,7 +287,7 @@ static void draw_story_scene(int scene_type, int scene_step,
 
 static void draw_world(int player_x, int player_z, int connected,
                        int sprinting, int in_battle, int player_hp,
-                       int wild_hp, int pending_choice, int helped_villager, int declined_villager, int village_trust, int friendship_achievement, int brock_achievement, int lucy_achievement, int lucy_relationship, int brock_comedy_count, int friendship_memory, int save_available, const char *message)
+                       int wild_hp, int pending_choice, int helped_villager, int declined_villager, int village_trust, int friendship_achievement, int brock_achievement, int lucy_achievement, int lucy_relationship, int brock_comedy_count, int friendship_memory, int save_available, int battle_victories, int battle_escapes, const char *message)
 {
     int x, z;
     const char *nearby = nearby_landmark(player_x, player_z);
@@ -311,6 +325,7 @@ static void draw_world(int player_x, int player_z, int connected,
                lucy_achievement ? "earned" : "locked");
     scr_printf("Brock comedy memories: %d | Lucy bond chapter: %d/4\n", brock_comedy_count, lucy_relationship + 1);
     scr_printf("Friendship memory recorded: %s\n", friendship_memory ? "Yes" : "Not yet");
+    scr_printf("Battle memories: %d victories | %d safe retreats\n", battle_victories, battle_escapes);
     scr_printf("Memory card: %s\n", save_available ? "Save loaded/written" : "No valid save yet");
     scr_printf("Map: C church, P plaza, S supply stand, H home, T trees, ~ pond, g tall grass\n");
     scr_printf("Movement: %s\n", sprinting ? "Fast" : "Walking");
@@ -342,6 +357,8 @@ int main(void)
     int brock_comedy_count = 0;
     int friendship_memory = 0;
     int save_available = 0;
+    int battle_victories = 0;
+    int battle_escapes = 0;
     int pending_choice = 0;
     int helped_villager = 0;
     int declined_villager = 0;
@@ -355,7 +372,8 @@ int main(void)
                                 &village_trust, &friendship_achievement,
                                 &brock_achievement, &lucy_achievement,
                                 &lucy_relationship, &brock_comedy_count,
-                                &friendship_memory);
+                                &friendship_memory, &battle_victories,
+                                &battle_escapes);
     message = save_available ?
         "Memory card save loaded. Welcome back, Trainer." :
         "New journey or no valid memory card save found.";
@@ -413,7 +431,8 @@ int main(void)
                             save_available = save_game(helped_villager, declined_villager,
                                 village_trust, friendship_achievement, brock_achievement,
                                 lucy_achievement, lucy_relationship, brock_comedy_count,
-                                friendship_memory);
+                                friendship_memory, battle_victories,
+                                battle_escapes);
                             message = save_available ?
                                 "Story memory saved to the memory card." :
                                 "Story remembered this session, but memory-card saving failed.";
@@ -428,7 +447,8 @@ int main(void)
                         save_available = save_game(helped_villager, declined_villager,
                             village_trust, friendship_achievement, brock_achievement,
                             lucy_achievement, lucy_relationship, brock_comedy_count,
-                            friendship_memory);
+                            friendship_memory, battle_victories,
+                            battle_escapes);
                         message = save_available ?
                             "You helped carry supplies. Your choice was saved." :
                             "You helped carry supplies, but the memory-card save failed.";
@@ -449,7 +469,14 @@ int main(void)
                         if (wild_hp <= 0) {
                             wild_hp = 0;
                             in_battle = 0;
-                            message = "You won the encounter! The wild Pokemon fled safely.";
+                            battle_victories = clamp(battle_victories + 1, 0, 9999);
+                            save_available = save_game(helped_villager, declined_villager,
+                                village_trust, friendship_achievement, brock_achievement,
+                                lucy_achievement, lucy_relationship, brock_comedy_count,
+                                friendship_memory, battle_victories, battle_escapes);
+                            message = save_available ?
+                                "Victory remembered and saved. The village may hear about it." :
+                                "Victory remembered this session; memory-card save failed.";
                         } else {
                             player_hp -= 2;
                             if (player_hp <= 0) {
@@ -462,7 +489,14 @@ int main(void)
                         }
                     } else if (triangle_pressed) {
                         in_battle = 0;
-                        message = "You safely left the wild encounter.";
+                        battle_escapes = clamp(battle_escapes + 1, 0, 9999);
+                        save_available = save_game(helped_villager, declined_villager,
+                            village_trust, friendship_achievement, brock_achievement,
+                            lucy_achievement, lucy_relationship, brock_comedy_count,
+                            friendship_memory, battle_victories, battle_escapes);
+                        message = save_available ?
+                            "You safely retreated. The choice is remembered." :
+                            "You safely retreated, but the save failed.";
                     }
                 } else if (!(pressed & PAD_LEFT)) next_x -= step;
                 else if (!(pressed & PAD_RIGHT)) next_x += step;
@@ -518,7 +552,7 @@ int main(void)
             draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count);
         } else {
             draw_world(player_x, player_z, connected, sprinting, in_battle,
-                       player_hp, wild_hp, pending_choice, helped_villager, declined_villager, village_trust, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, friendship_memory, save_available, message);
+                       player_hp, wild_hp, pending_choice, helped_villager, declined_villager, village_trust, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, friendship_memory, save_available, battle_victories, battle_escapes, message);
         }
         DelayThread(16000);
     }
