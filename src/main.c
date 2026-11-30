@@ -1832,17 +1832,29 @@ int main(void)
                         achievement_room = 1;
                         room_selection = 0;
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'R') {
+                        if (player_hp <= 0) {
+                            message = "Your lead Pokemon needs care before another battle. Visit a Pokemon Center.";
+                        } else {
                         trainer_battle = 1;
                         in_battle = 1;
-                        player_hp = pokemon_max_hp((int)party_species[0]);
                         wild_species_id = 2;
                         wild_hp = pokemon_max_hp(wild_species_id);
                         dex_seen |= 1u << (wild_species_id - 1);
                         save_dex(dex_model, dex_seen, dex_caught);
                         message = "A Route 1 trainer challenges Ash! Their Pidgey takes the field.";
+                        }
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'N') {
                         player_hp = pokemon_max_hp((int)party_species[0]);
-                        message = "Your party is fully rested at the Pokemon Center.";
+                        save_available = save_game(helped_villager, declined_villager,
+                            village_trust, lucy_relationship, brock_comedy_count,
+                            friendship_memory, battle_victories, battle_escapes);
+                        save_world(region, player_x, player_z);
+                        save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
+                        save_bonds(party_individual_id, pokemon_bond, pokemon_memory, wild_trust);
+                        save_dex(dex_model, dex_seen, dex_caught);
+                        message = save_available ?
+                            "Nurse Joy has restored your lead Pokemon to full health. Recovery checkpoint saved." :
+                            "Your lead Pokemon is fully healed, but the adventure save could not be written.";
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'M') {
                         shop_screen = 1;
                         shop_selection = 0;
@@ -1850,8 +1862,10 @@ int main(void)
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'G') {
                         message = "The Viridian Gym is part of the later Kanto challenge. Its doors remain closed for now.";
                     } else if (world_tile(region, player_x, player_z) == 'g') {
+                        if (player_hp <= 0) {
+                            message = "Your lead Pokemon is exhausted. Visit a Pokemon Center before entering tall grass again.";
+                        } else {
                         in_battle = 1;
-                        player_hp = pokemon_max_hp((int)party_species[0]);
                         if (region == REGION_FOREST) {
                             int encounter_roll = battle_victories + battle_escapes + party_count;
                             wild_species_id = ((encounter_roll + 1) % 5 == 0) ? 1 :
@@ -1865,6 +1879,7 @@ int main(void)
                         dex_seen |= 1u << (wild_species_id - 1);
                         save_dex(dex_model, dex_seen, dex_caught);
                         message = "A wild Pokemon appeared! SQUARE: attack, CIRCLE: capture, TRIANGLE: flee.";
+                        }
                     } else {
                         message = interact_with_landmark(region, player_x, player_z);
                     }
