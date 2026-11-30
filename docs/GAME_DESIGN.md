@@ -336,7 +336,73 @@ Farming should be a flexible, optional way to create a home, earn supplies, care
 - **Modern editions:** Expand plot sizes, crop variety, orchards, greenhouse systems, animal care, helper routines, farm customization, and community trade while optimizing simulation for active and distant areas.
 - Keep farm progress offline-capable and saved locally as part of the player's world.
 
+## Wild Pokémon friendship and trust
+
+Wild Pokémon should be able to become friends with the player without needing to be caught or added to the player's party. Friendship is earned through respectful, repeated interactions and should feel like a meaningful relationship rather than a shortcut to recruitment.
+
+### Meeting and befriending wild Pokémon
+- Wild Pokémon have individual temperaments, comfort zones, interests, memories, and reactions to the player's behaviour.
+- First encounters can lead to curiosity, caution, fear, indifference, or friendliness depending on the Pokémon and situation.
+- Players can build trust by keeping a respectful distance, offering suitable food, helping an injured or lost Pokémon, protecting its habitat, playing when it is receptive, and returning to familiar places.
+- Some Pokémon may approach first, while shy or territorial Pokémon may need patience or prefer not to interact.
+- Avoid a universal friendship button or guaranteed outcome. Readable body language, sounds, animation, and optional hints communicate how a Pokémon feels.
+- Repeated kind encounters can develop into recognition, trust, friendship, and a lasting bond. A wild Pokémon may greet the player, follow nearby for a while, visit a home or farm habitat, bring a small gift, or ask for help.
+- Friendship does not automatically mean ownership. Wild Pokémon remain free to leave, stay with their group, or live in their natural habitat.
+- A trusted wild Pokémon may choose to accompany the player temporarily, help with a local task, or become a companion through a separate voluntary choice where the story and game rules allow.
+- Pokémon can also become familiar with the player's home, farm, and town spaces if those places provide suitable food, shelter, safety, and habitat features.
+- Different species and individuals have different needs. Do not make food gifts or repeated interaction the only path to friendship.
+
+### Boundaries and world behaviour
+- Respect a Pokémon's signals. If it retreats, refuses food, or becomes uncomfortable, the player should be able to give it space.
+- Some wild Pokémon are naturally cautious, solitary, protective, or uninterested in people. Friendship is not mandatory or universal.
+- Do not punish players for choosing not to befriend, catch, or interact with a wild Pokémon.
+- Wild Pokémon should continue their own lives, routines, habitats, and relationships when the player leaves.
+- Keep all interactions age-appropriate, non-coercive, and focused on companionship, care, and mutual trust.
+
+### Platform scale
+- **PS2 Edition:** Use a few temperament types, simple trust states, short interaction sequences, and selected wild Pokémon friendship encounters.
+- **Modern editions:** Expand individual memories, habitat routines, social relationships, optional visits, and autonomous decisions while keeping simulation efficient and offline-capable.
+
 ## School, learning, and trainer education
+
+Schools and learning spaces make towns feel lived in and give players ways to develop knowledge, practical skills, and friendships. Education is an optional world activity and should never gate the main journey.
+
+### Schools and academies
+- Include local schools, libraries, Pokémon research centres, training academies, and specialist workshops in selected settlements.
+- Let players visit as a guest, enrol in optional courses, attend demonstrations, help teachers, tutor students through quests, or join suitable clubs.
+- Include age-appropriate student NPC routines: arriving at school, attending lessons, studying, socializing, playing, and participating in school events.
+- Create different institutions with distinct focuses, such as beginner Pokémon care, trainer fundamentals, advanced battle strategy, field research, cooking, farming, crafting, and regional history.
+- Allow the player to help establish or improve a school as a community project, adding classrooms, a library, a garden, a practice field, and specialist rooms.
+
+### Lessons and practical learning
+- Pokémon care: feeding, grooming, rest, wellbeing, habitat needs, and understanding behaviour.
+- Trainer studies: type matchups, move knowledge, battle tactics, teamwork, safety, and responsible training.
+- Research and field studies: habitats, ecology, regional Pokémon, weather, fossils, and observation.
+- Everyday skills: cooking, gardening, farming, crafting, construction, first aid, photography, and map reading.
+- Community subjects: local history, geography, festivals, and helping residents.
+- Use short interactive lessons, demonstrations, field trips, quizzes, and practical projects rather than long mandatory classroom sequences.
+- Learning can unlock recipes, craft plans, care techniques, field notes, optional skill improvements, and new dialogue with knowledgeable NPCs.
+
+### Qualifications and careers
+- Offer optional course milestones or certificates for subjects such as Pokémon care, cooking, farming, building, and field research.
+- Qualifications can unlock specialist jobs, advanced lessons, equipment, research requests, or access to certain facilities, but should not block essential story content.
+- Let players learn through practice and mentors as well as formal lessons. A player who dislikes school can still develop skills by doing the activity.
+- Include guest speakers, friendly tournaments, science fairs, garden days, club showcases, and community festivals.
+- Students and teachers can form friendships and remember the player's help, connecting school activities to the wider relationship system.
+
+### School and community life
+- School gardens can supply produce for cooking lessons and community events.
+- Students can help with supervised habitat restoration, Pokémon observation, and town improvement projects.
+- Clubs can include battling, art, cooking, gardening, nature, photography, and Pokémon care.
+- Players can help organize events, repair facilities, donate supplies, or mentor beginner trainers.
+- Keep student characters and activities age-appropriate. School attendance, grades, and exams should never become punitive survival mechanics.
+
+### Platform scale
+- **PS2 Edition:** Use one compact school or academy, a small set of optional lessons, simple quiz or practical challenges, and a few school-related quests.
+- **Modern editions:** Expand institutions, class schedules, student social routines, specialist courses, clubs, events, and player-led school improvement projects.
+- Keep education optional and offline-capable. The main Pokémon journey remains fully playable without enrolling.
+
+
 
 Schools and learning spaces make towns feel lived in and give players a way to develop knowledge and practical skills.
 
