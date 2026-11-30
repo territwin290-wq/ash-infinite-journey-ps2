@@ -2,6 +2,8 @@
 #include <kernel.h>
 #include <delaythread.h>
 #include <libpad.h>
+#include <fileXio_rpc.h>
+#include <fcntl.h>
 
 #define MAP_WIDTH  21
 #define MAP_HEIGHT 11
@@ -9,6 +11,90 @@
 #define PLAYER_START_Z 8
 
 static char padBuf[256] __attribute__((aligned(64)));
+#define SAVE_FILE "mc0:/AIJ_SAVE.DAT"
+#define SAVE_MAGIC 0x41494A31
+#define SAVE_VERSION 1
+
+typedef struct {
+    unsigned int magic;
+    unsigned int version;
+    unsigned int helped_villager;
+    unsigned int declined_villager;
+    unsigned int village_trust;
+    unsigned int friendship_achievement;
+    unsigned int brock_achievement;
+    unsigned int lucy_achievement;
+    unsigned int lucy_relationship;
+    unsigned int brock_comedy_count;
+    unsigned int friendship_memory;
+} GameSave;
+
+static int save_game(int helped, int declined, int trust,
+                     int friendship_award, int brock_award, int lucy_award,
+                     int lucy_bond, int brock_gags, int friendship_seen)
+{
+    GameSave data;
+    int fd;
+    int written;
+
+    data.magic = SAVE_MAGIC;
+    data.version = SAVE_VERSION;
+    data.helped_villager = (unsigned int)helped;
+    data.declined_villager = (unsigned int)declined;
+    data.village_trust = (unsigned int)trust;
+    data.friendship_achievement = (unsigned int)friendship_award;
+    data.brock_achievement = (unsigned int)brock_award;
+    data.lucy_achievement = (unsigned int)lucy_award;
+    data.lucy_relationship = (unsigned int)lucy_bond;
+    data.brock_comedy_count = (unsigned int)brock_gags;
+    data.friendship_memory = (unsigned int)friendship_seen;
+
+    fd = fileXioOpen(SAVE_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0);
+    if (fd < 0)
+        return 0;
+
+    written = fileXioWrite(fd, &data, sizeof(data));
+    fileXioClose(fd);
+    return written == (int)sizeof(data);
+}
+
+static int load_game(int *helped, int *declined, int *trust,
+                     int *friendship_award, int *brock_award, int *lucy_award,
+                     int *lucy_bond, int *brock_gags, int *friendship_seen)
+{
+    GameSave data;
+    int fd;
+    int received;
+
+    fd = fileXioOpen(SAVE_FILE, O_RDONLY, 0);
+    if (fd < 0)
+        return 0;
+
+    received = fileXioRead(fd, &data, sizeof(data));
+    fileXioClose(fd);
+    if (received != (int)sizeof(data) ||
+        data.magic != SAVE_MAGIC || data.version != SAVE_VERSION)
+        return 0;
+
+    if (data.helped_villager > 1 || data.declined_villager > 1 ||
+        data.village_trust > 9 || data.friendship_achievement > 1 ||
+        data.brock_achievement > 1 || data.lucy_achievement > 1 ||
+        data.lucy_relationship > 3 || data.brock_comedy_count > 99 ||
+        data.friendship_memory > 1)
+        return 0;
+
+    *helped = (int)data.helped_villager;
+    *declined = (int)data.declined_villager;
+    *trust = (int)data.village_trust;
+    *friendship_award = (int)data.friendship_achievement;
+    *brock_award = (int)data.brock_achievement;
+    *lucy_award = (int)data.lucy_achievement;
+    *lucy_bond = (int)data.lucy_relationship;
+    *brock_gags = (int)data.brock_comedy_count;
+    *friendship_seen = (int)data.friendship_memory;
+    return 1;
+}
+
 
 static int clamp(int value, int minimum, int maximum)
 {
@@ -224,6 +310,7 @@ static void draw_world(int player_x, int player_z, int connected,
                lucy_achievement ? "earned" : "locked");
     scr_printf("Brock comedy memories: %d | Lucy bond chapter: %d/4\n", brock_comedy_count, lucy_relationship + 1);
     scr_printf("Friendship memory recorded: %s\n", friendship_memory ? "Yes" : "Not yet");
+    scr_printf("Memory card: %s\n", save_available ? "Save loaded/written" : "No valid save yet");
     scr_printf("Map: C church, P plaza, S supply stand, H home, T trees, ~ pond, g tall grass\n");
     scr_printf("Movement: %s\n", sprinting ? "Fast" : "Walking");
     scr_printf("Village trust: %d | Neighbour helped: %s\n",
@@ -253,6 +340,7 @@ int main(void)
     int lucy_relationship = 0;
     int brock_comedy_count = 0;
     int friendship_memory = 0;
+    int save_available = 0;
     int pending_choice = 0;
     int helped_villager = 0;
     int declined_villager = 0;
@@ -261,6 +349,16 @@ int main(void)
     int wild_hp = 10;
     unsigned short previous_buttons = 0xFFFF;
     const char *message = "Welcome to the village. Explore and meet its landmarks.";
+
+    fileXioInit();
+    save_available = load_game(&helped_villager, &declined_villager,
+                                &village_trust, &friendship_achievement,
+                                &brock_achievement, &lucy_achievement,
+                                &lucy_relationship, &brock_comedy_count,
+                                &friendship_memory);
+    message = save_available ?
+        "Memory card save loaded. Welcome back, Trainer." :
+        "New journey or no valid memory card save found.";
 
     padInit(0);
     padPortOpen(0, 0, padBuf);
@@ -312,7 +410,13 @@ int main(void)
                                 brock_comedy_count = clamp(brock_comedy_count + 1, 0, 99);
                             else if (scene_type == 2)
                                 lucy_relationship = clamp(lucy_relationship + 1, 0, 3);
-                            message = "Story memory recorded. Your relationships remember this moment.";
+                            save_available = save_game(helped_villager, declined_villager,
+                                village_trust, friendship_achievement, brock_achievement,
+                                lucy_achievement, lucy_relationship, brock_comedy_count,
+                                friendship_memory);
+                            message = save_available ?
+                                "Story memory saved to the memory card." :
+                                "Story remembered this session, but memory-card saving failed.";
                         }
                     }
                 } else if (pending_choice && !in_battle) {
@@ -321,11 +425,23 @@ int main(void)
                         village_trust = clamp(village_trust + 1, 0, 9);
                         declined_villager = 0;
                         pending_choice = 0;
-                        message = "You helped carry supplies. The neighbour remembers your kindness.";
+                        save_available = save_game(helped_villager, declined_villager,
+                            village_trust, friendship_achievement, brock_achievement,
+                            lucy_achievement, lucy_relationship, brock_comedy_count,
+                            friendship_memory);
+                        message = save_available ?
+                            "You helped carry supplies. Your choice was saved." :
+                            "You helped carry supplies, but the memory-card save failed.";
                     } else if (triangle_pressed) {
                         declined_villager = 1;
                         pending_choice = 0;
-                        message = "You politely declined. The neighbour remembers your conversation.";
+                        save_available = save_game(helped_villager, declined_villager,
+                            village_trust, friendship_achievement, brock_achievement,
+                            lucy_achievement, lucy_relationship, brock_comedy_count,
+                            friendship_memory);
+                        message = save_available ?
+                            "You politely declined. Your choice was saved." :
+                            "You declined, but the memory-card save failed.";
                     }
                 } else if (in_battle) {
                     if (square_pressed) {
