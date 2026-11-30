@@ -1315,7 +1315,7 @@ int main(void)
                 }
 
                 /* PS2 pad bits are active-low: a new press changes 1 to 0. */
-                if (!dex_screen && !party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && l1_pressed) {
+                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && l1_pressed) {
                     party_screen = 1;
                     party_selection = 0;
                 }
@@ -1325,7 +1325,7 @@ int main(void)
                     dex_selection = 0;
                 }
 
-                if (!dex_screen && !party_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && l2_pressed) {
+                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && l2_pressed) {
                     achievement_screen = 1;
                 }
 
