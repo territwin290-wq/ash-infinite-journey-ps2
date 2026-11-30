@@ -186,7 +186,7 @@ static void draw_story_scene(int scene_type, int scene_step,
 
 static void draw_world(int player_x, int player_z, int connected,
                        int sprinting, int in_battle, int player_hp,
-                       int wild_hp, int pending_choice, int helped_villager, int declined_villager, int village_trust, int friendship_achievement, int brock_achievement, int lucy_achievement, int lucy_relationship, int brock_comedy_count, const char *message)
+                       int wild_hp, int pending_choice, int helped_villager, int declined_villager, int village_trust, int friendship_achievement, int brock_achievement, int lucy_achievement, int lucy_relationship, int brock_comedy_count, int friendship_memory, const char *message)
 {
     int x, z;
     const char *nearby = nearby_landmark(player_x, player_z);
@@ -400,7 +400,7 @@ int main(void)
             draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count);
         } else {
             draw_world(player_x, player_z, connected, sprinting, in_battle,
-                       player_hp, wild_hp, pending_choice, helped_villager, declined_villager, village_trust, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, message);
+                       player_hp, wild_hp, pending_choice, helped_villager, declined_villager, village_trust, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, friendship_memory, message);
         }
         DelayThread(16000);
     }
