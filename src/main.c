@@ -1176,7 +1176,6 @@ int main(void)
                     } else if (world_tile(region, player_x, player_z) == 'g') {
                         in_battle = 1;
                         player_hp = pokemon_max_hp((int)party_species[0]);
-                        wild_hp = pokemon_max_hp(wild_species_id);
                         if (region == REGION_FOREST) {
                             int encounter_roll = battle_victories + battle_escapes + party_count;
                             wild_species_id = ((encounter_roll + 1) % 5 == 0) ? 1 :
@@ -1186,6 +1185,7 @@ int main(void)
                         } else {
                             wild_species_id = 2 + ((battle_victories + battle_escapes + party_count) % 2);
                         }
+                        wild_hp = pokemon_max_hp(wild_species_id);
                         dex_seen |= 1u << (wild_species_id - 1);
                         save_dex(dex_model, dex_seen, dex_caught);
                         message = "A wild Pokemon appeared! SQUARE: attack, CIRCLE: capture, TRIANGLE: flee.";
