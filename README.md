@@ -108,3 +108,7 @@ Each party Pokémon now receives a unique persistent identity, even when two sha
 
 ### Identity-keyed Pokémon memories
 The `AIJ_BOND.DAT` save is now version 2. Bond scores and event-memory flags are keyed by each Pokémon's stable individual ID, not its species or current party position. This allows duplicate species to maintain separate histories, and the records follow Pokémon through party rearrangement and battle lead changes. Existing version 1 bond saves are migrated against the saved party roster with validation. Wild-Pokémon trust remains species-level, and identity records currently cover the active party rather than a full PC/storage collection.
+
+### Opening cinematic and live title menu
+
+Startup now presents a four-step text cinematic, followed by an animated title screen with New Journey, Continue Journey, and Options. Cross/Start advances the opening, Triangle skips it, and the title menu uses the D-pad and Cross/Start. Starting a new journey resets the active campaign to Pallet Town while preserving the separate achievement archive. The current PS2 presentation is text-mode with simple animated title decoration; 3D cinematics, music, voice acting, and full options are future work.
