@@ -50,3 +50,7 @@ This is an unofficial personal fan-project concept. Pokémon and other third-par
 
 ### Connected Kanto opening route
 The PS2 blockout now connects **Pallet Town → Route 1 → Viridian City → Route 2 → Viridian Forest**, with southbound return travel and a separate versioned world-location memory-card record. Viridian City is a full stop in the sequence, with Center, Mart, Gym, plaza and home landmarks. These are compact text-map prototypes; full 3D environments, route trainers, shop inventory, Gym challenge and emulator/console testing remain future work.
+
+
+### Anime-era Pokédex and regional map continuity
+The PS2 prototype now includes a Kanto Pokédex screen on R2, with separate seen/caught records, a Kanto model identifier, persistent AIJ_DEX.DAT data, and correct National Dex numbers/order for its four sample entries. The design now specifies later regional model/data upgrades, preserving old records, anime-accurate canonical route geography, and local map changes driven by player choices. Only the Kanto sample Pokédex is implemented so far; later regional devices and full anime map verification remain future work.
