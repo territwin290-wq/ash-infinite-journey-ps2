@@ -1074,7 +1074,7 @@ static void draw_story_scene(int scene_type, int scene_step,
 }
 
 static void draw_world(int region, int player_x, int player_z, int connected,
-                       int sprinting, int in_battle, int player_hp,
+                       int sprinting, int in_battle, int trainer_battle, int player_hp,
                        int wild_hp, int wild_species_id, int party_count, const unsigned int party_species[PARTY_CAPACITY], int capture_balls, int pending_choice, int helped_villager, int declined_villager, int village_trust, int friendship_achievement, int brock_achievement, int lucy_achievement, int lucy_relationship, int brock_comedy_count, int friendship_memory, int save_available, int battle_victories, int battle_escapes, const char *message)
 {
     int x, z;
@@ -2221,7 +2221,7 @@ int main(void)
         } else if (scene_active) {
             draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, battle_victories);
         } else {
-            draw_world(region, player_x, player_z, connected, sprinting, in_battle,
+            draw_world(region, player_x, player_z, connected, sprinting, in_battle, trainer_battle,
                        player_hp, wild_hp, wild_species_id, party_count, party_species, capture_balls,
                        pending_choice, helped_villager, declined_villager, village_trust, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, friendship_memory, save_available, battle_victories, battle_escapes, message);
         }
