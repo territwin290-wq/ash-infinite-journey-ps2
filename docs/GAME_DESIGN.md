@@ -282,6 +282,60 @@ Players can grow crops, care for gardens, raise suitable farm animals where the 
 - Weather and seasons can affect yields, while sensible crop choices and greenhouse upgrades offer ways to plan ahead.
 - Farming remains optional. Players who prefer battles, exploration, contests, or story quests should not be forced to maintain a farm.
 
+## Farming, ranching, and Pokémon-friendly homesteads
+
+Farming should be a flexible, optional way to create a home, earn supplies, care for Pokémon, and contribute to nearby communities. Players can begin with a few garden beds and gradually develop a small homestead, orchard, greenhouse, ranch, or large working farm.
+
+### Farm layout and placement
+- Let players choose suitable farm plots and arrange fields, garden beds, berry patches, orchards, greenhouses, barns, coops, sheds, fences, paths, ponds, water features, and decorative areas.
+- Reuse the hybrid building tools: Georama-style planning for the overall property, modular construction for structures, and precise placement for furniture, tools, planters, and decorations.
+- Allow sensible terrain adaptation such as terraced fields, raised beds, gentle slopes, and small irrigation channels, while preserving protected natural features.
+- Offer farm layout presets for quick starts as well as creative placement for players who enjoy designing every detail.
+- Let players expand through earned upgrades, quests, purchases, and community help. Large ranches should be a long-term option, not a requirement.
+
+### Crops, berries, and orchards
+- Grow ordinary vegetables, fruits, flowers, herbs, regional crops, and Pokémon berries.
+- Each crop has clear planting needs, growth stages, harvest timing, and suitable soil or climate conditions.
+- Let players prepare soil, plant seeds, water crops, remove weeds, protect plants, harvest, and store produce.
+- Add berry bushes, fruit trees, orchards, flower gardens, and mixed-crop plots with different spacing and care needs.
+- Modern editions can add seasonal cycles, soil quality, weather impacts, pests, and crop rotation as manageable optional depth.
+- Greenhouses can extend growing seasons and support crops that need special conditions.
+- Farming should be forgiving: missed watering or a delayed harvest should not permanently destroy a player's progress.
+
+### Pokémon helpers and farm partnerships
+- Pokémon may help with suitable tasks based on their abilities, personality, energy, preferences, and training. Examples include watering, tilling, carrying, gathering, pollinating, warming greenhouse areas, or helping move materials when appropriate.
+- Never assume every Pokémon of a species wants or can perform the same job. Let players discover individual interests and ask for help respectfully.
+- Assign helpers to broad tasks or areas, then let them perform simple autonomous routines while the player explores.
+- Provide rest areas, shade, clean water, food, play spaces, and safe habitats. Pokémon should not be overworked; tired helpers take breaks and can decline tasks.
+- Pokémon can develop bonds with the player and one another through shared farm activities, care, play, and time spent together.
+- Show their contributions through visible animations and small environmental details, not only through inventory numbers.
+
+### Ranch animals and animal care
+- Where suitable to the setting, include gentle care for farm animals and other domestic creatures.
+- Provide appropriate shelter, space, clean water, food, grooming, enrichment, and routine health checks.
+- Animals can have individual temperaments, favourite foods, and comfort preferences. Their wellbeing should matter more than maximizing production.
+- Avoid harsh livestock systems, graphic harm, or punishing neglect mechanics. If care is missed, communicate what needs attention and offer ways to restore comfort.
+- Ranch areas can include barns, fenced pastures, feed storage, wash areas, and safe shared spaces with compatible Pokémon.
+
+### Farm products, cooking, and trade
+- Harvests can be used in recipes, Pokémon treats, crafting, quests, school activities, and community festivals.
+- Sell or trade surplus produce with markets, shops, cafés, restaurants, and neighbours.
+- Accept optional orders from NPCs and community boards, with clear quantities and deadlines that do not interrupt the main story.
+- Products can have simple quality grades based on care and crop condition, but avoid making perfect-quality produce mandatory.
+- Let players donate harvests to food drives, festivals, schools, or town improvement projects.
+
+### Farm progression and daily life
+- Unlock improved tools, seeds, irrigation, storage, composting, animal shelters, greenhouses, and decorative styles through exploration, lessons, quests, and friendly specialists.
+- Allow trusted NPCs or Pokémon helpers to care for selected plots while the player is away, using simple assignments and clear limits.
+- The farm can change with the time of day and weather: residents visit, Pokémon rest or play, crops grow, and workers follow their routines.
+- Provide a farm journal showing planted crops, care reminders, harvest readiness, helper assignments, and animal wellbeing.
+- Farming is entirely optional. Players can enjoy the main trainer adventure without maintaining crops, animals, or a ranch.
+
+### Platform scale
+- **PS2 Edition:** Use a compact farm plot, a few crop types and berry bushes, simple growth timers, a small helper roster, preset farm structures, and straightforward care interactions.
+- **Modern editions:** Expand plot sizes, crop variety, orchards, greenhouse systems, animal care, helper routines, farm customization, and community trade while optimizing simulation for active and distant areas.
+- Keep farm progress offline-capable and saved locally as part of the player's world.
+
 ## School, learning, and trainer education
 
 Schools and learning spaces make towns feel lived in and give players a way to develop knowledge and practical skills.
