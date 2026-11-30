@@ -30,6 +30,9 @@ static char padBuf[256] __attribute__((aligned(64)));
 #define DEX_SAVE_VERSION 1
 #define DEX_MODEL_KANTO 1
 #define DEX_KANTO_MASK 0x7F
+#define SHOP_FILE "mc0:/AIJ_SHOP.DAT"
+#define SHOP_MAGIC 0x41495331
+#define SHOP_VERSION 1
 #define REGION_PALLET 0
 #define REGION_ROUTE1 1
 #define REGION_VIRIDIAN 2
@@ -76,6 +79,17 @@ typedef struct {
     unsigned int player_x;
     unsigned int player_z;
 } WorldSave;
+
+typedef struct {
+    unsigned int magic;
+    unsigned int version;
+    unsigned int money;
+    unsigned int potions;
+    unsigned int antidotes;
+    unsigned int food_packs;
+    unsigned int hygiene_kits;
+    unsigned int home_crates;
+} ShopSave;
 
 typedef struct {
     unsigned int magic;
@@ -133,6 +147,84 @@ static const char *pokemon_name(int species)
     case 7: return "Kakuna";
     default: return "Unknown Pokemon";
     }
+}
+
+static int save_shop(int money, int potions, int antidotes, int food, int hygiene, int home_crates)
+{
+    ShopSave data;
+    int fd, written;
+    data.magic = SHOP_MAGIC;
+    data.version = SHOP_VERSION;
+    data.money = (unsigned int)money;
+    data.potions = (unsigned int)potions;
+    data.antidotes = (unsigned int)antidotes;
+    data.food_packs = (unsigned int)food;
+    data.hygiene_kits = (unsigned int)hygiene;
+    data.home_crates = (unsigned int)home_crates;
+    fd = open(SHOP_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (fd < 0) return 0;
+    written = write(fd, &data, sizeof(data));
+    close(fd);
+    return written == (int)sizeof(data);
+}
+
+static int load_shop(int *money, int *potions, int *antidotes, int *food, int *hygiene, int *home_crates)
+{
+    ShopSave data;
+    int fd = open(SHOP_FILE, O_RDONLY);
+    int received;
+    if (fd < 0) return 0;
+    received = read(fd, &data, sizeof(data));
+    close(fd);
+    if (received != (int)sizeof(data) || data.magic != SHOP_MAGIC ||
+        data.version != SHOP_VERSION || data.money > 999999 ||
+        data.potions > 99 || data.antidotes > 99 || data.food_packs > 99 ||
+        data.hygiene_kits > 99 || data.home_crates > 99) return 0;
+    *money = (int)data.money;
+    *potions = (int)data.potions;
+    *antidotes = (int)data.antidotes;
+    *food = (int)data.food_packs;
+    *hygiene = (int)data.hygiene_kits;
+    *home_crates = (int)data.home_crates;
+    return 1;
+}
+
+static const char *shop_item_name(int item)
+{
+    switch (item) {
+    case 0: return "Poke Ball";
+    case 1: return "Potion";
+    case 2: return "Antidote";
+    case 3: return "Travel food pack";
+    case 4: return "Hygiene essentials";
+    case 5: return "Home supply crate";
+    default: return "Unknown item";
+    }
+}
+
+static int shop_item_price(int item)
+{
+    static const int prices[6] = {200, 300, 100, 150, 250, 500};
+    return item >= 0 && item < 6 ? prices[item] : 0;
+}
+
+static void draw_shop(int selection, int money, int balls, int potions, int antidotes,
+                      int food, int hygiene, int home_crates)
+{
+    int i;
+    scr_clear();
+    scr_printf("VIRIDIAN CITY - POKE MART\n");
+    scr_printf("==========================\n\n");
+    scr_printf("Wallet: P %d\n", money);
+    scr_printf("Choose supplies for your journey and home:\n\n");
+    for (i = 0; i < 6; ++i)
+        scr_printf("%s %-21s P %d\n", selection == i ? ">" : " ",
+                   shop_item_name(i), shop_item_price(i));
+    scr_printf("\nYOUR BAG / SUPPLIES\n");
+    scr_printf("Poke Balls: %d | Potions: %d | Antidotes: %d\n", balls, potions, antidotes);
+    scr_printf("Food packs: %d | Hygiene kits: %d | Home crates: %d\n", food, hygiene, home_crates);
+    scr_printf("\nSQUARE: Browse | CROSS: Buy one | TRIANGLE: Leave shop\n");
+    scr_printf("Everyday supplies are stored separately from your Pokemon party.\n");
 }
 
 static int save_party(int count, const unsigned int species[PARTY_CAPACITY], int balls)
@@ -831,6 +923,14 @@ int main(void)
     int achievement_room = 0;
     int room_selection = 0;
     int party_screen = 0;
+    int shop_screen = 0;
+    int shop_selection = 0;
+    int money = 3000;
+    int potions = 0;
+    int antidotes = 0;
+    int food_packs = 0;
+    int hygiene_kits = 0;
+    int home_crates = 0;
     int party_selection = 0;
     int dex_screen = 0;
     int dex_selection = 0;
@@ -866,6 +966,11 @@ int main(void)
     }
     if (!load_world(&region, &player_x, &player_z))
         save_world(region, player_x, player_z);
+    if (!load_shop(&money, &potions, &antidotes, &food_packs, &hygiene_kits, &home_crates)) {
+        money = 3000;
+        potions = antidotes = food_packs = hygiene_kits = home_crates = 0;
+        save_shop(money, potions, antidotes, food_packs, hygiene_kits, home_crates);
+    }
     if (!load_party(&party_count, party_species, &capture_balls)) {
         party_count = 1;
         party_species[0] = 1; /* Pikachu joins the first journey. */
@@ -917,6 +1022,36 @@ int main(void)
                         message = "Kanto Pokedex closed. Regional records remain saved.";
                     } else if (square_pressed) {
                         dex_selection = (dex_selection + 1) % 7;
+                    }
+                } else if (shop_screen) {
+                    if (triangle_pressed) {
+                        shop_screen = 0;
+                        message = "You leave the Poke Mart with your purchases safely packed.";
+                    } else if (square_pressed) {
+                        shop_selection = (shop_selection + 1) % 6;
+                    } else if (cross_pressed) {
+                        int price = shop_item_price(shop_selection);
+                        if (money < price) {
+                            message = "Not enough money for that purchase. Save up and visit again.";
+                        } else if ((shop_selection == 0 && capture_balls >= 99) ||
+                                   (shop_selection == 1 && potions >= 99) ||
+                                   (shop_selection == 2 && antidotes >= 99) ||
+                                   (shop_selection == 3 && food_packs >= 99) ||
+                                   (shop_selection == 4 && hygiene_kits >= 99) ||
+                                   (shop_selection == 5 && home_crates >= 99)) {
+                            message = "Your bag is full for that supply. Try another item.";
+                        } else {
+                            money -= price;
+                            if (shop_selection == 0) capture_balls++;
+                            else if (shop_selection == 1) potions++;
+                            else if (shop_selection == 2) antidotes++;
+                            else if (shop_selection == 3) food_packs++;
+                            else if (shop_selection == 4) hygiene_kits++;
+                            else home_crates++;
+                            save_shop(money, potions, antidotes, food_packs, hygiene_kits, home_crates);
+                            save_party(party_count, party_species, capture_balls);
+                            message = "Purchase complete. Your wallet and supply bag have been saved.";
+                        }
                     }
                 } else if (party_screen) {
                     if (triangle_pressed || l1_pressed) {
@@ -1195,7 +1330,9 @@ int main(void)
                         player_hp = pokemon_max_hp((int)party_species[0]);
                         message = "Your party is fully rested at the Pokemon Center.";
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'M') {
-                        message = "The Mart shelves are ready. Shop inventory is coming next.";
+                        shop_screen = 1;
+                        shop_selection = 0;
+                        message = "Welcome to Viridian Poke Mart. Browse the shelves and choose your supplies.";
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'G') {
                         message = "The Viridian Gym is part of the later Kanto challenge. Its doors remain closed for now.";
                     } else if (world_tile(region, player_x, player_z) == 'g') {
@@ -1226,7 +1363,9 @@ int main(void)
             previous_buttons = 0xFFFF;
         }
 
-        if (dex_screen) {
+        if (shop_screen) {
+            draw_shop(shop_selection, money, capture_balls, potions, antidotes, food_packs, hygiene_kits, home_crates);
+        } else if (dex_screen) {
             draw_pokedex(dex_model, dex_seen, dex_caught, dex_selection);
         } else if (party_screen) {
             draw_party_screen(party_count, party_species, party_selection, capture_balls);
