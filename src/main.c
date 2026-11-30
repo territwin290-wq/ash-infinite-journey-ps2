@@ -1372,21 +1372,28 @@ int main(void)
                 }
 
                 /* PS2 pad bits are active-low: a new press changes 1 to 0. */
-                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && l1_pressed) {
+                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && triangle_pressed) {
+                    conversation_screen = 1;
+                    conversation_target = 1;
+                    conversation_selection = 0;
+                    message = "You turn to your lead Pokemon and begin a quiet conversation.";
+                }
+
+                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && l1_pressed) {
                     party_screen = 1;
                     party_selection = 0;
                 }
 
-                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && r2_pressed) {
+                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && r2_pressed) {
                     dex_screen = 1;
                     dex_selection = 0;
                 }
 
-                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && l2_pressed) {
+                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && l2_pressed) {
                     achievement_screen = 1;
                 }
 
-                if (!party_screen && !shop_screen && !craft_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice &&
+                if (!party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice &&
                     (select_pressed || start_pressed || r1_pressed)) {
                     scene_active = 1;
                     scene_step = 0;
