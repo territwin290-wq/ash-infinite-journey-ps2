@@ -550,6 +550,57 @@ The world should include a broad range of antagonists: comic troublemakers, riva
 - **Modern editions:** Expand villain routines, hideouts, investigation, disguise interactions, world consequences, optional missions, and character-specific story arcs.
 - Keep the single-player villain campaign playable offline. Online features must not be required to complete story confrontations.
 
+## Independent Team Rocket trio adventures
+
+Jessie, James, and Meowth should sometimes act independently of the player's current location and story activity, so the world feels as though they continue living their own chaotic lives.
+
+- Use a lightweight off-screen adventure system to select occasional trio plans based on the current region, local events, nearby rare Pokémon rumours, festivals, contests, and story progress.
+- The trio can travel between suitable locations, prepare disguises, gather silly equipment, argue over plans, attempt a scheme, encounter complications, and decide what to do next.
+- Their plans should have varied outcomes: spectacular failure, accidental success, an unexpected rescue, a narrow escape, or a scheme abandoned after a disagreement.
+- The player may hear about their latest escapade through NPC gossip, posters, newspaper or noticeboard entries, radio reports, or a later encounter.
+- Some off-screen adventures can create optional follow-up quests, such as finding a dropped gadget, helping a town recover stolen supplies, discovering their abandoned disguise, or encountering the trio after their plan goes wrong.
+- The trio should remember selected encounters with Ash and the custom trainer. Their future dialogue and schemes can reflect past escapes, rivalries, embarrassing failures, and rare moments of cooperation.
+- Do not simulate every movement or every minute. Use authored event beats and simple state changes so the system stays affordable on PS2 and efficient in modern editions.
+- Never let off-screen schemes permanently steal the player's Pokémon, erase progress, or make essential story content unavailable. Any harm or disruption must have a fair way to resolve it.
+- Keep the trio's independent adventures optional and light-hearted. Their comedy should enrich the world, not interrupt every activity.
+
+## Pokémon Contests, performances, and competitive showcases
+
+Add a parallel competition path inspired by Pokémon Coordinators and the anime's Pokémon Contest circuit. Contests should celebrate creativity, presentation, teamwork, and battle skill, offering a different kind of achievement from Gym battles.
+
+### Contest journey and events
+- Add regional Contest Halls and event venues across the journey, with local schedules, announcers, judges, audiences, and themed competitions.
+- Let the player enter as a Coordinator, support a companion's performance, watch NPC rivals compete, or simply attend as a spectator.
+- Include recurring rival Coordinators with recognizable personalities, goals, signature Pokémon, performance styles, and evolving relationships with the player.
+- Offer local competitions, regional circuits, special invitationals, festivals, and a major championship or Grand Festival-style finale.
+- Keep contests optional. They should provide meaningful side progression without blocking the main Ash journey, Gym challenges, or League.
+
+### Performance round
+- Build a performance round where the player selects a Pokémon, plans a sequence of moves, and combines timing, positioning, movement, and visual effects.
+- Reward creativity and coordination: move combinations, graceful transitions, clever use of the environment, expressive personality, and adapting when something unexpected happens.
+- Let Pokémon individuality matter. A Pokémon may prefer energetic, elegant, playful, dramatic, or unusual performances, and confidence grows through practice and positive partnership.
+- Provide practice spaces, coaching, move demonstrations, and optional preparation challenges.
+- Judge presentation, originality, control, connection with the Pokémon, and how well the performance fits the event theme. Avoid making one move combination the only winning strategy.
+
+### Contest battle round
+- Add a tactical showcase battle where competitors use moves strategically while maintaining style and momentum.
+- Use a contest scoring model that can reward creativity, combinations, timing, control, and audience impact alongside effective battling.
+- Let competitors interrupt, counter, or respond to one another's performances through fair, readable rules.
+- Include varied formats and rule sets so contests do not become ordinary Gym battles with different decorations.
+- Make the judging understandable through score feedback, commentary, and clear explanations of what impressed or weakened the performance.
+
+### Ribbons, growth, and rewards
+- Award ribbons, trophies, titles, keepsakes, outfits, performance props, recipes, decorations, and invitations for achievements.
+- Track each Pokémon's contest history, favourite performance styles, confidence, and memorable moments.
+- Unlock advanced venues, specialist mentors, new themes, and higher-level competitions through participation and achievement.
+- Let NPC Coordinators improve over time, remember previous results, form rivalries or friendships, and sometimes surprise the player with new strategies.
+- Provide multiple viable paths to success. A player can specialize in performance, battle showcases, or balanced coordination.
+
+### Platform scale
+- **PS2 Edition:** Include a compact contest hall, a small set of performance themes, a short performance sequence, a simple contest battle round, a few rival Coordinators, and ribbon rewards.
+- **Modern editions:** Expand regional contest circuits, richer move choreography, audience reactions, rival development, performance customization, and larger championship events.
+- Keep contests playable offline, with local NPC competitors and no requirement for online matchmaking.
+
 ## Online features, designed as optional modules
 - Online identity/profile and player display name.
 - Friend codes and presence.
