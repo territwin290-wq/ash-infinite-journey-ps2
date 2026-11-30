@@ -96,3 +96,7 @@ This is an early foundation: temperament labels are authored by species, and wil
 
 ### Pokémon preferences and mood reactions
 The conversation panel now displays a species-authored favourite food or comfort preference, a preferred activity, temperament, and a simple mood band based on bond or wild trust. Kind partner conversations and shared snacks raise bond and record topic memories. Calm wild interactions and berry offerings raise species-level wild trust, with berries consumed from inventory. This is an early prototype: preferences are descriptive rather than a complete hunger/emotion simulation, and wild trust is not yet tracked per individual.
+
+
+### Pokémon event memories
+Partner Pokémon now record compact memories of shared milestones: winning a battle, becoming the active party lead, sharing a travel snack, and facing a difficult moment together. Battle victories add a small bond increase. Party reorder and battle lead rotation carry bond and memory data with the Pokémon, and newly caught partners start with a fresh record. This is still a prototype: duplicate Pokémon of the same species need stable individual IDs before the game can support complete independent life histories.
