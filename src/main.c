@@ -82,7 +82,8 @@ static const char *interact_with_landmark(int player_x, int player_z)
 }
 
 static void draw_world(int player_x, int player_z, int connected,
-                       int sprinting, const char *message)
+                       int sprinting, int in_battle, int player_hp,
+                       int wild_hp, const char *message)
 {
     int x, z;
     const char *nearby = nearby_landmark(player_x, player_z);
@@ -126,6 +127,9 @@ int main(void)
     int player_x = PLAYER_START_X;
     int player_z = PLAYER_START_Z;
     int connected = 0;
+    int in_battle = 0;
+    int player_hp = 10;
+    int wild_hp = 10;
     unsigned short previous_buttons = 0xFFFF;
     const char *message = "Welcome to the village. Explore and meet its landmarks.";
 
@@ -147,10 +151,34 @@ int main(void)
                 int step = (pressed & PAD_CROSS) ? 2 : 1;
                 int next_x = player_x;
                 int next_z = player_z;
+                int circle_pressed = !(pressed & PAD_CIRCLE) && (previous_buttons & PAD_CIRCLE);
+                int square_pressed = !(pressed & PAD_SQUARE) && (previous_buttons & PAD_SQUARE);
+                int triangle_pressed = !(pressed & PAD_TRIANGLE) && (previous_buttons & PAD_TRIANGLE);
 
                 sprinting = (pressed & PAD_CROSS) ? 1 : 0;
 
-                if (!(pressed & PAD_LEFT)) next_x -= step;
+                if (in_battle) {
+                    if (square_pressed) {
+                        wild_hp -= 3;
+                        if (wild_hp <= 0) {
+                            wild_hp = 0;
+                            in_battle = 0;
+                            message = "You won the encounter! The wild Pokemon fled safely.";
+                        } else {
+                            player_hp -= 2;
+                            if (player_hp <= 0) {
+                                player_hp = 0;
+                                in_battle = 0;
+                                message = "Your Pokemon needs a rest. Visit the Pokemon Centre.";
+                            } else {
+                                message = "Your Pokemon used Tackle! The wild Pokemon counterattacked.";
+                            }
+                        }
+                    } else if (triangle_pressed) {
+                        in_battle = 0;
+                        message = "You safely left the wild encounter.";
+                    }
+                } else if (!(pressed & PAD_LEFT)) next_x -= step;
                 else if (!(pressed & PAD_RIGHT)) next_x += step;
                 else if (!(pressed & PAD_UP)) next_z -= step;
                 else if (!(pressed & PAD_DOWN)) next_z += step;
@@ -158,7 +186,7 @@ int main(void)
                 next_x = clamp(next_x, 0, MAP_WIDTH - 1);
                 next_z = clamp(next_z, 0, MAP_HEIGHT - 1);
 
-                if (!is_blocked(next_x, next_z)) {
+                if (!in_battle && !is_blocked(next_x, next_z)) {
                     player_x = next_x;
                     player_z = next_z;
                     if (world_tile(player_x, player_z) == 'g')
@@ -166,8 +194,16 @@ int main(void)
                 }
 
                 /* PS2 pad bits are active-low: a new press changes 1 to 0. */
-                if (!(pressed & PAD_CIRCLE) && (previous_buttons & PAD_CIRCLE))
-                    message = interact_with_landmark(player_x, player_z);
+                if (!in_battle && circle_pressed) {
+                    if (world_tile(player_x, player_z) == 'g') {
+                        in_battle = 1;
+                        player_hp = 10;
+                        wild_hp = 10;
+                        message = "A wild Pokemon appeared! Choose your move.";
+                    } else {
+                        message = interact_with_landmark(player_x, player_z);
+                    }
+                }
 
                 previous_buttons = pressed;
             }
@@ -176,7 +212,8 @@ int main(void)
             previous_buttons = 0xFFFF;
         }
 
-        draw_world(player_x, player_z, connected, sprinting, message);
+        draw_world(player_x, player_z, connected, sprinting, in_battle,
+                   player_hp, wild_hp, message);
         DelayThread(16000);
     }
 
