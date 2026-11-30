@@ -1,5 +1,6 @@
 #include <debug.h>
 #include <kernel.h>
+#include <delaythread.h>
 #include <libpad.h>
 
 #define MAP_WIDTH  21
