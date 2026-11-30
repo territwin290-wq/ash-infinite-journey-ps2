@@ -46,3 +46,7 @@ The cloud build workflow is being corrected and validated. A successful workflow
 
 ## Important project note
 This is an unofficial personal fan-project concept. Pokémon and other third-party names, characters, creatures, music, and artwork belong to their respective rights holders. The prototype should use original placeholder content unless appropriate permissions are obtained. A commercial release using third-party intellectual property would require the relevant licenses.
+
+
+### Connected Kanto opening route
+The PS2 blockout now connects **Pallet Town → Route 1 → Viridian City → Route 2 → Viridian Forest**, with southbound return travel and a separate versioned world-location memory-card record. Viridian City is a full stop in the sequence, with Center, Mart, Gym, plaza and home landmarks. These are compact text-map prototypes; full 3D environments, route trainers, shop inventory, Gym challenge and emulator/console testing remain future work.
