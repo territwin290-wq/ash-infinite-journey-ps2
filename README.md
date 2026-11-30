@@ -20,6 +20,10 @@ The PS2 Edition will aim to include as many regions as practical, with Pokémon 
 
 The first content plan follows Ash from the beginning of the anime through the Hoenn era: Kanto / Indigo League, the Orange Islands, Johto, and Hoenn. It also plans movie-inspired chapters or side adventures for the first seven films, from *Mewtwo Strikes Back* through *Destiny Deoxys*. Detailed movie placement and the exact regional content list will be planned separately. Later anime eras and regions beyond Hoenn are outside this initial scope unless added as a future expansion.
 
+## Game startup identity
+
+The opening sequence begins with the QUANTUM ANGEL identity after the PS2 BIOS transfers control to the game: one pulsing point accelerates, gathers stars into a galaxy, then resolves into the infinity, wings, and halo logo before the Ash Infinite Journey cinematic. A normal PS2 game cannot replace the PlayStation BIOS boot logo shown before the game starts; compatible emulators may have a BIOS-intro skip option. The current PS2 build uses a text-mode animation prototype. Final logo artwork, graphical effects, and audio remain future presentation work.
+
 ## Prototype milestones
 1. **Toolchain and build:** verified PS2 SDK workflow and non-empty ELF artifact.
 2. **Controller and village blockout:** DualShock 2 movement, sprinting, map boundaries, collision, and landmark interaction.
