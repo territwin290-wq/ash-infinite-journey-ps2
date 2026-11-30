@@ -21,6 +21,9 @@ static char padBuf[256] __attribute__((aligned(64)));
 #define ACH_FRIENDSHIP 0x01
 #define ACH_BROCK_COMEDY 0x02
 #define ACH_LUCY_HEART 0x04
+#define ACH_BROCK_NOT_AGAIN 0x08
+#define ACH_BROCK_TWENTY 0x10
+#define ACH_ALL (ACH_FRIENDSHIP | ACH_BROCK_COMEDY | ACH_LUCY_HEART | ACH_BROCK_NOT_AGAIN | ACH_BROCK_TWENTY)
 
 typedef struct {
     unsigned int magic;
@@ -49,7 +52,7 @@ static int save_achievements(unsigned int unlocked_mask)
 
     data.magic = ACHIEVEMENT_MAGIC;
     data.version = ACHIEVEMENT_VERSION;
-    data.unlocked_mask = unlocked_mask & (ACH_FRIENDSHIP | ACH_BROCK_COMEDY | ACH_LUCY_HEART);
+    data.unlocked_mask = unlocked_mask & ACH_ALL;
     fd = open(ACHIEVEMENT_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
     if (fd < 0)
         return 0;
@@ -71,7 +74,7 @@ static int load_achievements(unsigned int *unlocked_mask)
     close(fd);
     if (received != (int)sizeof(data) || data.magic != ACHIEVEMENT_MAGIC ||
         data.version != ACHIEVEMENT_VERSION ||
-        (data.unlocked_mask & ~(ACH_FRIENDSHIP | ACH_BROCK_COMEDY | ACH_LUCY_HEART)))
+        (data.unlocked_mask & ~ACH_ALL))
         return 0;
     *unlocked_mask = data.unlocked_mask;
     return 1;
@@ -141,20 +144,29 @@ static int load_game(int *helped, int *declined, int *trust,
 }
 
 
-static void draw_achievement_archive(int friendship, int brock, int lucy, int save_ok)
+static void draw_achievement_archive(unsigned int mask, int save_ok, int comedy_count)
 {
+    int unlocked = 0;
     scr_clear();
     scr_printf("ASH INFINITE JOURNEY - ACHIEVEMENT ARCHIVE\n");
     scr_printf("------------------------------------------\n\n");
-    scr_printf("SEPARATE MEMORY-CARD RECORD\n");
-    scr_printf("Adventure saves do not control this collection.\n\n");
-    scr_printf("[ %s ] A BOND BEGINS - Ash and Pikachu\n", friendship ? "UNLOCKED" : "LOCKED");
-    scr_printf("[ %s ] LOVE IS COMPLICATED - Brock comedy\n", brock ? "UNLOCKED" : "LOCKED");
-    scr_printf("[ %s ] THE HEART BEHIND THE SMILE - Brock and Lucy\n", lucy ? "UNLOCKED" : "LOCKED");
-    scr_printf("\nCompletion: %d / 3\n", friendship + brock + lucy);
-    scr_printf("Achievement file: %s\n", save_ok ? "Loaded / saved" : "Not found or unavailable");
-    scr_printf("\nTRIANGLE: Return to adventure\n");
-    scr_printf("More achievement categories will be added as gameplay grows.\n");
+    scr_printf("PROFILE COLLECTION - SEPARATE FROM ADVENTURE SAVES\n");
+    scr_printf("STORY & FRIENDSHIP\n");
+    scr_printf("[ %s ] A BOND BEGINS - Ash and Pikachu\n", (mask & ACH_FRIENDSHIP) ? "UNLOCKED" : "LOCKED");
+    scr_printf("[ %s ] THE HEART BEHIND THE SMILE - Brock and Lucy\n", (mask & ACH_LUCY_HEART) ? "UNLOCKED" : "LOCKED");
+    scr_printf("\nCOMEDY COLLECTION\n");
+    scr_printf("[ %s ] LOVE IS COMPLICATED - First Brock disaster\n", (mask & ACH_BROCK_COMEDY) ? "UNLOCKED" : "LOCKED");
+    scr_printf("[ %s ] BROCK, NOT AGAIN! - Witness 5 romantic disasters\n", (mask & ACH_BROCK_NOT_AGAIN) ? "UNLOCKED" : "LOCKED");
+    scr_printf("[ %s ] TWENTY TIMES?! - Witness 20 romantic disasters (hidden)\n", (mask & ACH_BROCK_TWENTY) ? "UNLOCKED" : "HIDDEN");
+    scr_printf("\nBrock incidents in this adventure: %d / 20\n", comedy_count);
+    unlocked += !!(mask & ACH_FRIENDSHIP);
+    unlocked += !!(mask & ACH_LUCY_HEART);
+    unlocked += !!(mask & ACH_BROCK_COMEDY);
+    unlocked += !!(mask & ACH_BROCK_NOT_AGAIN);
+    unlocked += !!(mask & ACH_BROCK_TWENTY);
+    scr_printf("Overall completion: %d / 5 (%d%%)\n", unlocked, unlocked * 20);
+    scr_printf("Archive file: %s\n", save_ok ? "Available" : "Missing or write failed");
+    scr_printf("\nL2 or TRIANGLE: Return to adventure\n");
 }
 
 static int clamp(int value, int minimum, int maximum)
@@ -492,10 +504,16 @@ int main(void)
                             }
                         } else {
                             scene_active = 0;
-                            if (scene_type == 1)
+                            if (scene_type == 1) {
                                 brock_comedy_count = clamp(brock_comedy_count + 1, 0, 99);
-                            else if (scene_type == 2)
+                                if (brock_comedy_count >= 5)
+                                    achievement_mask |= ACH_BROCK_NOT_AGAIN;
+                                if (brock_comedy_count >= 20)
+                                    achievement_mask |= ACH_BROCK_TWENTY;
+                                achievement_save_available = save_achievements(achievement_mask);
+                            } else if (scene_type == 2) {
                                 lucy_relationship = clamp(lucy_relationship + 1, 0, 3);
+                            }
                             save_available = save_game(helped_villager, declined_villager,
                                 village_trust, lucy_relationship, brock_comedy_count,
                                 friendship_memory, battle_victories,
@@ -616,8 +634,7 @@ int main(void)
         }
 
         if (achievement_screen) {
-            draw_achievement_archive(friendship_achievement, brock_achievement,
-                                     lucy_achievement, achievement_save_available);
+            draw_achievement_archive(achievement_mask, achievement_save_available, brock_comedy_count);
         } else if (scene_active) {
             draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, battle_victories);
         } else {
