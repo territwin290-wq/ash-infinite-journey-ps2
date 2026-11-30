@@ -29,7 +29,7 @@ static char padBuf[256] __attribute__((aligned(64)));
 #define DEX_MAGIC 0x41494431
 #define DEX_SAVE_VERSION 1
 #define DEX_MODEL_KANTO 1
-#define DEX_KANTO_MASK 0x0F
+#define DEX_KANTO_MASK 0x7F
 #define REGION_PALLET 0
 #define REGION_ROUTE1 1
 #define REGION_VIRIDIAN 2
@@ -128,6 +128,9 @@ static const char *pokemon_name(int species)
     case 2: return "Pidgey";
     case 3: return "Rattata";
     case 4: return "Caterpie";
+    case 5: return "Weedle";
+    case 6: return "Metapod";
+    case 7: return "Kakuna";
     default: return "Unknown Pokemon";
     }
 }
@@ -171,7 +174,7 @@ static int load_party(int *count, unsigned int species[PARTY_CAPACITY], int *bal
         data.count > PARTY_CAPACITY || data.capture_balls > 99)
         return 0;
     for (i = 0; i < PARTY_CAPACITY; ++i) {
-        if (data.species[i] > 4)
+        if (data.species[i] > 7)
             return 0;
         species[i] = data.species[i];
     }
@@ -187,6 +190,9 @@ static const char *dex_name(int species)
     case 2: return "Pidgey";
     case 3: return "Rattata";
     case 4: return "Caterpie";
+    case 5: return "Weedle";
+    case 6: return "Metapod";
+    case 7: return "Kakuna";
     default: return "Unknown";
     }
 }
@@ -198,6 +204,9 @@ static const char *dex_type(int species)
     case 2: return "Normal / Flying";
     case 3: return "Normal";
     case 4: return "Bug";
+    case 5: return "Bug / Poison";
+    case 6: return "Bug";
+    case 7: return "Bug / Poison";
     default: return "Unknown";
     }
 }
@@ -209,6 +218,9 @@ static const char *dex_note(int species)
     case 2: return "A small bird Pokemon often seen on grassy routes.";
     case 3: return "A quick, adaptable Pokemon found near paths and fields.";
     case 4: return "A forest-dwelling Pokemon that feeds on leaves.";
+    case 5: return "A small insect Pokemon with a sharp stinger.";
+    case 6: return "A hardened cocoon Pokemon that prepares to evolve.";
+    case 7: return "A cocoon Pokemon protected by a tough shell.";
     default: return "No entry data available.";
     }
 }
@@ -255,13 +267,16 @@ static int dex_number(int species)
     case 2: return 16;
     case 3: return 19;
     case 4: return 10;
+    case 5: return 13;
+    case 6: return 11;
+    case 7: return 14;
     default: return 0;
     }
 }
 
 static void draw_pokedex(int model, unsigned int seen, unsigned int caught, int selected)
 {
-    static const int dex_order[4] = {4, 2, 3, 1};
+    static const int dex_order[7] = {4, 6, 5, 7, 2, 3, 1};
     int i;
     int registered = 0;
     int caught_count = 0;
@@ -272,7 +287,7 @@ static void draw_pokedex(int model, unsigned int seen, unsigned int caught, int 
     scr_printf("DEVICE: KANTO REGIONAL POKEDEX / MODEL 01\n");
     scr_printf("REGIONAL DATASET: KANTO (FIRST JOURNEY)\n");
     scr_printf("Later-region entries are not installed yet.\n\n");
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i < 7; ++i) {
         int species = dex_order[i];
         unsigned int bit = 1u << (species - 1);
         const char *status = (caught & bit) ? "CAUGHT" : ((seen & bit) ? "SEEN" : "UNKNOWN");
@@ -281,8 +296,8 @@ static void draw_pokedex(int model, unsigned int seen, unsigned int caught, int 
         scr_printf("%s #%03d %-10s  %s\n", selected == i ? ">" : " ",
                    dex_number(species), (seen & bit) ? dex_name(species) : "----------", status);
     }
-    scr_printf("\nKanto entries recorded: %d / 4\n", registered);
-    scr_printf("Caught: %d / 4\n", caught_count);
+    scr_printf("\nKanto entries recorded: %d / 7\n", registered);
+    scr_printf("Caught: %d / 7\n", caught_count);
     if (seen & (1u << (selected_species - 1))) {
         scr_printf("\nENTRY #%03d: %s\n", dex_number(selected_species), dex_name(selected_species));
         scr_printf("TYPE: %s\n", dex_type(selected_species));
@@ -860,7 +875,7 @@ int main(void)
                         dex_screen = 0;
                         message = "Kanto Pokedex closed. Regional records remain saved.";
                     } else if (square_pressed) {
-                        dex_selection = (dex_selection + 1) % 4;
+                        dex_selection = (dex_selection + 1) % 7;
                     }
                 } else if (party_screen) {
                     if (triangle_pressed || l1_pressed) {
@@ -1094,7 +1109,15 @@ int main(void)
                         in_battle = 1;
                         player_hp = 10;
                         wild_hp = 10;
-                        wild_species_id = 2 + ((battle_victories + battle_escapes + party_count) % 3);
+                        if (region == REGION_FOREST) {
+                            int encounter_roll = battle_victories + battle_escapes + party_count;
+                            wild_species_id = ((encounter_roll + 1) % 5 == 0) ? 1 :
+                                4 + (encounter_roll % 4); /* Rare Pikachu, otherwise forest bugs. */
+                        } else if (region == REGION_ROUTE2) {
+                            wild_species_id = 2 + ((battle_victories + battle_escapes + party_count) % 4);
+                        } else {
+                            wild_species_id = 2 + ((battle_victories + battle_escapes + party_count) % 2);
+                        }
                         dex_seen |= 1u << (wild_species_id - 1);
                         save_dex(dex_model, dex_seen, dex_caught);
                         message = "A wild Pokemon appeared! SQUARE: attack, CIRCLE: capture, TRIANGLE: flee.";
