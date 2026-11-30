@@ -53,7 +53,8 @@ static char padBuf[256] __attribute__((aligned(64)));
 #define ACH_LUCY_HEART 0x04
 #define ACH_BROCK_NOT_AGAIN 0x08
 #define ACH_BROCK_TWENTY 0x10
-#define ACH_ALL (ACH_FRIENDSHIP | ACH_BROCK_COMEDY | ACH_LUCY_HEART | ACH_BROCK_NOT_AGAIN | ACH_BROCK_TWENTY)
+#define ACH_ROUTE_TRAINER 0x20
+#define ACH_ALL (ACH_FRIENDSHIP | ACH_BROCK_COMEDY | ACH_LUCY_HEART | ACH_BROCK_NOT_AGAIN | ACH_BROCK_TWENTY | ACH_ROUTE_TRAINER)
 
 typedef struct {
     unsigned int magic;
@@ -709,6 +710,7 @@ static void draw_achievement_archive(unsigned int mask, int save_ok, int comedy_
     scr_printf("[ %s ] BROCK, NOT AGAIN! - Witness 5 romantic disasters\n", (mask & ACH_BROCK_NOT_AGAIN) ? "UNLOCKED" : "LOCKED");
     scr_printf("[ %s ] TWENTY TIMES?! - Witness 20 romantic disasters (hidden)\n", (mask & ACH_BROCK_TWENTY) ? "UNLOCKED" : "HIDDEN");
     scr_printf("\nBrock incidents in this adventure: %d / 20\n", comedy_count);
+    unlocked += !!(mask & ACH_ROUTE_TRAINER);
     unlocked += !!(mask & ACH_FRIENDSHIP);
     unlocked += !!(mask & ACH_LUCY_HEART);
     unlocked += !!(mask & ACH_BROCK_COMEDY);
@@ -1924,7 +1926,11 @@ int main(void)
                                 mushrooms = clamp(mushrooms + 1, 0, 999);
                                 wood = clamp(wood + 1, 0, 999);
                             }
-                            if (trainer_battle) ore = clamp(ore + 1, 0, 999);
+                            if (trainer_battle) {
+                                ore = clamp(ore + 1, 0, 999);
+                                achievement_mask |= ACH_ROUTE_TRAINER;
+                                achievement_save_available = save_achievements(achievement_mask);
+                            }
                             save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
                             save_available = save_game(helped_villager, declined_villager,
                                 village_trust, lucy_relationship, brock_comedy_count,
