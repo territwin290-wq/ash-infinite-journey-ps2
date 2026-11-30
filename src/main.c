@@ -84,7 +84,7 @@ int main(void)
                 int step = 1;
                 unsigned short pressed = buttons.btns;
 
-                if (!(pressed & PAD_CROSS)) {
+                if (pressed & PAD_CROSS) {
                     step = 2;
                     sprinting = 1;
                 }
