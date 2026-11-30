@@ -1818,7 +1818,10 @@ int main(void)
                         else if (strategy_mode == 3) enemy_clock = -45;
                         else dodge_ticks = 120;
                         message = "Strategy command issued! Your partner responds to the plan.";
-                    } else if ((!(pressed & PAD_LEFT) || !(pressed & PAD_RIGHT) || !(pressed & PAD_UP) || !(pressed & PAD_DOWN))) {
+                    } else if ((!(pressed & PAD_LEFT) && (previous_buttons & PAD_LEFT)) ||
+                               (!(pressed & PAD_RIGHT) && (previous_buttons & PAD_RIGHT)) ||
+                               (!(pressed & PAD_UP) && (previous_buttons & PAD_UP)) ||
+                               (!(pressed & PAD_DOWN) && (previous_buttons & PAD_DOWN))) {
                         dodge_ticks = 45;
                         message = "Dodge command! Your Pokémon is repositioning.";
                     } else if (l1_pressed && potions > 0 && player_hp < pokemon_max_hp((int)party_species[0])) {
