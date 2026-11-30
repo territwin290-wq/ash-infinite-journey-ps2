@@ -1425,3 +1425,7 @@ The PS2 exploration HUD displays a concise objective appropriate to the current 
 ## First Route 1 trainer milestone
 
 Defeating the Route 1 trainer unlocks **First Route Victory** in the separate profile achievement archive (`AIJ_ACH.DAT`). It persists independently of the active adventure save and is retained when a new journey begins. The archive currently tracks six achievements and computes its completion percentage against those six entries. This first trainer milestone establishes the reward/achievement loop; named rival arcs, multiple trainer teams, rematches, and broader trainer progression remain future work.
+
+
+## Route 2 trainer encounter
+Route 2 now has a second trainer marker on the central path. Challenging this trainer starts a Rattata battle, distinct from the Route 1 trainer's Pidgey. The battle HUD labels trainer encounters separately from wild encounters. Trainer Pokémon cannot be captured, and victories use the existing trainer reward path. This is a second encounter prototype, not yet a full trainer roster, named rival progression, or rematch system.
