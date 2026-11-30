@@ -66,3 +66,9 @@ Route 1 now has a trainer marker that starts a Pidgey trainer battle. Trainer-ow
 
 ### Everyday shopping and Poké Mart economy
 Viridian City's Poké Mart now opens a shopping screen with a persistent wallet and inventory saved in `AIJ_SHOP.DAT`. The initial shelf offers Poké Balls, Potions, Antidotes, travel food packs, hygiene essentials, and home supply crates. Square browses, Cross purchases one item, and Triangle exits. Poké Balls synchronize with the party save. Other supplies are currently tracked as inventory counts; using them and operating groceries, clothing stores, furniture shops, and malls are future milestones.
+
+
+### Crafting and cooking foundation
+The Viridian Poké Mart now includes a first recipe-book prototype. Players can craft Potions, Antidotes, travel food packs, Poké Balls, home supply crates, and hygiene kits from gathered ingredients. Battle victories award small amounts of money and materials; forest encounters add wood and mushrooms, while bug encounters can yield herbs. Materials and recipes persist in the versioned shop save, with older shop saves preserved through migration.
+
+This is the first small PS2 implementation of a much broader design: cooking, medicine, clothing, furniture, construction materials, tools, Pokémon care goods, and other everyday items will use recipes, ingredients, and appropriate workstations. Direct item use, meal effects, and actual furniture placement are not implemented yet.
