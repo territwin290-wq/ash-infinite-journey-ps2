@@ -117,6 +117,38 @@ The world should let players do more than travel and battle. Players can earn, g
 - Provide clear placement previews, rotation, undo/cancel, material costs, and warnings when an object cannot be placed.
 - Allow repairs and upgrades after storms, accidents, or story events where appropriate.
 
+### Building placement and design mode
+
+Use a clear, controller-friendly Build Mode that works with a grid or snap points while still allowing limited free placement for decorations.
+
+- **Choose a plot:** Show available plots on the map with their size, location, permitted building types, cost, and nearby services. Some plots are earned through quests or community projects rather than purchased.
+- **Enter Build Mode:** Pause ordinary movement, show a simple build toolbar, and let the player move a translucent placement preview around the plot.
+- **Place and rotate:** Select a wall, floor, roof, door, window, stair, fence, path, furniture item, or decoration; rotate it in clear increments; then confirm placement.
+- **Snap and align:** Walls, floors, roofs, doors, and windows snap to compatible connection points. Decorations can use a looser placement mode so rooms do not feel like rigid puzzle boxes.
+- **Validate placement:** Preview colours and clear messages show whether an item fits, has enough support, is inside the plot, and has the required materials. Never silently consume materials for an invalid placement.
+- **Undo and move:** Allow the player to undo the most recent placement, pick up movable furniture, rotate objects, or cancel before confirming. For expensive structural changes, show the material refund or loss before confirmation.
+- **Build in stages:** Foundations and floors come first, followed by walls, openings, roof pieces, and finishing details. Small preset building plans can help players who do not want to design every piece.
+- **Save designs:** Save named house layouts or room arrangements as blueprints, subject to available save space. Let players reuse a saved design when they have the required plot and materials.
+- **Interior and exterior:** Support room-by-room interiors, furniture placement, wall and floor finishes, exterior colours, signs, lighting, gardens, paths, fences, and seasonal decorations.
+- **Functional spaces:** Certain objects create useful stations, such as a kitchen for cooking, a workbench for crafting, a bed for resting, storage for items, and a Pokémon rest corner.
+- **Visitors and access:** Set a simple visitor permission option for friends and invited NPCs. Visitors can look around and use approved social spaces, but cannot remove or alter the owner's structures without permission.
+- **Accessibility:** Offer grid size options, rotation snapping, a simple preset mode, clear button prompts, and undo/cancel controls. Avoid requiring precise touch or analog-stick movements.
+
+### Building materials and progression
+
+- Gather or buy common materials such as wood, stone, clay, fibres, glass, and metal components from appropriate in-world sources.
+- Learn new construction pieces from builders, schools, books, shops, quests, and regional discoveries.
+- Upgrade building skill through use and lessons, unlocking more plans and decorative options rather than making basic housing unnecessarily difficult.
+- Let specialist NPCs help with large structures or repairs in exchange for materials, money, or a completed quest.
+- Keep material requirements readable and modest. Players should be able to enjoy decorating without hours of repetitive resource collection.
+- Provide a small set of starter styles that fit each region, then unlock additional regional, rustic, modern, and playful styles through exploration and community achievements.
+
+### Platform scale
+
+- **PS2 Edition:** Use a few fixed plots, a small catalogue of modular pieces, preset house shells, limited furniture, and simple grid placement. Save compact building IDs and placement data rather than complex geometry. Community projects use predefined upgrade stages.
+- **Modern editions:** Expand to more plot sizes, modular construction pieces, richer interiors, more furniture, saved blueprints, detailed lighting and decoration, and larger community projects. Keep the interface consistent across controller and supported touch input.
+- Building remains optional in every edition. The main Ash story must never be blocked because a player does not own a house or enjoy construction.
+
 ### Community construction and town improvement
 - Offer town projects such as repairing a bridge, rebuilding a damaged shop, improving a Pokémon centre garden, creating a public park, restoring a path, or expanding a community facility.
 - NPCs can contribute materials, money, labour, plans, or specialist skills.
