@@ -1,6 +1,6 @@
 EE_BIN = ash-infinite-journey.elf
 EE_OBJS = src/main.o
-EE_LIBS = -lpad -ldebug
+EE_LIBS = -lpad -ldebug -ldraw -lgraph -ldma -lpacket
 
 all: $(EE_BIN)
 
