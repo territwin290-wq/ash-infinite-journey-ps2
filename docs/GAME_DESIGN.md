@@ -1371,3 +1371,12 @@ The next PS2 prototype layer records a few meaningful shared events in the bond 
 Party reordering and in-battle lead rotation now move the bond score and memory flags alongside the Pokémon species, so relationship progress stays with the selected party member during those swaps. Newly caught Pokémon begin with a clean bond and memory record.
 
 This remains a compact prototype rather than a full individual personality simulation. The save currently associates bond records with party positions/species, so duplicate Pokémon of the same species are not yet uniquely identified. A later stable individual ID system is needed before supporting deep personal histories, per-Pokémon fears, or long-term life events.
+
+
+## Stable individual Pokémon identities
+
+The PS2 party save has been upgraded to version 2 with a unique persistent ID for every party member, including two Pokémon of the same species. New captures receive a new ID, and IDs travel with Pokémon when the player rearranges the party or rotates the active battle partner.
+
+Existing version 1 party saves are migrated by assigning IDs to the existing roster, preserving the saved species and capture-ball count. The conversation panel now displays the partner's individual ID and a deterministic personality variation, so same-species partners can begin to feel distinct.
+
+This is the foundation for independent personal histories and later nickname, likes/dislikes, fears, growth, and storage support. Personality variations are currently generated from the ID and species rather than fully simulated; the existing bond/memory save is still position/species-based and needs a future identity-keyed migration before duplicate Pokémon can retain completely independent relationship histories through every roster/storage operation.
