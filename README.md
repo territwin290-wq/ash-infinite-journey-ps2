@@ -104,3 +104,7 @@ Partner Pokémon now record compact memories of shared milestones: winning a bat
 
 ### Stable individual Pokémon IDs
 Each party Pokémon now receives a unique persistent identity, even when two share the same species. IDs are saved, assigned to new captures, preserved through party rearrangement and battle lead rotation, and displayed with a personality variation in partner conversations. Existing version 1 party saves migrate to the new format while retaining their roster and capture-ball count. This is the foundation for future nicknames and truly independent histories; the bond save still needs a later identity-keyed upgrade for full duplicate-species separation.
+
+
+### Identity-keyed Pokémon memories
+The `AIJ_BOND.DAT` save is now version 2. Bond scores and event-memory flags are keyed by each Pokémon's stable individual ID, not its species or current party position. This allows duplicate species to maintain separate histories, and the records follow Pokémon through party rearrangement and battle lead changes. Existing version 1 bond saves are migrated against the saved party roster with validation. Wild-Pokémon trust remains species-level, and identity records currently cover the active party rather than a full PC/storage collection.
