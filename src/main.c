@@ -108,12 +108,6 @@ static void draw_story_scene(int scene_type, int scene_step,
         {"MORE THAN A PASSING VISIT", "Brock returns to the Battle Pike, hoping Lucy has time to talk.", "Lucy admits she has started looking forward to his visits.", "Brock promises to make time for her while travelling.", "THEIR BOND DEEPENS"},
         {"A PROMISE TO RETURN", "Lucy and Brock look back on the adventures they have shared.", "Lucy: Wherever your journey takes you, come back and tell me.", "Brock: I will. I want you to be part of the stories still ahead.", "A PROMISE TO RETURN IS RECORDED"}
     };
-        "A QUIET MOMENT WITH LUCY",
-        "Brock meets Lucy after a long day at the Battle Pike.",
-        "For once, Brock slows down and listens instead of showing off.",
-        "Lucy smiles. She appreciates the caring person beneath the theatrics.",
-        "ACHIEVEMENT UNLOCKED: THE HEART BEHIND THE SMILE"
-    };
     const char **lines = friendship;
     const char *achievement = "A Bond Begins";
     int max_step = 4;
@@ -154,34 +148,34 @@ static void draw_story_scene(int scene_type, int scene_step,
         else if (scene_step == 3)
             scr_printf("Misty: Come on, lovestruck! Ash: Here we go again!\n");
         else
-            scr_printf("Brock's friends remember comedy incident #%d.\\n", brock_comedy_count);
+            scr_printf("Brock's friends remember comedy incident #%d.\n", brock_comedy_count);
     } else {
         if (lucy_relationship == 0) {
-            if (scene_step == 0) scr_printf("The Battle Pike is quieter now. Lucy has time to talk.\\n");
-            else if (scene_step == 1) scr_printf("Brock: I wanted to see how your day went.\\n");
-            else if (scene_step == 2) scr_printf("Lucy: I like this side of you. You don't have to impress me.\\n");
-            else if (scene_step == 3) scr_printf("Brock smiles, a little speechless for once.\\n");
-            else scr_printf("Their first quiet conversation is remembered.\\n");
+            if (scene_step == 0) scr_printf("The Battle Pike is quieter now. Lucy has time to talk.\n");
+            else if (scene_step == 1) scr_printf("Brock: I wanted to see how your day went.\n");
+            else if (scene_step == 2) scr_printf("Lucy: I like this side of you. You don't have to impress me.\n");
+            else if (scene_step == 3) scr_printf("Brock smiles, a little speechless for once.\n");
+            else scr_printf("Their first quiet conversation is remembered.\n");
         } else if (lucy_relationship == 1) {
-            if (scene_step == 0) scr_printf("Lucy remembers their time helping a Pokemon together.\\n");
-            else if (scene_step == 1) scr_printf("Brock shares why caring for Pokemon means so much to him.\\n");
-            else if (scene_step == 2) scr_printf("Lucy remembers his kindness from their earlier adventure.\\n");
-            else if (scene_step == 3) scr_printf("They discover another thing they have in common.\\n");
-            else scr_printf("Their shared adventure becomes part of their history.\\n");
+            if (scene_step == 0) scr_printf("Lucy remembers their time helping a Pokemon together.\n");
+            else if (scene_step == 1) scr_printf("Brock shares why caring for Pokemon means so much to him.\n");
+            else if (scene_step == 2) scr_printf("Lucy remembers his kindness from their earlier adventure.\n");
+            else if (scene_step == 3) scr_printf("They discover another thing they have in common.\n");
+            else scr_printf("Their shared adventure becomes part of their history.\n");
         } else if (lucy_relationship == 2) {
-            if (scene_step == 0) scr_printf("Lucy admits she has been looking forward to Brock's visits.\\n");
-            else if (scene_step == 1) scr_printf("Brock listens carefully. He wants to understand her life too.\\n");
-            else if (scene_step == 2) scr_printf("They talk about keeping in touch while he travels.\\n");
-            else if (scene_step == 3) scr_printf("A promise is made freely, with no pressure or demands.\\n");
-            else scr_printf("Their growing trust is remembered.\\n");
+            if (scene_step == 0) scr_printf("Lucy admits she has been looking forward to Brock's visits.\n");
+            else if (scene_step == 1) scr_printf("Brock listens carefully. He wants to understand her life too.\n");
+            else if (scene_step == 2) scr_printf("They talk about keeping in touch while he travels.\n");
+            else if (scene_step == 3) scr_printf("A promise is made freely, with no pressure or demands.\n");
+            else scr_printf("Their growing trust is remembered.\n");
         } else {
-            if (scene_step == 0) scr_printf("Lucy and Brock look back on the adventures they have shared.\\n");
-            else if (scene_step == 1) scr_printf("Lucy: Wherever your journey takes you, come back and tell me.\\n");
-            else if (scene_step == 2) scr_printf("Brock: I will. I want you to be part of the stories still ahead.\\n");
-            else if (scene_step == 3) scr_printf("They share a warm smile and enjoy the quiet moment.\\n");
-            else scr_printf("The promise to return is now part of their shared history.\\n");
+            if (scene_step == 0) scr_printf("Lucy and Brock look back on the adventures they have shared.\n");
+            else if (scene_step == 1) scr_printf("Lucy: Wherever your journey takes you, come back and tell me.\n");
+            else if (scene_step == 2) scr_printf("Brock: I will. I want you to be part of the stories still ahead.\n");
+            else if (scene_step == 3) scr_printf("They share a warm smile and enjoy the quiet moment.\n");
+            else scr_printf("The promise to return is now part of their shared history.\n");
         }
-        scr_printf("Lucy bond chapter: %d of 4\\n", lucy_relationship + 1);
+        scr_printf("Lucy bond chapter: %d of 4\n", lucy_relationship + 1);
     }
 
     if (scene_step == max_step && earned)
@@ -228,7 +222,8 @@ static void draw_world(int player_x, int player_z, int connected,
                friendship_achievement ? "earned" : "locked",
                brock_achievement ? "earned" : "locked",
                lucy_achievement ? "earned" : "locked");
-    scr_printf("Brock comedy memories: %d | Lucy bond chapter: %d/4\\n", brock_comedy_count, lucy_relationship + 1);
+    scr_printf("Brock comedy memories: %d | Lucy bond chapter: %d/4\n", brock_comedy_count, lucy_relationship + 1);
+    scr_printf("Friendship memory recorded: %s\n", friendship_memory ? "Yes" : "Not yet");
     scr_printf("Map: C church, P plaza, S supply stand, H home, T trees, ~ pond, g tall grass\n");
     scr_printf("Movement: %s\n", sprinting ? "Fast" : "Walking");
     scr_printf("Village trust: %d | Neighbour helped: %s\n",
