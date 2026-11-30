@@ -19,34 +19,83 @@ static int clamp(int value, int minimum, int maximum)
     return value;
 }
 
-static void draw_world(int player_x, int player_z, int connected, int sprinting)
+/* Fixed landmarks and scenery for the first village blockout. */
+static char world_tile(int x, int z)
+{
+    if (x == 10 && z == 2) return 'C'; /* Church */
+    if (x == 10 && z == 5) return 'P'; /* Plaza */
+    if (x == 4 && z == 4) return 'H';  /* House */
+
+    if ((x == 3 && z == 2) || (x == 4 && z == 2) ||
+        (x == 16 && z == 3) || (x == 17 && z == 3) ||
+        (x == 6 && z == 8) || (x == 17 && z == 8))
+        return 'T'; /* Trees */
+
+    if ((x >= 14 && x <= 16 && z >= 5 && z <= 6))
+        return '~'; /* Pond */
+
+    return '.';
+}
+
+static int is_blocked(int x, int z)
+{
+    char tile = world_tile(x, z);
+    return tile == 'C' || tile == 'P' || tile == 'H' ||
+           tile == 'T' || tile == '~';
+}
+
+static const char *nearby_landmark(int player_x, int player_z)
+{
+    if ((player_x == 10 && (player_z == 1 || player_z == 3)) ||
+        (player_z == 2 && (player_x == 9 || player_x == 11)))
+        return "Church";
+
+    if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
+        (player_z == 5 && (player_x == 9 || player_x == 11)))
+        return "Village Plaza";
+
+    if ((player_x == 4 && (player_z == 3 || player_z == 5)) ||
+        (player_z == 4 && (player_x == 3 || player_x == 5)))
+        return "Village House";
+
+    return 0;
+}
+
+static const char *interact_with_landmark(int player_x, int player_z)
+{
+    const char *landmark = nearby_landmark(player_x, player_z);
+
+    if (!landmark)
+        return "There is nothing nearby to interact with.";
+
+    if (landmark[0] == 'C')
+        return "A quiet chapel. The village feels peaceful here.";
+    if (landmark[0] == 'V')
+        return "The village plaza. A good place to meet neighbours.";
+    return "A little village home. Someone may be inside.";
+}
+
+static void draw_world(int player_x, int player_z, int connected,
+                       int sprinting, const char *message)
 {
     int x, z;
+    const char *nearby = nearby_landmark(player_x, player_z);
 
     scr_clear();
     scr_printf("ASH INFINITE JOURNEY\n");
-    scr_printf("PS2 EDITION - PLAYABLE MOVEMENT PROTOTYPE\n");
+    scr_printf("PS2 EDITION - VILLAGE GAMEPLAY PROTOTYPE\n");
     scr_printf("------------------------------------------\n");
     scr_printf("Created by TJ Northeast\n\n");
 
-    scr_printf("VILLAGE TEST AREA (TOP-DOWN DEBUG VIEW)\n");
+    scr_printf("VILLAGE TEST AREA\n");
     scr_printf("+---------------------+\n");
 
     for (z = 0; z < MAP_HEIGHT; ++z) {
         scr_printf("|");
         for (x = 0; x < MAP_WIDTH; ++x) {
-            char tile = '.';
-
-            if (x == 10 && z == 2)
-                tile = 'C'; /* Church landmark */
-            else if (x == 10 && z == 5)
-                tile = 'P'; /* Village plaza */
-            else if (x == 4 && z == 4)
-                tile = 'H'; /* House */
-
+            char tile = world_tile(x, z);
             if (x == player_x && z == player_z)
                 tile = '@';
-
             scr_printf("%c", tile);
         }
         scr_printf("|\n");
@@ -55,10 +104,15 @@ static void draw_world(int player_x, int player_z, int connected, int sprinting)
     scr_printf("+---------------------+\n\n");
     scr_printf("Trainer position: X=%d Z=%d\n", player_x, player_z);
     scr_printf("Controller: %s\n", connected ? "DualShock 2 detected" : "Waiting for controller");
-    scr_printf("Movement: D-pad | Hold CROSS to move faster\n");
-    scr_printf("Landmarks: C = Church, P = Plaza, H = House\n");
-    scr_printf("Movement mode: %s\n", sprinting ? "Fast" : "Walking");
-    scr_printf("\nThis is a gameplay logic test, not final 3D graphics.\n");
+    scr_printf("D-pad: move | CROSS: sprint | CIRCLE: interact\n");
+    scr_printf("Map: C church, P plaza, H home, T trees, ~ pond\n");
+    scr_printf("Movement: %s\n", sprinting ? "Fast" : "Walking");
+    if (nearby)
+        scr_printf("Nearby: %s - press CIRCLE\n", nearby);
+    else
+        scr_printf("Nearby: village paths and scenery\n");
+    scr_printf("\n%s\n", message);
+    scr_printf("\nPrototype blockout, not final 3D graphics.\n");
 }
 
 int main(void)
@@ -66,6 +120,8 @@ int main(void)
     int player_x = PLAYER_START_X;
     int player_z = PLAYER_START_Z;
     int connected = 0;
+    unsigned short previous_buttons = 0xFFFF;
+    const char *message = "Welcome to the village. Explore and meet its landmarks.";
 
     padInit(0);
     padPortOpen(0, 0, padBuf);
@@ -81,31 +137,38 @@ int main(void)
 
             connected = 1;
             if (padRead(0, 0, &buttons) > 0) {
-                int step = 1;
                 unsigned short pressed = buttons.btns;
+                int step = (pressed & PAD_CROSS) ? 1 : 2;
+                int next_x = player_x;
+                int next_z = player_z;
 
-                if (pressed & PAD_CROSS) {
-                    step = 2;
-                    sprinting = 1;
+                sprinting = (pressed & PAD_CROSS) ? 0 : 1;
+
+                if (!(pressed & PAD_LEFT)) next_x -= step;
+                else if (!(pressed & PAD_RIGHT)) next_x += step;
+                else if (!(pressed & PAD_UP)) next_z -= step;
+                else if (!(pressed & PAD_DOWN)) next_z += step;
+
+                next_x = clamp(next_x, 0, MAP_WIDTH - 1);
+                next_z = clamp(next_z, 0, MAP_HEIGHT - 1);
+
+                if (!is_blocked(next_x, next_z)) {
+                    player_x = next_x;
+                    player_z = next_z;
                 }
 
-                if (!(pressed & PAD_LEFT))
-                    player_x -= step;
-                if (!(pressed & PAD_RIGHT))
-                    player_x += step;
-                if (!(pressed & PAD_UP))
-                    player_z -= step;
-                if (!(pressed & PAD_DOWN))
-                    player_z += step;
+                /* PS2 pad bits are active-low: a new press changes 1 to 0. */
+                if (!(pressed & PAD_CIRCLE) && (previous_buttons & PAD_CIRCLE))
+                    message = interact_with_landmark(player_x, player_z);
 
-                player_x = clamp(player_x, 0, MAP_WIDTH - 1);
-                player_z = clamp(player_z, 0, MAP_HEIGHT - 1);
+                previous_buttons = pressed;
             }
         } else if (state == PAD_STATE_DISCONN) {
             connected = 0;
+            previous_buttons = 0xFFFF;
         }
 
-        draw_world(player_x, player_z, connected, sprinting);
+        draw_world(player_x, player_z, connected, sprinting, message);
         DelayThread(16000);
     }
 
