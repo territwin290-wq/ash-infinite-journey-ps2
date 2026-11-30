@@ -738,6 +738,7 @@ static void draw_conversation(int target, int selection, int memories, int trust
         scr_printf("%s Ask what needs doing\n", selection==3?">":" ");
     }
     scr_printf("\nConversation memories: %d | Town trust: %d\n",memories,trust);
+    scr_printf("\n%s\n", response);
     scr_printf("SQUARE: choose | CROSS: speak | TRIANGLE: finish\n");
 }
 
