@@ -25,6 +25,11 @@ static char padBuf[256] __attribute__((aligned(64)));
 #define WORLD_FILE "mc0:/AIJ_WORLD.DAT"
 #define WORLD_MAGIC 0x41495731
 #define WORLD_VERSION 1
+#define DEX_FILE "mc0:/AIJ_DEX.DAT"
+#define DEX_MAGIC 0x41494431
+#define DEX_SAVE_VERSION 1
+#define DEX_MODEL_KANTO 1
+#define DEX_KANTO_MASK 0x0F
 #define REGION_PALLET 0
 #define REGION_ROUTE1 1
 #define REGION_VIRIDIAN 2
@@ -71,6 +76,14 @@ typedef struct {
     unsigned int player_x;
     unsigned int player_z;
 } WorldSave;
+
+typedef struct {
+    unsigned int magic;
+    unsigned int version;
+    unsigned int model;
+    unsigned int seen_mask;
+    unsigned int caught_mask;
+} DexSave;
 
 static int save_achievements(unsigned int unlocked_mask)
 {
@@ -165,6 +178,108 @@ static int load_party(int *count, unsigned int species[PARTY_CAPACITY], int *bal
     *count = (int)data.count;
     *balls = (int)data.capture_balls;
     return 1;
+}
+
+static const char *dex_name(int species)
+{
+    switch (species) {
+    case 1: return "Pikachu";
+    case 2: return "Pidgey";
+    case 3: return "Rattata";
+    case 4: return "Caterpie";
+    default: return "Unknown";
+    }
+}
+
+static const char *dex_type(int species)
+{
+    switch (species) {
+    case 1: return "Electric";
+    case 2: return "Normal / Flying";
+    case 3: return "Normal";
+    case 4: return "Bug";
+    default: return "Unknown";
+    }
+}
+
+static const char *dex_note(int species)
+{
+    switch (species) {
+    case 1: return "Stores electricity in its cheek pouches.";
+    case 2: return "A small bird Pokemon often seen on grassy routes.";
+    case 3: return "A quick, adaptable Pokemon found near paths and fields.";
+    case 4: return "A forest-dwelling Pokemon that feeds on leaves.";
+    default: return "No entry data available.";
+    }
+}
+
+static int save_dex(int model, unsigned int seen, unsigned int caught)
+{
+    DexSave data;
+    int fd, written;
+    data.magic = DEX_MAGIC;
+    data.version = DEX_SAVE_VERSION;
+    data.model = (unsigned int)model;
+    data.seen_mask = seen & DEX_KANTO_MASK;
+    data.caught_mask = caught & DEX_KANTO_MASK;
+    fd = open(DEX_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (fd < 0) return 0;
+    written = write(fd, &data, sizeof(data));
+    close(fd);
+    return written == (int)sizeof(data);
+}
+
+static int load_dex(int *model, unsigned int *seen, unsigned int *caught)
+{
+    DexSave data;
+    int fd = open(DEX_FILE, O_RDONLY);
+    int received;
+    if (fd < 0) return 0;
+    received = read(fd, &data, sizeof(data));
+    close(fd);
+    if (received != (int)sizeof(data) || data.magic != DEX_MAGIC ||
+        data.version != DEX_SAVE_VERSION || data.model != DEX_MODEL_KANTO ||
+        (data.seen_mask & ~DEX_KANTO_MASK) ||
+        (data.caught_mask & ~DEX_KANTO_MASK) ||
+        (data.caught_mask & ~data.seen_mask)) return 0;
+    *model = (int)data.model;
+    *seen = data.seen_mask;
+    *caught = data.caught_mask;
+    return 1;
+}
+
+static void draw_pokedex(int model, unsigned int seen, unsigned int caught, int selected)
+{
+    int i;
+    int registered = 0;
+    int caught_count = 0;
+    scr_clear();
+    scr_printf("ASH INFINITE JOURNEY - POKEDEX\n");
+    scr_printf("===============================\n\n");
+    scr_printf("DEVICE: KANTO REGIONAL POKEDEX / MODEL 01\n");
+    scr_printf("REGIONAL DATASET: KANTO (FIRST JOURNEY)\n");
+    scr_printf("Later-region entries are not installed yet.\n\n");
+    for (i = 1; i <= 4; ++i) {
+        unsigned int bit = 1u << (i - 1);
+        const char *status = (caught & bit) ? "CAUGHT" : ((seen & bit) ? "SEEN" : "UNKNOWN");
+        if (seen & bit) registered++;
+        if (caught & bit) caught_count++;
+        scr_printf("%s #%03d %-10s  %s\n", selected == i - 1 ? ">" : " ", i,
+                   (seen & bit) ? dex_name(i) : "----------", status);
+    }
+    scr_printf("\nKanto entries recorded: %d / 4\n", registered);
+    scr_printf("Caught: %d / 4\n", caught_count);
+    if (seen & (1u << selected)) {
+        scr_printf("\nENTRY #%03d: %s\n", selected + 1, dex_name(selected + 1));
+        scr_printf("TYPE: %s\n", dex_type(selected + 1));
+        scr_printf("%s\n", dex_note(selected + 1));
+    } else {
+        scr_printf("\nENTRY #%03d: DATA NOT YET RECORDED\n", selected + 1);
+        scr_printf("Encounter this Pokemon to reveal its Kanto entry.\n");
+    }
+    scr_printf("\nSQUARE: Next entry | TRIANGLE or R2: Close\n");
+    scr_printf("Future regional upgrades add data without erasing old records.\n");
+    (void)model;
 }
 
 static const char *region_name(int region)
@@ -594,7 +709,7 @@ static void draw_world(int region, int player_x, int player_z, int connected,
     scr_printf("Trainer position: X=%d Z=%d\n", player_x, player_z);
     scr_printf("Controller: %s\n", connected ? "DualShock 2 detected" : "Waiting for controller");
     scr_printf("D-pad: move | CROSS: sprint | CIRCLE: interact / capture in battle\n");
-    scr_printf("L1: Party management | L2: Achievement archive\n");
+    scr_printf("L1: Party | L2: Achievement archive | R2: Kanto Pokedex\n");
     scr_printf("SELECT: Ash/Pikachu | START: Brock comedy | R1: Lucy scene\n");
     scr_printf("Achievements: Bond %s | Brock %s | Lucy %s\n",
                friendship_achievement ? "earned" : "locked",
@@ -648,6 +763,11 @@ int main(void)
     int room_selection = 0;
     int party_screen = 0;
     int party_selection = 0;
+    int dex_screen = 0;
+    int dex_selection = 0;
+    int dex_model = DEX_MODEL_KANTO;
+    unsigned int dex_seen = 0;
+    unsigned int dex_caught = 0;
     unsigned int achievement_mask = 0;
     int battle_victories = 0;
     int battle_escapes = 0;
@@ -669,6 +789,12 @@ int main(void)
                                 &friendship_memory, &battle_victories,
                                 &battle_escapes);
     achievement_save_available = load_achievements(&achievement_mask);
+    if (!load_dex(&dex_model, &dex_seen, &dex_caught)) {
+        dex_model = DEX_MODEL_KANTO;
+        dex_seen = 1u;
+        dex_caught = 1u; /* Ash's starter Pikachu is already registered. */
+        save_dex(dex_model, dex_seen, dex_caught);
+    }
     if (!load_world(&region, &player_x, &player_z))
         save_world(region, player_x, player_z);
     if (!load_party(&party_count, party_species, &capture_balls)) {
@@ -711,10 +837,18 @@ int main(void)
                 int r1_pressed = !(pressed & PAD_R1) && (previous_buttons & PAD_R1);
                 int l2_pressed = !(pressed & PAD_L2) && (previous_buttons & PAD_L2);
                 int l1_pressed = !(pressed & PAD_L1) && (previous_buttons & PAD_L1);
+                int r2_pressed = !(pressed & PAD_R2) && (previous_buttons & PAD_R2);
 
                 sprinting = (pressed & PAD_CROSS) ? 1 : 0;
 
-                if (party_screen) {
+                if (dex_screen) {
+                    if (triangle_pressed || r2_pressed) {
+                        dex_screen = 0;
+                        message = "Kanto Pokedex closed. Regional records remain saved.";
+                    } else if (square_pressed) {
+                        dex_selection = (dex_selection + 1) % 4;
+                    }
+                } else if (party_screen) {
                     if (triangle_pressed || l1_pressed) {
                         party_screen = 0;
                         message = "Party management closed.";
@@ -818,6 +952,9 @@ int main(void)
                             capture_balls--;
                             if (wild_hp <= 4) {
                                 party_species[party_count++] = (unsigned int)wild_species_id;
+                                dex_seen |= 1u << (wild_species_id - 1);
+                                dex_caught |= 1u << (wild_species_id - 1);
+                                save_dex(dex_model, dex_seen, dex_caught);
                                 in_battle = 0;
                                 save_party(party_count, party_species, capture_balls);
                                 save_available = save_game(helped_villager, declined_villager,
@@ -889,7 +1026,7 @@ int main(void)
                 next_x = clamp(next_x, 0, MAP_WIDTH - 1);
                 next_z = clamp(next_z, 0, MAP_HEIGHT - 1);
 
-                if (!party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(region, next_x, next_z)) {
+                if (!dex_screen && !party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(region, next_x, next_z)) {
                     player_x = next_x;
                     player_z = next_z;
                     if (changed_region) save_world(region, player_x, player_z);
@@ -898,12 +1035,17 @@ int main(void)
                 }
 
                 /* PS2 pad bits are active-low: a new press changes 1 to 0. */
-                if (!party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && l1_pressed) {
+                if (!dex_screen && !party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && l1_pressed) {
                     party_screen = 1;
                     party_selection = 0;
                 }
 
-                if (!party_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && l2_pressed) {
+                if (!dex_screen && !party_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && r2_pressed) {
+                    dex_screen = 1;
+                    dex_selection = 0;
+                }
+
+                if (!dex_screen && !party_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && l2_pressed) {
                     achievement_screen = 1;
                 }
 
@@ -914,7 +1056,7 @@ int main(void)
                     scene_type = select_pressed ? 0 : (start_pressed ? 1 : 2);
                 }
 
-                if (!party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
+                if (!dex_screen && !party_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
                     if (region == REGION_PALLET && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'P') {
                         if (!helped_villager) {
                             pending_choice = 1;
@@ -939,6 +1081,8 @@ int main(void)
                         player_hp = 10;
                         wild_hp = 10;
                         wild_species_id = 2 + ((battle_victories + battle_escapes + party_count) % 3);
+                        dex_seen |= 1u << (wild_species_id - 1);
+                        save_dex(dex_model, dex_seen, dex_caught);
                         message = "A wild Pokemon appeared! SQUARE: attack, CIRCLE: capture, TRIANGLE: flee.";
                     } else {
                         message = interact_with_landmark(region, player_x, player_z);
@@ -952,7 +1096,9 @@ int main(void)
             previous_buttons = 0xFFFF;
         }
 
-        if (party_screen) {
+        if (dex_screen) {
+            draw_pokedex(dex_model, dex_seen, dex_caught, dex_selection);
+        } else if (party_screen) {
             draw_party_screen(party_count, party_species, party_selection, capture_balls);
         } else if (achievement_room) {
             draw_achievement_room(achievement_mask, room_selection, brock_comedy_count);
