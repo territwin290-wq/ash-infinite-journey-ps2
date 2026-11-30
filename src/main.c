@@ -114,7 +114,7 @@ static void draw_friendship_scene(int scene_step, int achievement_unlocked)
 
 static void draw_world(int player_x, int player_z, int connected,
                        int sprinting, int in_battle, int player_hp,
-                       int wild_hp, int pending_choice, int helped_villager, int declined_villager, int village_trust, const char *message)
+                       int wild_hp, int pending_choice, int helped_villager, int declined_villager, int village_trust, int friendship_achievement, const char *message)
 {
     int x, z;
     const char *nearby = nearby_landmark(player_x, player_z);
@@ -304,7 +304,7 @@ int main(void)
             draw_friendship_scene(scene_step, friendship_achievement);
         } else {
             draw_world(player_x, player_z, connected, sprinting, in_battle,
-                       player_hp, wild_hp, pending_choice, helped_villager, declined_villager, village_trust, message);
+                       player_hp, wild_hp, pending_choice, helped_villager, declined_villager, village_trust, friendship_achievement, message);
         }
         DelayThread(16000);
     }
