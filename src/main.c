@@ -804,6 +804,7 @@ static char world_tile(int region, int x, int z)
         return '.';
     }
     if (region == REGION_ROUTE2) {
+        if (x == 10 && z == 5) return 'B';
         if (x == 0 || x == 20 || ((x == 7 || x == 13) && z >= 1 && z <= 9)) return 'T';
         if ((x >= 2 && x <= 5 && z >= 2 && z <= 7) ||
             (x >= 15 && x <= 18 && z >= 3 && z <= 8)) return 'g';
@@ -841,6 +842,9 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
     } else if (region == REGION_ROUTE1) {
         if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
             (player_z == 5 && (player_x == 9 || player_x == 11))) return "Route Trainer";
+    } else if (region == REGION_ROUTE2) {
+        if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
+            (player_z == 5 && (player_x == 9 || player_x == 11))) return "Route 2 Trainer";
     } else if (region == REGION_VIRIDIAN) {
         if ((player_x == 5 && (player_z == 2 || player_z == 4)) ||
             (player_z == 3 && (player_x == 4 || player_x == 6))) return "Nurse Center";
@@ -1092,7 +1096,7 @@ static void draw_world(int region, int player_x, int player_z, int connected,
     else if (region == REGION_VIRIDIAN)
         scr_printf("FIELD OBJECTIVE: Visit the Pokemon Center and Poke Mart.\n");
     else if (region == REGION_ROUTE2)
-        scr_printf("FIELD OBJECTIVE: Explore the northern road and gather supplies.\n");
+        scr_printf("FIELD OBJECTIVE: Meet the Route 2 trainer and gather supplies.\n");
     else
         scr_printf("FIELD OBJECTIVE: Explore Viridian Forest and discover its Pokemon.\n");
     scr_printf("+---------------------+\n");
@@ -1128,7 +1132,7 @@ static void draw_world(int region, int player_x, int player_z, int connected,
     scr_printf("\nCapture capsules: %d\n", capture_balls);
     if (in_battle) {
         int active_species = (int)party_species[0];
-        scr_printf("Wild encounter: %s (%d/%d HP)\n", pokemon_name(wild_species_id), wild_hp, pokemon_max_hp(wild_species_id));
+        scr_printf("%s: %s (%d/%d HP)\n", trainer_battle ? "Trainer challenge" : "Wild encounter", pokemon_name(wild_species_id), wild_hp, pokemon_max_hp(wild_species_id));
         scr_printf("Active: %s (%d/%d HP)\n", pokemon_name(active_species), player_hp, pokemon_max_hp(active_species));
         scr_printf("SQUARE: %s | CROSS: %s | CIRCLE: capsule | L1: Potion/switch | TRIANGLE: flee\\n",
                    pokemon_move_name(active_species, 0), pokemon_move_name(active_species, 1));
@@ -2084,11 +2088,13 @@ int main(void)
                         trainer_battle = 1;
                         in_battle = 1;
                         wild_poisoned = 0;
-                        wild_species_id = 2;
+                        wild_species_id = (region == REGION_ROUTE2) ? 3 : 2;
                         wild_hp = pokemon_max_hp(wild_species_id);
                         dex_seen |= 1u << (wild_species_id - 1);
                         save_dex(dex_model, dex_seen, dex_caught);
-                        message = "A Route 1 trainer challenges Ash! Their Pidgey takes the field.";
+                        message = (region == REGION_ROUTE2) ?
+                            "A Route 2 youngster challenges Ash! Their Rattata darts forward." :
+                            "A Route 1 trainer challenges Ash! Their Pidgey takes the field.";
                         }
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'N') {
                         player_hp = pokemon_max_hp((int)party_species[0]);
