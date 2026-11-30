@@ -83,7 +83,7 @@ static const char *interact_with_landmark(int player_x, int player_z)
 
 static void draw_world(int player_x, int player_z, int connected,
                        int sprinting, int in_battle, int player_hp,
-                       int wild_hp, const char *message)
+                       int wild_hp, int pending_choice, int helped_villager, int village_trust, const char *message)
 {
     int x, z;
     const char *nearby = nearby_landmark(player_x, player_z);
@@ -113,7 +113,11 @@ static void draw_world(int player_x, int player_z, int connected,
     scr_printf("Controller: %s\n", connected ? "DualShock 2 detected" : "Waiting for controller");
     scr_printf("D-pad: move | CROSS: sprint | CIRCLE: interact\n");
     scr_printf("Map: C church, P plaza, H home, T trees, ~ pond, g tall grass\n");
-    scr_printf("Movement: %s\n", sprinting ? "Fast" : "Walking");
+    scr_printf("Movement: %s\\n", sprinting ? "Fast" : "Walking");
+    scr_printf("Village trust: %d | Neighbour helped: %s\\n",
+               village_trust, helped_villager ? "Yes" : "No");
+    if (pending_choice)
+        scr_printf("SQUARE: Help | TRIANGLE: Decline\\n");
     if (nearby)
         scr_printf("Nearby: %s - press CIRCLE\n", nearby);
     else
@@ -233,7 +237,7 @@ int main(void)
         }
 
         draw_world(player_x, player_z, connected, sprinting, in_battle,
-                   player_hp, wild_hp, message);
+                   player_hp, wild_hp, pending_choice, helped_villager, village_trust, message);
         DelayThread(16000);
     }
 
