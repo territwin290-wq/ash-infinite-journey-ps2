@@ -1104,3 +1104,18 @@ The player's home can include a dedicated Achievement Room that turns milestones
 - **Modern editions:** support fully furnished rooms, free placement, larger collections, photo album presentation, companion visitor routines, Pokémon reactions, and expanded home customization.
 - The room reads achievement data from the independent profile archive, so it remains consistent across adventure saves. Adventure-specific photographs and mementos retain their save-slot association.
 - Offline access is required. Cloud/profile synchronization is optional and must not be required to view locally earned achievements.
+
+
+## PS2 prototype: starter party and wild capture
+
+The PS2 prototype now begins with Pikachu in the player's party and a small supply of five capture capsules. Tall grass can produce a compact set of Kanto wild encounters for the first capture loop: Pidgey, Rattata, and Caterpie.
+
+- Party capacity is six Pokémon in this prototype. The party is stored in its own versioned memory-card file, separate from the adventure save and achievement archive.
+- In battle, Square uses the basic attack, Circle throws a capture capsule, and Triangle retreats.
+- A wild Pokémon is easier to capture after it has been weakened to 4 HP or less. A failed attempt consumes a capsule and the wild Pokémon may counterattack.
+- A successful capture adds the species to the party and saves the party record. The HUD displays party members, remaining capsules, and the current wild encounter.
+- If the party is full, capture is paused rather than silently replacing a teammate. A PC/storage system and party management screen are future milestones.
+- The Pokémon Center restores the active battle HP. A future shop system will provide a way to buy more capture capsules and supplies.
+- This is a foundational prototype: species stats, individual personalities, movesets, status conditions, evolution, party switching, PC storage, Pokédex pages, and balanced capture formulas remain to be developed.
+
+The party file is local and offline-capable. Its header and version are validated on load; invalid or missing data initializes the starter party. Real memory-card behaviour still requires emulator or console testing.
