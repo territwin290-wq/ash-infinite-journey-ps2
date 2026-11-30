@@ -790,29 +790,69 @@ static const char *interact_with_landmark(int region, int player_x, int player_z
     return "A little village home. Someone may be inside.";
 }
 
+static const char *pokemon_favourite_food(int species)
+{
+    switch (species) {
+    case 1: return "berries";
+    case 2: return "small seeds";
+    case 3: return "crunchy berries";
+    case 4: return "sweet fruit";
+    case 5: return "soft mushrooms";
+    case 6: return "quiet, sheltered places";
+    case 7: return "mineral-rich soil";
+    default: return "a little variety";
+    }
+}
+
+static const char *pokemon_preferred_activity(int species)
+{
+    switch (species) {
+    case 1: return "playful training and exploring";
+    case 2: return "flying practice and open skies";
+    case 3: return "quick games and scavenging";
+    case 4: return "gentle exploring and leaf-watching";
+    case 5: return "careful exploring close to cover";
+    case 6: return "quiet rest and patient practice";
+    case 7: return "steady routines and sheltered rest";
+    default: return "getting to know the world";
+    }
+}
+
+static const char *pokemon_mood(unsigned int bond, unsigned int trust)
+{
+    if (bond >= 70 || trust >= 70) return "Very comfortable";
+    if (bond >= 35 || trust >= 35) return "Growing comfortable";
+    if (bond >= 10 || trust >= 10) return "Curious but cautious";
+    return "Still getting to know you";
+}
+
 static void draw_conversation(int target, int selection, int memories, int trust, int snacks, unsigned int lead, unsigned int bond, unsigned int wild_trust, const char *temperament, const char *response)
 {
     scr_clear();
-    if (target) {
-        scr_printf("TALK WITH %s\n==============================\n", pokemon_name((int)lead));
-        scr_printf("%s Say something kind\n", selection==0?">":" ");
-        scr_printf("%s Ask how they feel\n", selection==1?">":" ");
-        scr_printf("%s Offer a travel snack (%d)\n", selection==2?">":" ",snacks);
-        scr_printf("%s Talk about training\n", selection==3?">":" ");
-    } else if (target == 2) {
+    if (target == 2) {
         scr_printf("A WILD %s IS WATCHING YOU\n==============================\n", pokemon_name((int)lead));
         scr_printf("%s Stay calm and speak gently\n", selection==0?">":" ");
         scr_printf("%s Offer a berry (%d)\n", selection==1?">":" ",snacks);
         scr_printf("%s Observe its behaviour\n", selection==2?">":" ");
         scr_printf("%s Give it space and leave\n", selection==3?">":" ");
+        scr_printf("\nTemperament: %s\nMood: %s\n", temperament, pokemon_mood(0,wild_trust));
+        scr_printf("Trust: %u / 100\n", wild_trust);
+    } else if (target == 1) {
+        scr_printf("TALK WITH %s\n==============================\n", pokemon_name((int)lead));
+        scr_printf("%s Say something kind\n", selection==0?">":" ");
+        scr_printf("%s Ask how they feel\n", selection==1?">":" ");
+        scr_printf("%s Offer a travel snack (%d)\n", selection==2?">":" ",snacks);
+        scr_printf("%s Talk about training\n", selection==3?">":" ");
+        scr_printf("\nTemperament: %s\nMood: %s\n", temperament, pokemon_mood(bond,0));
+        scr_printf("Bond: %u / 100\nLikes: %s\nEnjoys: %s\n", bond, pokemon_favourite_food((int)lead), pokemon_preferred_activity((int)lead));
     } else {
         scr_printf("TALK WITH A LOCAL RESIDENT\n==============================\n");
         scr_printf("%s Say hello\n", selection==0?">":" ");
         scr_printf("%s Ask about this town\n", selection==1?">":" ");
         scr_printf("%s Ask about the journey\n", selection==2?">":" ");
         scr_printf("%s Ask what needs doing\n", selection==3?">":" ");
+        scr_printf("\nConversation memories: %d | Town trust: %d\n",memories,trust);
     }
-    scr_printf("\nConversation memories: %d | Town trust: %d\n",memories,trust);
     scr_printf("\n%s\n", response);
     scr_printf("SQUARE: choose | CROSS: speak | TRIANGLE: finish\n");
 }
@@ -1138,6 +1178,9 @@ int main(void)
                             if (conversation_selection == 0) { if (wild_trust[wild_species_id] < 100) wild_trust[wild_species_id] += 2; save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust); message = "You keep your voice soft. The wild Pokemon relaxes slightly."; }
                             else if (conversation_selection == 1 && berries > 0) {
                                 berries--;
+                                if (wild_trust[wild_species_id] < 100) wild_trust[wild_species_id] += 10;
+                                if (wild_trust[wild_species_id] > 100) wild_trust[wild_species_id] = 100;
+                                save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
                                 save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
                                 message = "You place a berry on the ground and step back. The wild Pokemon cautiously approaches to investigate.";
                             } else if (conversation_selection == 1) message = "You have no berries to offer. It is best not to crowd the wild Pokemon.";
@@ -1153,9 +1196,13 @@ int main(void)
                             else if (conversation_selection == 2 && food_packs > 0) {
                                 food_packs--;
                                 save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
-                                message = "Your Pokemon happily shares a travel snack with you.";
+                                message = ((int)party_species[0] == 1) ? "Pikachu happily nibbles the berry-flavoured snack and gives a pleased cry." : "Your partner accepts the snack and enjoys sharing a quiet moment with you.";
                             } else if (conversation_selection == 2) message = "You have no travel snacks. Visit a shop or craft a meal.";
                             else message = "You practise a simple command together. Your partner watches closely and tries to follow.";
+                            if (pokemon_bond[0] < 100) pokemon_bond[0] += (conversation_selection == 2 ? 4u : 2u);
+                            if (pokemon_bond[0] > 100) pokemon_bond[0] = 100;
+                            pokemon_memory[0] |= (1u << conversation_selection);
+                            save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
                             if (!friendship_memory) friendship_memory = 1;
                             save_game(helped_villager,declined_villager,village_trust,lucy_relationship,brock_comedy_count,friendship_memory,battle_victories,battle_escapes);
                         } else {
