@@ -741,6 +741,18 @@ The tribute inspiration list includes:
 
 These works can inspire optional themed locations, festival details, background conversations, visual motifs, side quests, music direction, and original guest characters that celebrate broad themes such as adventure, friendship, farming, magic, martial arts, found family, and exploration.
 
+### Creator tribute mascots and recognizable guest designs
+
+- The intended visual goal for a future authorized crossover is that licensed anime guests are recognizable as their actual animated versions: use approved character designs, proportions, costumes, colours, expressions, signature details, and animation references rather than vague generic substitutes.
+- This applies to the ten listed anime, subject to separate permissions from the relevant rights holders. A tribute, credit, fan-project status, or non-commercial status does not automatically grant those rights.
+- Include two proposed creator-tribute mascots in the crossover concept:
+  - **Akira Toriyama tribute:** a small, friendly robot mascot inspired by the familiar Toriyama self-caricature/robot motif associated with his public author persona. It should be labelled as an artistic tribute, not presented as Akira Toriyama himself or as an official appearance.
+  - **Eiichiro Oda tribute:** a playful fish-head mascot inspired by the fish-headed author caricature associated with Oda's public persona. It should be labelled as an artistic tribute, not presented as Oda himself or as an official appearance.
+- These mascots may greet visitors, wander the festival, introduce optional creator-appreciation exhibits, share behind-the-scenes-style fictional trivia only when verified and appropriately sourced, and appear in light-hearted photo opportunities.
+- Do not invent dialogue, private opinions, personal behaviour, or endorsements and attribute them to either creator. Do not imply either creator approved, participated in, or endorsed the game.
+- Before any recognizable creator-avatar adaptation or anime character likeness is distributed, obtain permission from the relevant rights holders or use a clearly original design that does not copy protected expression. Creator names, likenesses, signature avatars, and associated marks may involve separate rights.
+- If permission is unavailable, use distinct original mascots: one original compact robot with its own silhouette and design language, and one original fish-headed festival guide, without copying exact signature details. Their display names should be original and they must not be marketed as the creators.
+
 ### Crossover guest mode
 
 - If the necessary rights and permissions are obtained, an official/licensed crossover mode may feature recognizable animated guest versions of characters from the referenced anime.
