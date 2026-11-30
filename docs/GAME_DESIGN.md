@@ -1150,3 +1150,54 @@ The opening overworld is organized as five connected areas in the correct northb
 - The current areas are compact text-map blockouts using a shared grid, not final route scale, 3D environments, trainer schedules, story encounters, or full city interiors.
 - Future work adds named trainers and route events, regional encounter tables, items and shops, story gates, signs and landmarks, and proper forest paths and clearings. The route must remain in this geographic order; Viridian City must never be skipped between Route 1 and Route 2.
 - Memory-card location persistence still requires emulator or physical-console testing.
+
+
+## Anime-faithful Pokédex devices and regional upgrades
+
+The Pokédex follows the anime's era-by-era device progression. It is not one universal database that begins with every species, region, form, and discovery already installed.
+
+### Device and data progression
+
+- **Kanto / original journey:** Ash receives the Kanto-era Pokédex from Professor Oak. Its regional dataset is limited to the information available for the Kanto journey and the model's current capabilities.
+- **Orange Islands and Johto era:** the device may receive an authorized software/data update or a new regional model as the story and anime-era equipment require. Johto species and discoveries are not silently added to the original Kanto index before the upgrade.
+- **Hoenn era:** a Hoenn-compatible model or regional data package introduces Hoenn entries and updated identification features. Previous Kanto and Johto records remain in the trainer's archive.
+- **Later seasons/regions:** each new story era uses the correct era-appropriate Pokédex design and dataset. Regional upgrades are unlocked through story events, Professor handovers, or clearly established research milestones.
+- **National or cross-regional index:** if included, this is a later explicit upgrade or research feature, not a default ability of the first Kanto device.
+
+The precise model appearance, voice, animation, interface language, and episode-specific upgrade scenes must follow licensed references. Until rights are secured, use original placeholder device art and text.
+
+### How entries work
+
+- Entries distinguish **unknown**, **seen/scanned**, and **caught/registered** states.
+- A first encounter records a sighting and unlocks only the information the current model can identify.
+- Catching a Pokémon marks it as caught without erasing the sighting record.
+- A Pokémon outside the installed regional dataset may appear as unidentified or partially scanned until the correct upgrade is received.
+- Previous regional records are preserved when the device is upgraded. The new device/data package adds its own regional catalogue rather than replacing older discoveries.
+- Entries can be updated by research, story encounters, Professor analysis, fossils, special forms, and authorized Pokédex scans where the story supports them.
+- A species entry is not revealed merely because the player enters a new region. The trainer must have the relevant device/data and encounter or research trigger.
+- Pokédex completion is tracked per regional dataset and, where appropriate, across the combined archive. No mandatory catching quota blocks the main story.
+
+### PS2 prototype implementation
+
+- The current Kanto prototype has an independent, versioned AIJ_DEX.DAT file, separate from adventure, party, world-location, and achievement saves.
+- The Kanto model contains the current prototype entries for Pikachu, Pidgey, Rattata, and Caterpie.
+- The interface displays their actual Kanto National Pokédex numbers and follows National Dex ordering: Caterpie #010, Pidgey #016, Rattata #019, Pikachu #025.
+- Pikachu begins registered as Ash's starter. Wild encounters record a seen entry; successful captures also mark the species caught.
+- R2 opens the Pokédex, Square cycles entries, and Triangle or R2 closes it.
+- The current prototype supports only the Kanto model and four sample entries. Johto/Hoenn devices, full regional species catalogues, richer scan animations, voice, and model upgrade cutscenes are future milestones.
+- Memory-card persistence still requires emulator or physical-console testing.
+
+## Anime-accurate geography with player-driven local change
+
+Geography is authored from the anime's route and episode continuity, not generated as arbitrary interchangeable maps.
+
+- Maintain a canonical location graph for every region: towns, cities, routes, forests, caves, islands, landmarks, Pokémon Centers, Gyms, research sites, and story-specific destinations.
+- Keep route connections, direction, travel order, relative proximity, named landmarks, and major episode locations consistent with the anime reference chronology.
+- The Kanto opening sequence remains **Pallet Town → Route 1 → Viridian City → Route 2 → Viridian Forest**, continuing north toward Pewter City. Viridian City is a real destination between Route 1 and Route 2, never a skipped loading corridor.
+- The compact PS2 grid is only a gameplay blockout. It must not be presented as a measured or definitive anime map. Before each area is expanded, its layout should be checked against reliable licensed/reference material and episode continuity.
+- Story-critical landmarks remain recognizable and in their correct relative positions. Player choices may change their condition, access, residents, services, decorations, or nearby events, but must not casually move a town, reverse a route, or erase a canon landmark.
+- Choices create local world-state flags: for example, helping Pallet Town's neighbour adds a supply stand and changes greetings; future Viridian City choices may improve a public space, help a shopkeeper, restore a facility, or change a local NPC's routine.
+- Consequences should be visible in the map, dialogue, schedules, available services, side quests, and later callbacks. The journal records what changed and why.
+- A location can have authored before/after states while preserving its canonical footprint. Story gates and repairs must be clearly signposted, and the player should be able to revisit earlier locations.
+- Anime events and geography provide the backbone; player actions create a personal continuity around that backbone. Optional outcomes should not contradict later required story geography without a deliberate alternate-story branch.
+- The modern editions can expand map scale, interiors, verticality, and NPC simulation while preserving the same canonical location graph. PS2 uses compact hubs and selective loading but follows the same route order.
