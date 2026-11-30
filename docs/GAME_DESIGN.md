@@ -214,6 +214,44 @@ The building system combines four complementary design influences: Dark Cloud-st
 - Towns should retain their identity and story importance; player construction complements established locations rather than replacing every canonical building.
 - Modern editions can support larger shared projects and more detailed construction. PS2 should use a small set of fixed project sites and predefined upgrade stages.
 
+### Resident life, neighbourhood happiness, and town growth
+
+Player-built settlements should become lived-in communities. Residents respond to the layout and quality of the town, develop relationships, and continue their own routines. The system should reward thoughtful, welcoming design without demanding perfection.
+
+#### Resident needs and preferences
+- Give each resident a home, a daily routine, personal interests, social connections, and a small set of neighbourhood preferences.
+- Preferences can include access to a shop or Pokémon Centre, nearby green space, a safe walking route, a quiet home, a garden, a place to socialize, or proximity to work and school.
+- Residents can request a particular home style, a nearby facility, a path connection, a garden, or help restoring a local landmark.
+- Show residents' feedback through conversations, thought bubbles, short requests, and visible behaviour. Avoid relying on an unexplained hidden happiness score.
+- Residents should have different tastes. A busy market worker may enjoy living near shops, while another resident may prefer a quiet garden lane.
+
+#### Happiness and community wellbeing
+- Track a few understandable factors such as home condition, access to useful services, neighbourhood safety, greenery, cleanliness, social spaces, and whether residents can reach work or important destinations.
+- Positive town design can lead to more social visits, community events, new residents, shop upgrades, and optional requests.
+- Poorly connected or neglected areas can prompt gentle feedback and repair requests, not harsh punishments or permanent resident loss.
+- Residents should remain individuals. A beautiful town does not make everyone automatically happy, and occasional disagreements or different preferences make the community feel believable.
+- Let players improve the town gradually. No single ideal layout should be required to reach the best outcome.
+
+#### Daily routines and relationships
+- Residents travel between home, work, shops, school, parks, community spaces, and other destinations according to simple daily schedules.
+- Residents can greet neighbours, visit friends, share meals, attend events, help with repairs, and spend time with Pokémon.
+- Friendships can grow through repeated visits, shared activities, gifts, quests, and community events. Existing relationship systems should carry these bonds into dialogue and optional scenes.
+- Residents remember meaningful help from the player and important changes to their neighbourhood.
+- Pokémon may visit suitable gardens, rest areas, play spaces, and habitats. Their behaviour depends on species, personality, comfort, and the environment.
+
+#### Town progression and feedback
+- Use visible town development stages: restored essentials, growing neighbourhood, thriving community, and distinctive regional destination.
+- New residents, shops, services, decorations, and events can become available as the town develops.
+- Residents can submit requests through a town board or direct conversations. Players can review project costs, benefits, and affected areas before accepting.
+- Provide a Georama-style planning preview that lets players rotate the camera, inspect the layout, reposition permitted structures, and preview paths and shared spaces before confirming changes.
+- Allow players to save a draft layout, cancel changes, and undo recent placement where practical.
+- Town development should complement the main story and remain optional. Avoid locking essential story progression behind a perfect town rating.
+
+#### Platform scale
+- **PS2 Edition:** Use a small number of resident archetypes, a few schedule blocks, simple route nodes, compact preference flags, and authored feedback. Town upgrades use fixed stages and predefined build sites.
+- **Modern editions:** Support more individual schedules, richer social memories, dynamic resident requests, more flexible town layouts, and deeper neighbourhood simulation.
+- Simulate nearby residents in detail and simplify distant or off-screen activity to protect performance. The town should still appear consistent when the player returns.
+
 ### Gathering and crafting
 - Gather appropriate resources through exploration, foraging, fishing, mining, recycling, harvesting, and rewards.
 - Craft practical items, furniture, decorations, tools, basic building components, and useful adventure supplies.
