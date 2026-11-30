@@ -123,3 +123,6 @@ Directional dodge commands are now edge-triggered: a dodge is issued when a D-pa
 
 ### Region-aware field objectives
 The PS2 exploration HUD now gives a short field objective for each connected Kanto area: help the neighbour in Pallet Town, meet the Route 1 trainer, visit Viridian City's Center and Mart, explore Route 2, and discover Pokemon in Viridian Forest. The map legend also identifies the Route 1 trainer marker. These prompts guide exploration without forcing a single order for optional encounters.
+
+### First Route 1 trainer milestone
+Defeating the Route 1 trainer now unlocks a persistent profile achievement, **First Route Victory**. It is stored in the separate `AIJ_ACH.DAT` archive, so it survives starting a new journey. The achievement archive now tracks six milestones and calculates its percentage against that total. Trainer victories also continue to award the existing trainer reward and crafting material. This is a first milestone, not a complete trainer roster or rival system.
