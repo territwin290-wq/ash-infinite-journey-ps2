@@ -1139,9 +1139,9 @@ static void draw_live_title(int frame, int selection, int has_save, int options)
     int i;
     scr_clear();
     scr_printf("\n");
-    scr_printf("        *       .        *\n");
-    scr_printf("   .       ASH INFINITE JOURNEY       .\n");
-    scr_printf("      .   *   A WORLD OF FRIENDS   *\n\n");
+    scr_printf(frame % 16 < 8 ? "        *       .        *\\n" : "   .         *       .       *\\n");
+    scr_printf("   .       ASH INFINITE JOURNEY       .\\n");
+    scr_printf(frame % 24 < 12 ? "      .   *   A WORLD OF FRIENDS   *\\n\\n" : "   *      .   A WORLD OF FRIENDS   .\\n\\n");
     scr_printf("       _/\\_                 _/\\_\n");
     scr_printf("      /    \\   .  *  .      /    \\n");
     scr_printf("     /  .   \\             /   .  \\n");
@@ -1269,6 +1269,8 @@ int main(void)
     padPortOpen(0, 0, padBuf);
 
     /* Short, controller-advanced opening sequence. */
+    {
+    unsigned short opening_previous = 0xFFFF;
     while (opening_step < 4) {
         int state = padGetState(0, 0);
         if (state == PAD_STATE_FINDCTP1) {
@@ -1276,17 +1278,22 @@ int main(void)
         } else if (state == PAD_STATE_STABLE) {
             struct padButtonStatus buttons;
             if (padRead(0, 0, &buttons) > 0) {
-                int advance = !(buttons.btns & PAD_CROSS) || !(buttons.btns & PAD_START);
-                int skip = !(buttons.btns & PAD_TRIANGLE);
+                int advance = (!(buttons.btns & PAD_CROSS) && (opening_previous & PAD_CROSS)) ||
+                              (!(buttons.btns & PAD_START) && (opening_previous & PAD_START));
+                int skip = !(buttons.btns & PAD_TRIANGLE) && (opening_previous & PAD_TRIANGLE);
                 if (skip) opening_step = 4;
                 else if (advance) opening_step++;
+                opening_previous = buttons.btns;
             }
         }
         draw_opening_cinematic(opening_step < 4 ? opening_step : 3);
         DelayThread(16000);
     }
+    }
 
     /* Animated title menu. The background shifts while the player chooses. */
+    {
+    unsigned short title_previous = 0xFFFF;
     for (;;) {
         int state = padGetState(0, 0);
         int confirm = 0;
@@ -1295,10 +1302,14 @@ int main(void)
         } else if (state == PAD_STATE_STABLE) {
             struct padButtonStatus buttons;
             if (padRead(0, 0, &buttons) > 0) {
-                if (!(buttons.btns & PAD_UP)) title_selection = (title_selection + 2) % 3;
-                if (!(buttons.btns & PAD_DOWN)) title_selection = (title_selection + 1) % 3;
-                if (!(buttons.btns & PAD_CROSS) || !(buttons.btns & PAD_START))
+                if (!(buttons.btns & PAD_UP) && (title_previous & PAD_UP))
+                    title_selection = (title_selection + 2) % 3;
+                if (!(buttons.btns & PAD_DOWN) && (title_previous & PAD_DOWN))
+                    title_selection = (title_selection + 1) % 3;
+                if ((!(buttons.btns & PAD_CROSS) && (title_previous & PAD_CROSS)) ||
+                    (!(buttons.btns & PAD_START) && (title_previous & PAD_START)))
                     confirm = 1;
+                title_previous = buttons.btns;
             }
         }
         draw_live_title(title_frame++, title_selection, save_available, title_options);
@@ -1350,6 +1361,7 @@ int main(void)
             }
         }
         DelayThread(16000);
+    }
     }
 
     for (;;) {
