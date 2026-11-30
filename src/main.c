@@ -1081,6 +1081,18 @@ static void draw_world(int region, int player_x, int player_z, int connected,
     scr_printf("Created by TJ Northeast\n\n");
 
     scr_printf("%s\n", region_name(region));
+    if (region == REGION_PALLET)
+        scr_printf("FIELD OBJECTIVE: %s\n", helped_villager ?
+            "Continue north toward Viridian City." :
+            "Visit the plaza and help your neighbour.");
+    else if (region == REGION_ROUTE1)
+        scr_printf("FIELD OBJECTIVE: Meet the Route 1 trainer and explore safely.\n");
+    else if (region == REGION_VIRIDIAN)
+        scr_printf("FIELD OBJECTIVE: Visit the Pokemon Center and Poke Mart.\n");
+    else if (region == REGION_ROUTE2)
+        scr_printf("FIELD OBJECTIVE: Explore the northern road and gather supplies.\n");
+    else
+        scr_printf("FIELD OBJECTIVE: Explore Viridian Forest and discover its Pokemon.\n");
     scr_printf("+---------------------+\n");
 
     for (z = 0; z < MAP_HEIGHT; ++z) {
@@ -1123,7 +1135,7 @@ static void draw_world(int region, int player_x, int player_z, int connected,
     scr_printf("Battle victories: %d | Safe retreats: %d\n", battle_victories, battle_escapes);
     scr_printf("Memory card: %s\n", save_available ? "Save loaded/written" : "No valid save yet");
     scr_printf("Follow the central path north and south to travel between areas.\n");
-    scr_printf("Symbols: N Center, M Mart, G Gym, P plaza, H home, T trees, g grass.\n");
+    scr_printf("Symbols: N Center, M Mart, G Gym, P plaza, H home, B trainer, T trees, g grass.\n");
     scr_printf("Movement: %s\n", sprinting ? "Fast" : "Walking");
     scr_printf("Village trust: %d | Neighbour helped: %s\n",
                village_trust, helped_villager ? "Yes" : "No");
