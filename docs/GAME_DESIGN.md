@@ -1215,3 +1215,8 @@ The PS2 prototype is moving beyond a single generic attack. Each party species h
 - Capture remains a separate action and is unavailable as a proper trainer-battle mechanic; trainer battles must not allow the player to capture another trainer's Pokémon.
 - Route trainers are the next battle milestone. They will have named teams, dialogue, rematch/defeat state, rewards, and location-specific placement that respects anime route geography.
 - Battle outcomes should feed the journal, relationship memories, local NPC reactions, and achievements without forcing every encounter to be a fight.
+
+
+## First Kanto route trainer encounter
+
+The Route 1 blockout now includes a visible trainer marker beside the central path. Interacting with the trainer starts a Pidgey battle. The trainer's Pokémon is recorded as seen in the Kanto Pokédex, but cannot be captured. The player can use the active partner's attacks and switch the lead with L1. This first trainer is a repeatable prototype challenge; persistent one-time defeat flags, named trainer dialogue, full teams, prize money, and later route trainers are future work. The marker is a gameplay placeholder and must be repositioned/refined when the anime-referenced Route 1 map is expanded.
