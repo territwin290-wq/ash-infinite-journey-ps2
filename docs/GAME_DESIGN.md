@@ -1007,3 +1007,30 @@ Brock's recurring romantic-comedy behaviour is part of his recognizable anime-in
 - Modern editions: add more varied encounters, independent schedules, branching dialogue, relationship memory, and expanded cutscenes.
 - Offline story progression must remain available.
 - Brock, Lucy, Pokémon characters, anime-specific designs, names, dialogue, and exact story recreations are protected franchise material. Commercial distribution or recognizable recreations require appropriate rights-holder permission; fan-project status or credits do not grant a licence.
+
+
+## Independent achievement archive and completion collection
+
+Achievements are stored in a dedicated collection separate from every adventure save, inspired by the standalone achievement collection in Star Ocean: Till the End of Time.
+
+### Separate records
+- **Adventure save slots** contain story progress, trainer/party state, relationships, world choices, character memories, and the local adventure journal.
+- **Achievement archive** is a separate profile-level memory-card record. Unlocking an achievement updates this archive immediately and does not depend on which adventure slot is active.
+- Starting a new adventure, loading an older save, or creating another trainer must not erase or roll back the achievement archive.
+- Deleting or replacing an adventure save must never silently delete the achievement archive. Any future archive reset must be a separate, clearly confirmed action.
+- Scene replay and scene-completion history can be browsed separately from the main adventure journal. Replaying a scene never grants its achievement a second time.
+
+### Archive presentation
+- Provide a dedicated Achievement Archive screen that can be opened from the game menu and viewed independently of the current adventure.
+- Organize achievements into categories such as story, friendship, battles, exploration, contests, Pokémon care, building, community, emotional scenes, comedy, and relationship milestones.
+- Each entry shows its title, description, locked/unlocked state, and progress where appropriate. Add unlock date/time only when the platform clock is available and reliable.
+- Include total completion and category completion without turning emotional or relationship content into a morality score.
+- Hidden achievements may conceal their description until unlocked, while still showing a hint or category if desired.
+- Keep the collection offline-capable and preserve it across all local adventure slots.
+
+### PS2 implementation and modern editions
+- **PS2 Edition:** store the achievement bitfield in its own memory-card file, independent of the adventure save file. Validate its magic/version before loading, and write it immediately when an achievement is earned. The prototype begins with a small archive screen and expands as achievements are implemented.
+- **Modern editions:** use a profile-level achievement database separate from per-save data, with platform trophy integration where supported. Local unlock history remains viewable offline; platform account synchronization may require network services.
+- Save writes must report failure clearly. A failed archive write must not falsely claim that the achievement is safely stored.
+- Keep save formats versioned and provide migration paths when fields or achievement definitions change.
+
