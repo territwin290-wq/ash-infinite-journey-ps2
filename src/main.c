@@ -81,6 +81,37 @@ static const char *interact_with_landmark(int player_x, int player_z)
     return "A little village home. Someone may be inside.";
 }
 
+static void draw_friendship_scene(int scene_step, int achievement_unlocked)
+{
+    static const char *lines[] = {
+        "ASH AND PIKACHU: A BOND BEGINS",
+        "Ash gives Pikachu space. Trust cannot be demanded.",
+        "Pikachu watches quietly, deciding whether to come closer.",
+        "Ash offers a hand and waits. Pikachu makes the choice.",
+        "ACHIEVEMENT UNLOCKED: A BOND BEGINS"
+    };
+
+    scr_clear();
+    scr_printf("ASH INFINITE JOURNEY - STORY EVENT\\n");
+    scr_printf("----------------------------------\\n\\n");
+    scr_printf("       *  A QUIET MOMENT  *\\n\\n");
+    scr_printf("%s\\n\\n", lines[scene_step]);
+    if (scene_step == 0)
+        scr_printf("A first meeting is not yet a friendship.\\n");
+    else if (scene_step == 1)
+        scr_printf("No grabbing, no pressure. Ash lets Pikachu choose.\\n");
+    else if (scene_step == 2)
+        scr_printf("A small step closer. The silence says enough.\\n");
+    else if (scene_step == 3)
+        scr_printf("A shared look becomes the beginning of trust.\\n");
+    else
+        scr_printf("Scene recorded in the memory album.\\n");
+    if (scene_step == 4 && achievement_unlocked)
+        scr_printf("\\nAchievement earned: A Bond Begins\\n");
+    scr_printf("\\nSQUARE: Continue | TRIANGLE: Return to village\\n");
+    scr_printf("Original cutscene framework preview. Final animation, music and voices are future work.\\n");
+}
+
 static void draw_world(int player_x, int player_z, int connected,
                        int sprinting, int in_battle, int player_hp,
                        int wild_hp, int pending_choice, int helped_villager, int declined_villager, int village_trust, const char *message)
@@ -134,6 +165,9 @@ int main(void)
     int player_z = PLAYER_START_Z;
     int connected = 0;
     int in_battle = 0;
+    int scene_active = 0;
+    int scene_step = 0;
+    int friendship_achievement = 0;
     int pending_choice = 0;
     int helped_villager = 0;
     int declined_villager = 0;
@@ -164,10 +198,26 @@ int main(void)
                 int circle_pressed = !(pressed & PAD_CIRCLE) && (previous_buttons & PAD_CIRCLE);
                 int square_pressed = !(pressed & PAD_SQUARE) && (previous_buttons & PAD_SQUARE);
                 int triangle_pressed = !(pressed & PAD_TRIANGLE) && (previous_buttons & PAD_TRIANGLE);
+                int select_pressed = !(pressed & PAD_SELECT) && (previous_buttons & PAD_SELECT);
 
                 sprinting = (pressed & PAD_CROSS) ? 1 : 0;
 
-                if (pending_choice && !in_battle) {
+                if (scene_active) {
+                    if (triangle_pressed) {
+                        scene_active = 0;
+                        message = "You returned to the village. The story event remains available.";
+                    } else if (square_pressed) {
+                        if (scene_step < 3) {
+                            scene_step++;
+                        } else if (scene_step == 3) {
+                            scene_step = 4;
+                            friendship_achievement = 1;
+                        } else {
+                            scene_active = 0;
+                            message = "Memory recorded: A Bond Begins.";
+                        }
+                    }
+                } else if (pending_choice && !in_battle) {
                     if (square_pressed) {
                         helped_villager = 1;
                         village_trust = clamp(village_trust + 1, 0, 9);
@@ -216,7 +266,12 @@ int main(void)
                 }
 
                 /* PS2 pad bits are active-low: a new press changes 1 to 0. */
-                if (!in_battle && !pending_choice && circle_pressed) {
+                if (!scene_active && !in_battle && !pending_choice && select_pressed) {
+                    scene_active = 1;
+                    scene_step = 0;
+                }
+
+                if (!scene_active && !in_battle && !pending_choice && circle_pressed) {
                     if (nearby_landmark(player_x, player_z) && nearby_landmark(player_x, player_z)[0] == 'V') {
                         if (!helped_villager) {
                             pending_choice = 1;
@@ -243,8 +298,12 @@ int main(void)
             previous_buttons = 0xFFFF;
         }
 
-        draw_world(player_x, player_z, connected, sprinting, in_battle,
-                   player_hp, wild_hp, pending_choice, helped_villager, declined_villager, village_trust, message);
+        if (scene_active) {
+            draw_friendship_scene(scene_step, friendship_achievement);
+        } else {
+            draw_world(player_x, player_z, connected, sprinting, in_battle,
+                       player_hp, wild_hp, pending_choice, helped_villager, declined_villager, village_trust, message);
+        }
         DelayThread(16000);
     }
 
