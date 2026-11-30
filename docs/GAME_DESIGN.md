@@ -971,3 +971,39 @@ The game preserves the emotional range of the Pokémon anime: joyful, funny, ten
 - **Modern editions:** richer animation, facial/body performance, branching scene variations, voice/subtitle options, memory album, platform achievement integration where supported, and persistent event history.
 - Offline campaign scenes and their unlock conditions must work without an online connection. Platform account achievements may require the platform's own services.
 - Licensed episode recreations, character designs, dialogue, music, and exact episode titles require rights-holder permission. Until licensed, use original scenes and clearly original wording/designs; a tribute intention alone does not grant rights.
+
+
+## Brock's anime-style romance comedy and Lucy relationship arc
+
+Brock's recurring romantic-comedy behaviour is part of his recognizable anime-inspired personality: he becomes instantly smitten with a pretty woman, tries an overly earnest compliment or grand romantic introduction, and is usually politely rejected or comically pulled away by a companion before he can finish. The humour comes from Brock's theatrical enthusiasm, impeccable bad timing, and friends' familiar exasperation, not from humiliating or pressuring the women.
+
+### Recurring comedy scenes
+- Brock may flirt with eligible adult women he meets in towns, at Pokémon Centres, contests, festivals, restaurants, and other social events.
+- Give each encounter its own short gag, dialogue variation, and character reaction rather than repeating one identical animation.
+- Common outcomes include a kind but firm rejection, the woman being busy or uninterested, or Ash/Misty/another companion gently hauling Brock away as he launches into an elaborate speech.
+- Brock accepts a clear no and moves on. He does not follow, corner, repeatedly proposition, or punish anyone for declining.
+- Women are full characters with their own personalities, goals, humour, boundaries, and stories. They are never treated as prizes or interchangeable punchlines.
+- Brock's friends can tease him affectionately, but can also remind him to read the room. Brock remains a caring, capable friend and Pokémon caretaker, not merely a flirt gag.
+- Comedy should be varied and situational, with quieter moments showing Brock's loyalty, cooking, medical knowledge, patience, and kindness.
+
+### Pike Queen Lucy: Brock's meaningful love story
+- Pike Queen Lucy is the central romantic relationship arc for Brock, developing from their anime connection into a fuller, earned story.
+- Lucy is not simply a reward for Brock. She has her own goals, responsibilities, temperament, and choices as a Frontier Brain. Her interest grows from seeing Brock's genuine kindness, competence, loyalty, and care for Pokémon.
+- Their scenes balance comedy with sincere affection: Brock may become flustered around Lucy, while Lucy can be direct, quietly affectionate, amused by his antics, or occasionally take the lead.
+- Build the relationship through repeated encounters, shared adventures, conversations, mutual support, and Brock demonstrating that he listens and respects her boundaries.
+- Include optional heartfelt scenes and achievements such as **A Quiet Moment with Lucy**, **The Heart Behind the Smile**, and **A Promise to Visit**. Names and outcomes can vary with the story and licensed continuity.
+- The relationship should not erase Brock's friendships or his independent goals. It should give him a meaningful emotional arc and a future he chooses with Lucy.
+- Do not force a marriage or permanent ending. Let the player experience the relationship milestones and, where the story allows, choose whether Brock and Lucy make a lasting commitment.
+- Other characters can notice Brock's changed behaviour around Lucy, leading to affectionate teasing and callbacks to his earlier failed flirt attempts.
+
+### Cutscene tone and player agency
+- Preserve the anime's quick physical comedy, expressive reactions, timing, and warm ensemble dynamic while creating original staging, dialogue, animation, and music unless exact recreations are licensed.
+- Avoid making rejection cruel or treating persistence after refusal as romantic. The joke ends when the woman says no or a companion steps in.
+- Emotional scenes with Lucy should have room to breathe and should not be interrupted by slapstick or achievement notifications.
+- Track key relationship milestones in the event journal so Brock, Lucy, and their friends can refer to shared memories later.
+
+### Platform and rights notes
+- PS2 Edition: use a small set of reusable comedy scene patterns, character-state flags, and a compact Lucy relationship arc with a few authored scenes.
+- Modern editions: add more varied encounters, independent schedules, branching dialogue, relationship memory, and expanded cutscenes.
+- Offline story progression must remain available.
+- Brock, Lucy, Pokémon characters, anime-specific designs, names, dialogue, and exact story recreations are protected franchise material. Commercial distribution or recognizable recreations require appropriate rights-holder permission; fan-project status or credits do not grant a licence.
