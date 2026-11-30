@@ -1234,7 +1234,7 @@ Current Viridian Poké Mart shelf:
 - Hygiene essentials: 250 P
 - Home supply crates: 500 P
 
-Square browses the shelf, Cross buys one selected item, and Triangle leaves the shop. Quantities and money persist. Poké Balls are synchronized with the party save. Potions, Antidotes, food, hygiene kits, and home crates are currently stored as inventory counts; their use, cooking, healing, crafting, and furnishing interactions are future implementation tasks and must not be represented as already functional.
+Square browses the shelf, Cross buys one selected item, and Triangle leaves the shop. Quantities and money persist. Poké Balls are synchronized with the party save. Potions, Antidotes, food, hygiene kits, and home crates are stored as inventory counts. The first crafting-and-cooking recipe station is now implemented as a compact PS2 prototype, while direct item use, status curing, meal buffs, and actual furnishing placement remain future tasks.
 
 The larger modern-game retail plan includes distinct shops and shopping centres rather than one universal shop menu:
 - Poké Marts: capture supplies, medicine, travel basics, and region-appropriate trainer gear.
@@ -1245,3 +1245,37 @@ The larger modern-game retail plan includes distinct shops and shopping centres 
 - Department stores and malls: multiple specialist shops, food courts, public spaces, services, events, and optional side activities.
 
 Stock, prices, opening hours, store size, and available services vary by town/city, region, season, story chapter, and player choices. Player-funded community projects, restored shops, supply shortages, local events, and relationships with shopkeepers can change what is available. Anime locations and recognizable store layouts should be checked against the relevant episodes; the compact PS2 blockout is a functional placeholder, not a claim of exact anime floor plans.
+
+
+## Crafting, cooking, gathering, and everyday making
+
+The game is designed around a broad, extensible recipe system: if the player has the correct ingredients, tools, station, and knowledge, they can eventually make almost any ordinary item or meal that fits the world. Recipes are data-driven rather than hard-coded as one-off story rewards. More advanced creations may require specialist workbenches, kitchens, sewing tables, forges, laboratories, or construction stations.
+
+### First PS2 recipe prototype
+
+Viridian City Poké Mart now has a **Crafting & cooking** option that opens a small recipe book. Square browses recipes, Cross crafts the selected result, and Triangle returns to the Mart. Ingredients and crafted supplies persist in the versioned `AIJ_SHOP.DAT` record. Existing version-1 shop saves are migrated with empty material stocks rather than discarded.
+
+Initial recipes:
+- Potion: 2 Herbs + 1 Berry.
+- Antidote: 2 Herbs + 1 Mushroom.
+- Berry meal / travel food pack: 2 Berries + 1 Mushroom.
+- Poké Ball: 2 Fiber + 1 Wood.
+- Home supply crate: 3 Wood + 2 Fiber.
+- Hygiene kit: 1 Herb + 1 Berry.
+
+Prototype gathering is intentionally simple: battle victories award a small money reward and basic materials. Bug encounters can yield herbs; selected wild species yield fiber; forest victories add mushrooms and wood; trainer victories can add ore. This is a temporary gathering loop, not the final ecology or crafting economy.
+
+### Full crafting vision
+
+- **Cooking:** raw ingredients, recipes, cookware, kitchen quality, preparation steps, freshness, portion sizes, dietary preferences, regional dishes, packed lunches, camp meals, restaurant menus, and food preservation.
+- **Medicine and care:** remedies, bandages, salves, antidotes, first-aid supplies, and specialist items using appropriate ingredients and stations.
+- **Clothing and textiles:** fibers, cloth, dyes, sewing patterns, shoes, weather gear, accessories, and custom outfits.
+- **Furniture and home goods:** lumber, stone, cloth, padding, glass, metal fittings, beds, blankets, pillows, storage, lighting, kitchenware, decorations, and work surfaces.
+- **Construction:** planks, bricks, tiles, roofing, doors, windows, wiring, fixtures, paths, fences, and modular building components.
+- **Tools and equipment:** gathering tools, repair kits, travel gear, containers, fishing equipment, and region-specific utility items.
+- **Pokémon-related goods:** care supplies, training equipment, contest accessories, habitat features, toys, and enrichment items. Pokémon welfare and safe use take priority over convenience.
+- **Advanced production:** forging, tailoring, carpentry, alchemy-style research, farming processing, and specialist workshops as appropriate to the setting.
+
+Recipe discovery can come from shopkeepers, NPC relationships, schools, books, quests, experiments, regional traditions, and observing how materials are used. Some recipes require a tool or station even when the ingredients are available. Players can experiment, but failed experiments should have understandable costs and never destroy unique story items without warning.
+
+Modern editions can expand this into a deep crafting simulation with quality grades, durability, item variants, custom designs, ingredient seasons, freshness, NPC-made goods, trade professions, and community workshops. The PS2 version uses a short recipe list and compact inventory to respect memory and performance limits. Direct healing/item use, cooking buffs, and placing crafted furniture are separate future implementation milestones.
