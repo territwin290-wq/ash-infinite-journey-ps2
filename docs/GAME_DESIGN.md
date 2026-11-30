@@ -1222,6 +1222,17 @@ The PS2 prototype is moving beyond a single generic attack. Each party species h
 The Route 1 blockout now includes a visible trainer marker beside the central path. Interacting with the trainer starts a Pidgey battle. The trainer's Pokémon is recorded as seen in the Kanto Pokédex, but cannot be captured. The player can use the active partner's attacks and switch the lead with L1. This first trainer is a repeatable prototype challenge; persistent one-time defeat flags, named trainer dialogue, full teams, prize money, and later route trainers are future work. The marker is a gameplay placeholder and must be repositioned/refined when the anime-referenced Route 1 map is expanded.
 
 
+## Crafting, cooking, and usable supplies
+
+The PS2 prototype has a saved material inventory and a compact recipe book. Recipes consume ingredients and create supplies; the first recipes cover Potions, Antidotes, berry meals, Poké Balls, home crates, and hygiene kits. The initial prototype gathers materials through encounters and region-specific activity, then saves the quantities in the separate shop/material save.
+
+- Potions are now usable during battles: press L1 while the active Pokémon is injured to restore up to 6 HP. The item is consumed and the supply save is updated.
+- L1 still switches the party lead when no usable Potion is needed and another Pokémon is available.
+- The recipe book currently creates inventory items; eating meals, applying Antidotes to status conditions, and placing furniture from home crates remain future implementation work.
+- Modern editions should expand recipes across cooking, baking, drinks, medicine, clothing, tools, furniture, decorations, Pokémon care, and construction. Ingredients should be plausible and traceable to gathering, farming, shops, trades, quests, and regional specialties.
+- Workstations should give recipes context: kitchens and campfires for food, workbenches for general crafting, sewing tables for clothing, and specialist stations for medicine and advanced equipment.
+- Recipe discovery can come from NPCs, books, classes, quests, experimentation, and regional traditions. Experimentation should communicate ingredient hints and avoid silently consuming rare materials.
+
 ## Everyday shopping, supplies, and retail districts
 
 The first working shop is the Viridian City Poké Mart. The prototype economy has a persistent wallet and a separate `AIJ_SHOP.DAT` save file so everyday supplies do not crowd the Pokémon party save. The starter wallet receives a modest test balance of 3,000 Poké Dollars when no shop save exists.
