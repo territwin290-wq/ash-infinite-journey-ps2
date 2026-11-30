@@ -128,6 +128,9 @@ int main(void)
     int player_z = PLAYER_START_Z;
     int connected = 0;
     int in_battle = 0;
+    int pending_choice = 0;
+    int helped_villager = 0;
+    int village_trust = 0;
     int player_hp = 10;
     int wild_hp = 10;
     unsigned short previous_buttons = 0xFFFF;
@@ -157,7 +160,17 @@ int main(void)
 
                 sprinting = (pressed & PAD_CROSS) ? 1 : 0;
 
-                if (in_battle) {
+                if (pending_choice && !in_battle) {
+                    if (square_pressed) {
+                        helped_villager = 1;
+                        village_trust = clamp(village_trust + 1, 0, 9);
+                        pending_choice = 0;
+                        message = "You helped carry supplies. The neighbour remembers your kindness.";
+                    } else if (triangle_pressed) {
+                        pending_choice = 0;
+                        message = "You politely declined. The neighbour will remember you stopped to listen.";
+                    }
+                } else if (in_battle) {
                     if (square_pressed) {
                         wild_hp -= 3;
                         if (wild_hp <= 0) {
@@ -194,8 +207,15 @@ int main(void)
                 }
 
                 /* PS2 pad bits are active-low: a new press changes 1 to 0. */
-                if (!in_battle && circle_pressed) {
-                    if (world_tile(player_x, player_z) == 'g') {
+                if (!in_battle && !pending_choice && circle_pressed) {
+                    if (nearby_landmark(player_x, player_z) && nearby_landmark(player_x, player_z)[0] == 'V') {
+                        if (!helped_villager) {
+                            pending_choice = 1;
+                            message = "A neighbour needs help carrying supplies. Will you help?";
+                        } else {
+                            message = "The neighbour greets you warmly and thanks you again.";
+                        }
+                    } else if (world_tile(player_x, player_z) == 'g') {
                         in_battle = 1;
                         player_hp = 10;
                         wild_hp = 10;
