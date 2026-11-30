@@ -508,6 +508,48 @@ Pokémon can form strong emotional bonds with trainers, human NPCs, and other Po
 - Modern editions: expand to richer personality traits, social memories, autonomous interactions, and long-term pair-bond stories.
 - Keep the system optional and offline-capable.
 
+## Villains, rival organizations, and Team Rocket's recurring comedy
+
+The world should include a broad range of antagonists: comic troublemakers, rival teams, criminals, ambitious individuals, and serious threats connected to regional stories and movie adventures. Villains should have recognizable motives, plans, personalities, and consequences. Team Rocket's recurring trio provides the central comedy thread, while other antagonists create variety, tension, and meaningful stakes.
+
+### Jessie, James, and Meowth: the constant comedy trio
+- Keep Jessie, James, and Meowth as recurring characters throughout the journey from Kanto through the Hoenn era, appearing at suitable story moments, optional encounters, side quests, and regional adventures.
+- Preserve their recognizable trio dynamic: Jessie's confidence and dramatic ambition, James's theatrical personality and softer heart, and Meowth's quick-talking schemes and commentary.
+- Give them elaborate disguises, ridiculous plans, improvised gadgets, themed hideouts, disguises, traps, and overcomplicated machines that often backfire in funny ways.
+- Let their plans intersect with the player's activities: attempting to steal Pokémon, interrupting a festival, entering a contest in disguise, targeting a rare discovery, or accidentally helping solve a problem.
+- Build recurring comedy from their arguments, teamwork, misunderstandings, exaggerated entrances, and dramatic failures. Vary the jokes and situations so encounters do not become repetitive.
+- Their schemes should usually be non-lethal and suitable for the adventurous tone. They can create trouble and danger, but avoid graphic violence.
+- Preserve moments of genuine loyalty and care between the trio. Their friendship can show through when one is hurt, threatened, discouraged, or willing to help the others.
+- Let Meowth speak and participate as a character in scenes and plans, with his own motivations and opinions.
+- Use occasional unexpected moments where the trio's plan accidentally helps Ash, the custom trainer, a Pokémon, or a town, even if they deny doing anything good.
+- Their appearances should be recurring but not forced into every scene. Give quieter story moments room to breathe.
+- Allow optional encounters and side quests to reveal their personalities, history, hideouts, odd hobbies, and small acts of kindness.
+- Keep their comedy recognizable without making them the only source of humour. Other characters should have their own comedic styles.
+
+### Other villains and regional antagonists
+- Include the major antagonists and villainous organizations appropriate to the Kanto, Orange Islands, Johto, and Hoenn story periods, including Team Rocket's wider organization and regional groups such as the Pokémon anime's relevant versions of the Pokémon poachers, Team Magma, and Team Aqua.
+- Distinguish the recurring trio from the wider Team Rocket organization. Jessie, James, and Meowth are comic recurring antagonists, while higher-ranking criminals and other groups can pose more serious threats.
+- Give each organization a recognizable identity, goals, methods, leadership, important members, and regional footprint.
+- Create missions involving investigation, rescue, protecting habitats, stopping theft, exposing schemes, defending communities, and confronting major plans.
+- Let villains affect the world: suspicious activity, frightened residents, disrupted habitats, blocked routes, stolen supplies, or changes to local security can appear as story consequences.
+- Include individual antagonists and rivals who may have personal motives, competing ambitions, grudges, or the possibility of changing their outlook through story events.
+- Movie adventures within the initial timeline can include their own antagonists and threats, with continuity placement planned alongside the movie chapters.
+- Avoid making every antagonist purely evil. Some can be misguided, selfish, desperate, or conflicted, while harmful actions still have understandable consequences.
+
+### Encounters, escalation, and player choices
+- Mix short comedic interruptions, optional villain side quests, stealth or investigation sequences, rescue missions, battles, and major story confrontations.
+- Let the player discover clues and prepare before major encounters rather than relying only on surprise battles.
+- Allow different approaches where suitable: direct confrontation, gathering evidence, helping affected NPCs, protecting Pokémon, or disrupting equipment and supply lines.
+- The player's choices can influence local trust, NPC reactions, and some side-story outcomes, while preserving essential events in the established Ash story.
+- Team Rocket's trio can escape or fail in varied comedic ways. Avoid using the exact same defeat animation or catchphrase every time.
+- Major villains should have clear stakes and satisfying resolutions. Do not let comic interruptions trivialize serious moments involving endangered Pokémon or communities.
+- Keep the custom trainer path integrated: Ash remains an independent character, and the trio and other antagonists can recognize and react to the custom trainer as well.
+
+### Platform scale
+- **PS2 Edition:** Use a small cast of recognizable villain characters, compact hideouts, scripted comic encounters, a few recurring trio schemes, and selected regional antagonist missions.
+- **Modern editions:** Expand villain routines, hideouts, investigation, disguise interactions, world consequences, optional missions, and character-specific story arcs.
+- Keep the single-player villain campaign playable offline. Online features must not be required to complete story confrontations.
+
 ## Online features, designed as optional modules
 - Online identity/profile and player display name.
 - Friend codes and presence.
