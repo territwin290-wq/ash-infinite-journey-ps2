@@ -21,11 +21,15 @@ The PS2 Edition will aim to include as many regions as practical, with Pokémon 
 The first content plan follows Ash from the beginning of the anime through the Hoenn era: Kanto / Indigo League, the Orange Islands, Johto, and Hoenn. It also plans movie-inspired chapters or side adventures for the first seven films, from *Mewtwo Strikes Back* through *Destiny Deoxys*. Detailed movie placement and the exact regional content list will be planned separately. Later anime eras and regions beyond Hoenn are outside this initial scope unless added as a future expansion.
 
 ## Prototype milestones
-1. Verify the PS2 toolchain and produce a real bootable homebrew ELF.
-2. Add DualShock 2 controls and a controllable third-person trainer.
-3. Add camera movement, collision, and a small village/forest showcase.
-4. Add a companion creature, NPC interaction, one battle, and saving.
-5. Expand the prototype into a short playable showcase.
+1. **Toolchain and build:** verified PS2 SDK workflow and non-empty ELF artifact.
+2. **Controller and village blockout:** DualShock 2 movement, sprinting, map boundaries, collision, and landmark interaction.
+3. **Story interactions:** village neighbour choice with a persistent consequence, authored friendship/comedy/Lucy scene prototypes, and local event memory.
+4. **Battle foundation:** first turn-based wild encounter with attack, opponent response, retreat, and saved battle statistics.
+5. **Independent achievements:** separate memory-card achievement archive, hidden/milestone flags, and an explorable home Achievement Room prototype.
+6. **Recovery and home services:** village home interaction fixed; a Pokémon Center landmark restores battle HP.
+7. **Next development milestone:** add a real player party and capture flow, then move into a connected route/forest area and a short end-to-end Kanto story chapter.
+
+These are incremental prototypes, not claims of a finished commercial game. The current interface is text-mode; final 3D visuals, animation, audio, expanded Pokémon data, and original hardware/emulator playtesting remain outstanding.
 
 ## Modern-edition ambitions
 - Larger connected regions, towns, routes, caves, and story areas.
