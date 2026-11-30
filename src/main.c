@@ -458,7 +458,7 @@ int main(void)
                         save_available = save_game(helped_villager, declined_villager,
                             village_trust, friendship_achievement, brock_achievement,
                             lucy_achievement, lucy_relationship, brock_comedy_count,
-                            friendship_memory);
+                            friendship_memory, battle_victories, battle_escapes);
                         message = save_available ?
                             "You politely declined. Your choice was saved." :
                             "You declined, but the memory-card save failed.";
@@ -549,7 +549,7 @@ int main(void)
         }
 
         if (scene_active) {
-            draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count);
+            draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, battle_victories);
         } else {
             draw_world(player_x, player_z, connected, sprinting, in_battle,
                        player_hp, wild_hp, pending_choice, helped_villager, declined_villager, village_trust, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, friendship_memory, save_available, battle_victories, battle_escapes, message);
