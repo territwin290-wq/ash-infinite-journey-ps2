@@ -1046,6 +1046,31 @@ int main(void)
                     } else if (square_pressed) {
                         dex_selection = (dex_selection + 1) % 7;
                     }
+                } else if (conversation_screen) {
+                    if (triangle_pressed) {
+                        conversation_screen = 0;
+                        message = "You finish the conversation. They may remember your words.";
+                    } else if (square_pressed) {
+                        conversation_selection = (conversation_selection + 1) % 4;
+                    } else if (cross_pressed) {
+                        if (conversation_target) {
+                            if (conversation_selection == 0) message = friendship_memory > 2 ? "Your partner leans close, comfortable with your affection." : "Your partner perks up at your kind words and stays close.";
+                            else if (conversation_selection == 1) message = player_hp < pokemon_max_hp((int)party_species[0]) ? "Your partner seems tired. A rest at the Pokemon Center may help." : "Your partner seems cheerful and ready to explore.";
+                            else if (conversation_selection == 2 && food_packs > 0) {
+                                food_packs--;
+                                save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
+                                message = "Your Pokemon happily shares a travel snack with you.";
+                            } else if (conversation_selection == 2) message = "You have no travel snacks. Visit a shop or craft a meal.";
+                            else message = "You practise a simple command together. Patience builds teamwork.";
+                            friendship_memory = clamp(friendship_memory + 1,0,999);
+                            save_game(helped_villager,declined_villager,village_trust,lucy_relationship,brock_comedy_count,friendship_memory,battle_victories,battle_escapes);
+                        } else {
+                            if (conversation_selection == 0) message = "The resident smiles and returns your greeting.";
+                            else if (conversation_selection == 1) message = region == REGION_VIRIDIAN ? "Viridian City has a Center, Mart, Gym, plaza and northern road." : "This is a quiet part of the Kanto countryside.";
+                            else if (conversation_selection == 2) message = battle_victories > 0 ? "Word of your battles is spreading. Keep treating Pokemon well." : "Every trainer starts somewhere. Explore carefully and rest your Pokemon.";
+                            else message = village_trust > 0 ? "The community appreciates your help. Check back to see what changes." : "People around here could use a hand. Look for small ways to help.";
+                        }
+                    }
                 } else if (craft_screen) {
                     if(triangle_pressed){craft_screen=0;message="Back to the Poké Mart.";}
                     else if(square_pressed)craft_selection=(craft_selection+1)%6;
@@ -1338,7 +1363,7 @@ int main(void)
                 next_x = clamp(next_x, 0, MAP_WIDTH - 1);
                 next_z = clamp(next_z, 0, MAP_HEIGHT - 1);
 
-                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(region, next_x, next_z)) {
+                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(region, next_x, next_z)) {
                     player_x = next_x;
                     player_z = next_z;
                     if (changed_region) save_world(region, player_x, player_z);
@@ -1368,7 +1393,7 @@ int main(void)
                     scene_type = select_pressed ? 0 : (start_pressed ? 1 : 2);
                 }
 
-                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
+                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
                     if (region == REGION_PALLET && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'P') {
                         if (!helped_villager) {
                             pending_choice = 1;
@@ -1378,6 +1403,9 @@ int main(void)
                         } else {
                             message = "The neighbour greets you warmly. Their supply stand is open thanks to you.";
                         }
+                    } else if (region == REGION_VIRIDIAN && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'P') {
+                        conversation_screen = 1; conversation_target = 0; conversation_selection = 0;
+                        message = "You approach a local resident. Choose a topic and start talking.";
                     } else if (region == REGION_PALLET && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'H') {
                         achievement_room = 1;
                         room_selection = 0;
@@ -1455,7 +1483,9 @@ int main(void)
             }
         } else { enemy_clock = 0; dodge_ticks = 0; }
 
-        if (craft_screen) {
+        if (conversation_screen) {
+            draw_conversation(conversation_target,conversation_selection,friendship_memory,village_trust,food_packs,party_species[0]);
+        } else if (craft_screen) {
             scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\n==============================\n\n");
             scr_printf("%s Potion: 2 herbs + 1 berry\n",craft_selection==0?">":" ");
             scr_printf("%s Antidote: 2 herbs + 1 mushroom\n",craft_selection==1?">":" ");
