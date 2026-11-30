@@ -33,6 +33,9 @@ static char padBuf[256] __attribute__((aligned(64)));
 #define SHOP_FILE "mc0:/AIJ_SHOP.DAT"
 #define SHOP_MAGIC 0x41495331
 #define SHOP_VERSION 2
+#define BOND_FILE "mc0:/AIJ_BOND.DAT"
+#define BOND_MAGIC 0x41494231
+#define BOND_VERSION 1
 #define REGION_PALLET 0
 #define REGION_ROUTE1 1
 #define REGION_VIRIDIAN 2
@@ -96,10 +99,76 @@ typedef struct { unsigned int magic, version, money, potions, antidotes, food_pa
 typedef struct {
     unsigned int magic;
     unsigned int version;
+    unsigned int party_species[PARTY_CAPACITY];
+    unsigned int bond[PARTY_CAPACITY];
+    unsigned int conversation_flags[PARTY_CAPACITY];
+    unsigned int wild_trust[8];
+} BondSave;
+
+
+typedef struct {
+    unsigned int magic;
+    unsigned int version;
     unsigned int model;
     unsigned int seen_mask;
     unsigned int caught_mask;
 } DexSave;
+
+static int save_bonds(const unsigned int species[PARTY_CAPACITY], const unsigned int bond[PARTY_CAPACITY], const unsigned int flags[PARTY_CAPACITY], const unsigned int wild_trust[8])
+{
+    BondSave data;
+    int fd, written, i;
+    data.magic = BOND_MAGIC;
+    data.version = BOND_VERSION;
+    for (i = 0; i < PARTY_CAPACITY; ++i) {
+        data.party_species[i] = species[i];
+        data.bond[i] = bond[i] > 100 ? 100 : bond[i];
+        data.conversation_flags[i] = flags[i] & 15u;
+    }
+    for (i = 0; i < 8; ++i)
+        data.wild_trust[i] = wild_trust[i] > 100 ? 100 : wild_trust[i];
+    fd = open(BOND_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (fd < 0) return 0;
+    written = write(fd, &data, sizeof(data));
+    close(fd);
+    return written == (int)sizeof(data);
+}
+
+static int load_bonds(const unsigned int species[PARTY_CAPACITY], unsigned int bond[PARTY_CAPACITY], unsigned int flags[PARTY_CAPACITY], unsigned int wild_trust[8])
+{
+    BondSave data;
+    int fd = open(BOND_FILE, O_RDONLY), received, i;
+    if (fd < 0) return 0;
+    received = read(fd, &data, sizeof(data));
+    close(fd);
+    if (received != (int)sizeof(data) || data.magic != BOND_MAGIC || data.version != BOND_VERSION)
+        return 0;
+    for (i = 0; i < PARTY_CAPACITY; ++i) {
+        if (data.party_species[i] != species[i] || data.bond[i] > 100 || data.conversation_flags[i] > 15)
+            return 0;
+        bond[i] = data.bond[i];
+        flags[i] = data.conversation_flags[i];
+    }
+    for (i = 0; i < 8; ++i) {
+        if (data.wild_trust[i] > 100) return 0;
+        wild_trust[i] = data.wild_trust[i];
+    }
+    return 1;
+}
+
+static const char *pokemon_temperament(int species)
+{
+    switch (species) {
+    case 1: return "Bold and loyal";
+    case 2: return "Alert and curious";
+    case 3: return "Energetic and wary";
+    case 4: return "Gentle and cautious";
+    case 5: return "Nervous but brave";
+    case 6: return "Quiet and patient";
+    case 7: return "Reserved and steady";
+    default: return "Still learning";
+    }
+}
 
 static int save_achievements(unsigned int unlocked_mask)
 {
@@ -721,7 +790,7 @@ static const char *interact_with_landmark(int region, int player_x, int player_z
     return "A little village home. Someone may be inside.";
 }
 
-static void draw_conversation(int target, int selection, int memories, int trust, int snacks, unsigned int lead, const char *response)
+static void draw_conversation(int target, int selection, int memories, int trust, int snacks, unsigned int lead, unsigned int bond, unsigned int wild_trust, const char *temperament, const char *response)
 {
     scr_clear();
     if (target) {
@@ -952,7 +1021,7 @@ int main(void)
     int party_screen = 0;
     int shop_screen = 0;
     int shop_selection = 0;
-    int conversation_screen = 0, conversation_target = 0, conversation_selection = 0;
+    int conversation_screen = 0, conversation_target = 0, conversation_selection = 0;\n    unsigned int pokemon_bond[PARTY_CAPACITY] = {0,0,0,0,0,0};\n    unsigned int pokemon_memory[PARTY_CAPACITY] = {0,0,0,0,0,0};\n    unsigned int wild_trust[8] = {0,0,0,0,0,0,0,0};
     int craft_screen=0, craft_selection=0;
     int money = 3000;
     int potions = 0;
@@ -1007,7 +1076,7 @@ int main(void)
         capture_balls = 5;
         save_party(party_count, party_species, capture_balls);
     }
-    friendship_achievement = (achievement_mask & ACH_FRIENDSHIP) ? 1 : 0;
+    if (!load_bonds(party_species, pokemon_bond, pokemon_memory, wild_trust))\n        save_bonds(party_species, pokemon_bond, pokemon_memory, wild_trust);\n    friendship_achievement = (achievement_mask & ACH_FRIENDSHIP) ? 1 : 0;
     brock_achievement = (achievement_mask & ACH_BROCK_COMEDY) ? 1 : 0;
     lucy_achievement = (achievement_mask & ACH_LUCY_HEART) ? 1 : 0;
     message = save_available ?
@@ -1061,7 +1130,7 @@ int main(void)
                         conversation_selection = (conversation_selection + 1) % 4;
                     } else if (cross_pressed) {
                         if (conversation_target == 2) {
-                            if (conversation_selection == 0) message = "The wild " /* species name is shown above */ " watches you carefully, then relaxes a little as you keep your distance.";
+                            if (conversation_selection == 0) { if (wild_trust[wild_species_id] < 100) wild_trust[wild_species_id] += 2; save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust); message = "You keep your voice soft. The wild Pokemon relaxes slightly."; }
                             else if (conversation_selection == 1 && berries > 0) {
                                 berries--;
                                 save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
