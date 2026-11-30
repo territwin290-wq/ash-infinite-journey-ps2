@@ -26,6 +26,9 @@ Planned identity sequence:
 
 The PS2 test edition stages this as an approximately ten-second ASCII/text animation with an accelerating pulse and a dedicated PS2 TEST EDITION end card. It is an early brand showcase, not the finished graphical boot animation. The finished presentation requires a graphical renderer, original logo artwork, animation, and audio. Keep the logo legible and dignified; avoid a rainbow finish. The intended finish is luminous white with restrained Aurora colour and the maple leaf as a quiet detail.
 
+### PS2 graphical identity prototype
+The first graphics pass uses the PS2 Graphics Synthesizer through PS2SDK `libgraph`, `libdraw`, DMA, and packet APIs. It draws a procedural starfield, expanding spiral, paired infinity loops, feather-like wing rays, halo, and a small maple-leaf spark in cool white and Aurora blues. The text wordmark appears immediately after the graphics pass. This is a native vector-drawn prototype, not yet the final imported logo texture, full nebula shader, or finished animation. A separate high-detail logo concept guides the final artwork.
+
 ## Initial story and content timeline: Kanto through Hoenn
 
 For the first planned story scope, begin at the start of the Pokémon anime and follow Ash's journey through the Hoenn era. This is the initial content boundary for the PS2 Edition's regional roster and story planning.
