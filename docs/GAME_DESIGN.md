@@ -1034,3 +1034,38 @@ Achievements are stored in a dedicated collection separate from every adventure 
 - Save writes must report failure clearly. A failed archive write must not falsely claim that the achievement is safely stored.
 - Keep save formats versioned and provide migration paths when fields or achievement definitions change.
 
+
+
+## Expanded achievement categories, milestones, hidden discoveries, and rewards
+
+The independent profile-level achievement archive grows into a completion collection inspired by dedicated achievement galleries in classic RPGs.
+
+### Categories
+- Story and regional milestones: league progress, major journeys, movie adventures, rival encounters, and important choices.
+- Friendship and relationships: meaningful bonds, promises kept, reunions, teamwork, and character-initiated scenes.
+- Pokémon care and discovery: helping wild Pokémon, habitat discoveries, research, care milestones, and Pokédex accomplishments.
+- Battles and contests: victories, strategy milestones, tournament placements, and Coordinator accomplishments.
+- Exploration and community: discovering locations, helping residents, restoring towns, attending festivals, and completing optional projects.
+- Building and homesteading: home milestones, farm projects, crafting, and community improvements.
+- Comedy and surprises: recurring character gags, Team Rocket mishaps, unusual discoveries, and playful hidden conditions.
+- Emotional scenes: experiencing authored happy, sad, hopeful, funny, romantic, and friendship scenes. Achievements never judge the player's emotional response.
+
+### Multi-stage achievements
+- Some achievements have visible progress counters and milestone tiers, while others unlock only after a specific meaningful event.
+- Repeated actions count only when a distinct authored event is completed; replaying the same scene cannot farm progress.
+- Example Brock comedy chain: **Love Is Complicated** for the first completed romantic-comedy incident, **Brock, Not Again!** after five distinct incidents, and hidden **Twenty Times?!** after twenty.
+- Hidden achievements keep their full description concealed until unlocked, with optional subtle category hints. Unlocking one reveals its title, description, and reward.
+- Achievement thresholds and progress are profile-level where appropriate. Per-adventure counters can still be displayed separately when a milestone depends on one journey's history.
+
+### Rewards and completion sets
+- Completing selected achievement sets may grant optional cosmetic keepsakes, trainer outfits, photo frames, home decorations, journal stamps, music-room selections where licensed, or display trophies.
+- Rewards are never required to finish the main story and do not make relationship or emotional achievements mandatory.
+- Avoid pay-to-unlock, random paid loot, and rewards that pressure players to repeat upsetting scenes.
+- Full category completion can unlock a commemorative title, profile emblem, or display item. Reward definitions must be clear before the final achievement is earned.
+
+### Persistence and platform behaviour
+- The profile achievement archive remains independent of adventure save slots and is not erased by starting a new journey.
+- Store unlocked flags and, where needed, profile-level progress counters in the separate archive file/database. Version and validate the format; migrate older archive versions safely.
+- Display category totals, overall percentage, hidden entries, and progress counters. Show unlock timestamps only when a reliable platform clock is available.
+- The PS2 prototype starts with a small number of authored entries and expands incrementally. Its current Brock incident threshold prototype is tied to the active adventure's saved comedy count; a later profile-wide counter will be needed for cross-save totals.
+- Modern editions can synchronize supported achievements with platform trophy services, while retaining a locally viewable archive when offline.
