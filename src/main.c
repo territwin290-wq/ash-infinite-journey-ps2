@@ -1199,6 +1199,8 @@ int main(void)
                             } else if (conversation_selection == 1) message = player_hp < pokemon_max_hp((int)party_species[0]) ? "Your partner looks worn out. A rest at the Pokemon Center may help." : "Your partner seems cheerful and ready to explore.";
                             else if (conversation_selection == 2 && food_packs > 0) {
                                 food_packs--;
+                                pokemon_memory[0] |= 64u;
+                                save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
                                 save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
                                 message = ((int)party_species[0] == 1) ? "Pikachu happily nibbles the berry-flavoured snack and gives a pleased cry." : "Your partner accepts the snack and enjoys sharing a quiet moment with you.";
                             } else if (conversation_selection == 2) message = "You have no travel snacks. Visit a shop or craft a meal.";
@@ -1657,6 +1659,8 @@ int main(void)
                 else if (shield_ready) {
                     shield_ready = 0;
                     player_hp -= (pokemon_enemy_power(wild_species_id) + 1) / 2;
+                    pokemon_memory[0] |= 128u;
+                    save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
                     message = "Countershield! Your Pokémon reduced the impact.";
                 } else if (scare_ready) {
                     scare_ready = 0;
@@ -1664,6 +1668,8 @@ int main(void)
                     message = "Intimidation worked! The opponent hesitated.";
                 } else {
                     player_hp -= pokemon_enemy_power(wild_species_id);
+                    pokemon_memory[0] |= 128u;
+                    save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
                     message = "Opponent attacks! Move, dodge, or prepare a counter!";
                 }
                 if (player_hp <= 0) {
