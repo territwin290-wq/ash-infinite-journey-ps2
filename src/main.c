@@ -248,33 +248,47 @@ static int load_dex(int *model, unsigned int *seen, unsigned int *caught)
     return 1;
 }
 
+static int dex_number(int species)
+{
+    switch (species) {
+    case 1: return 25;
+    case 2: return 16;
+    case 3: return 19;
+    case 4: return 10;
+    default: return 0;
+    }
+}
+
 static void draw_pokedex(int model, unsigned int seen, unsigned int caught, int selected)
 {
+    static const int dex_order[4] = {4, 2, 3, 1};
     int i;
     int registered = 0;
     int caught_count = 0;
+    int selected_species = dex_order[selected];
     scr_clear();
     scr_printf("ASH INFINITE JOURNEY - POKEDEX\n");
     scr_printf("===============================\n\n");
     scr_printf("DEVICE: KANTO REGIONAL POKEDEX / MODEL 01\n");
     scr_printf("REGIONAL DATASET: KANTO (FIRST JOURNEY)\n");
     scr_printf("Later-region entries are not installed yet.\n\n");
-    for (i = 1; i <= 4; ++i) {
-        unsigned int bit = 1u << (i - 1);
+    for (i = 0; i < 4; ++i) {
+        int species = dex_order[i];
+        unsigned int bit = 1u << (species - 1);
         const char *status = (caught & bit) ? "CAUGHT" : ((seen & bit) ? "SEEN" : "UNKNOWN");
         if (seen & bit) registered++;
         if (caught & bit) caught_count++;
-        scr_printf("%s #%03d %-10s  %s\n", selected == i - 1 ? ">" : " ", i,
-                   (seen & bit) ? dex_name(i) : "----------", status);
+        scr_printf("%s #%03d %-10s  %s\n", selected == i ? ">" : " ",
+                   dex_number(species), (seen & bit) ? dex_name(species) : "----------", status);
     }
     scr_printf("\nKanto entries recorded: %d / 4\n", registered);
     scr_printf("Caught: %d / 4\n", caught_count);
-    if (seen & (1u << selected)) {
-        scr_printf("\nENTRY #%03d: %s\n", selected + 1, dex_name(selected + 1));
-        scr_printf("TYPE: %s\n", dex_type(selected + 1));
-        scr_printf("%s\n", dex_note(selected + 1));
+    if (seen & (1u << (selected_species - 1))) {
+        scr_printf("\nENTRY #%03d: %s\n", dex_number(selected_species), dex_name(selected_species));
+        scr_printf("TYPE: %s\n", dex_type(selected_species));
+        scr_printf("%s\n", dex_note(selected_species));
     } else {
-        scr_printf("\nENTRY #%03d: DATA NOT YET RECORDED\n", selected + 1);
+        scr_printf("\nENTRY #%03d: DATA NOT YET RECORDED\n", dex_number(selected_species));
         scr_printf("Encounter this Pokemon to reveal its Kanto entry.\n");
     }
     scr_printf("\nSQUARE: Next entry | TRIANGLE or R2: Close\n");
