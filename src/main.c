@@ -1136,7 +1136,12 @@ static void draw_quantum_splash(int frame)
     scr_clear();
     if (phase < 1) {
         scr_printf("\n\n\n\n\n");
-        scr_printf("                    .\n");
+        if (frame % 3 == 0)
+            scr_printf("                    .\n");
+        else if (frame % 3 == 1)
+            scr_printf("                    o\n");
+        else
+            scr_printf("                    O\n");
         scr_printf("             QUANTUM ANGEL\n");
         scr_printf("          One spark. Infinite worlds.\n");
     } else if (phase < 2) {
