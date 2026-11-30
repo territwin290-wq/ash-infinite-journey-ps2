@@ -848,6 +848,54 @@ The Anime Multiverse Festival is an optional, recurring crossover celebration an
 - **PS2 Edition:** Treat the festival as a compact showcase area with a small number of authored activities, low crowd counts, simple NPC routines, and original tribute-inspired content unless specific licenses are secured.
 - **Modern editions:** Expand to a larger explorable festival district, more guests and activities, richer schedules, photo tools, crowd simulation, and optional rotating content, subject to licensing and performance budgets.
 
+## Anime-style living world and consequence system
+
+The adventure should feel like the Pokémon anime: Ash's journey unfolds through relationships, small everyday decisions, unexpected events, rivalries, acts of kindness, mistakes, and long-running story consequences. The world must respond to what the player actually does, not simply reset after each episode.
+
+### Core principles
+- **Remember meaningful actions:** Track important choices, promises, help given or refused, battles, released or befriended Pokémon, items returned, places visited, and relationships formed.
+- **Cause and effect:** A choice can change dialogue, NPC trust, available requests, local routines, prices or gifts where appropriate, companion reactions, and later scenes.
+- **Anime-style continuity:** Preserve the spirit of the anime's episodic adventures, humour, friendships, heartfelt moments, rival encounters, and recurring Team Rocket stories while allowing the player's version of events to diverge.
+- **No fake choices:** If a choice is presented as important, it must produce a visible response now or be recorded for a later payoff. Avoid choices that pretend to matter but always lead to the same result.
+- **Small actions count:** Greeting someone, helping carry supplies, sharing food, protecting a wild Pokémon, choosing to battle or walk away, and keeping a promise can all become remembered details.
+- **Consequences are not always rewards:** Helping can build trust but cost time; declining can preserve resources but disappoint someone; a battle can earn respect or create a rivalry. Avoid punishing players for harmless role-play choices.
+- **No single perfect route:** Support kind, bold, cautious, playful, competitive, curious, and independent approaches. Do not lock the main story behind one morality score or require the player to choose the same way every time.
+- **Respect character agency:** Ash, companions, rivals, NPCs, and Pokémon have their own goals and may disagree, act independently, or make choices when the player is absent.
+- **Protect core story identity:** Major anime milestones remain recognizable, but side events, relationships, local outcomes, and some scene details can change according to the player's actions.
+
+### World memory and state
+- Keep a compact event history with an event ID, location, involved characters, player action, outcome, and relevant relationship or world-state changes.
+- Use named flags and small values for important persistent facts: a neighbour helped, a Pokémon trusts the player, a promise kept, a local project completed, a rival encounter won, or a villain scheme exposed.
+- NPCs should reference remembered events naturally in later dialogue and behaviour. Avoid repeating the same reaction forever.
+- Let local communities visibly respond: residents may greet the player differently, offer help, open a request, repair a place, gather for an event, or remain wary after a harmful incident.
+- Use delayed consequences where suitable. A rescued Pokémon might return later; a rival may remember a battle; a person helped in one town may send word ahead.
+- Keep a journal or adventure log showing important decisions and outcomes so players can understand why the world changed.
+- Save important world-state flags locally and safely. The offline campaign must preserve consequences without requiring a server.
+
+### Pokémon and companion consequences
+- Pokémon remember care, neglect, victories, defeats, frightening events, kindness, training, and time spent together.
+- Trust and friendship influence willingness to follow, battle responsiveness, optional scenes, and how Pokémon approach the player.
+- Wild Pokémon may remember being helped or frightened, and their later behaviour should reflect that history.
+- Battles should affect more than a win screen: rivals may react, NPCs may comment, and Pokémon may need rest or encouragement.
+- Keep outcomes fair and readable. Do not use hidden random penalties to destroy a player's progress.
+
+### Villain and rival continuity
+- Team Rocket's trio can remember failed schemes, disguises exposed, accidental good deeds, and previous encounters with Ash.
+- Other antagonists should react to evidence, setbacks, alliances, and player interference. A stopped plan should not mysteriously happen unchanged.
+- Rivals remember match results, sportsmanship, rematches, and moments of cooperation. Their attitudes evolve rather than resetting after every battle.
+- Side plots can continue while the player is elsewhere through simplified world updates, with clear limits so distant events do not unfairly erase important opportunities.
+
+### Player choice presentation
+- Give clear, context-sensitive choices with understandable immediate stakes, but do not reveal every long-term outcome.
+- Support controller-friendly dialogue options, confirmation before irreversible decisions, and a journal entry after major consequences.
+- Allow players to pause, leave, or return to non-critical conversations where practical.
+- Provide accessibility settings for text speed, decision timers (off by default), and consequence summaries.
+
+### Platform implementation
+- **PS2 Edition:** Start with a small number of reliable state flags, simple trust values, authored dialogue variants, and a few delayed callbacks. Save them locally. The village neighbour-help interaction is the first proof of this system.
+- **Modern editions:** Expand to event histories, more detailed character memories, independent schedules, regional consequence chains, and richer relationship simulations.
+- Build and test one consequence chain at a time. Never promise a world-wide simulation before performance and save-system tests prove it is feasible.
+
 ## Online features, designed as optional modules
 - Online identity/profile and player display name.
 - Friend codes and presence.
