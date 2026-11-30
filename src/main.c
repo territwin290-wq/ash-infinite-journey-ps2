@@ -81,40 +81,95 @@ static const char *interact_with_landmark(int player_x, int player_z)
     return "A little village home. Someone may be inside.";
 }
 
-static void draw_friendship_scene(int scene_step, int achievement_unlocked)
+static void draw_story_scene(int scene_type, int scene_step,
+                              int friendship_achievement,
+                              int brock_achievement,
+                              int lucy_achievement)
 {
-    static const char *lines[] = {
+    static const char *friendship[] = {
         "ASH AND PIKACHU: A BOND BEGINS",
         "Ash gives Pikachu space. Trust cannot be demanded.",
         "Pikachu watches quietly, deciding whether to come closer.",
         "Ash offers a hand and waits. Pikachu makes the choice.",
         "ACHIEVEMENT UNLOCKED: A BOND BEGINS"
     };
+    static const char *brock[] = {
+        "BROCK'S LATEST ROMANTIC DISASTER",
+        "Brock spots a pretty woman and prepares his grand introduction.",
+        "He launches into an enthusiastic compliment. She politely declines.",
+        "Misty grabs Brock by the ear while Ash tries not to laugh.",
+        "ACHIEVEMENT UNLOCKED: LOVE IS COMPLICATED"
+    };
+    static const char *lucy[] = {
+        "A QUIET MOMENT WITH LUCY",
+        "Brock meets Lucy after a long day at the Battle Pike.",
+        "For once, Brock slows down and listens instead of showing off.",
+        "Lucy smiles. She appreciates the caring person beneath the theatrics.",
+        "ACHIEVEMENT UNLOCKED: THE HEART BEHIND THE SMILE"
+    };
+    const char **lines = friendship;
+    const char *achievement = "A Bond Begins";
+    int max_step = 4;
+    int earned = friendship_achievement;
+
+    if (scene_type == 1) {
+        lines = brock;
+        achievement = "Love Is Complicated";
+        earned = brock_achievement;
+    } else if (scene_type == 2) {
+        lines = lucy;
+        achievement = "The Heart Behind the Smile";
+        earned = lucy_achievement;
+    }
 
     scr_clear();
-    scr_printf("ASH INFINITE JOURNEY - STORY EVENT\\n");
-    scr_printf("----------------------------------\\n\\n");
-    scr_printf("       *  A QUIET MOMENT  *\\n\\n");
-    scr_printf("%s\\n\\n", lines[scene_step]);
-    if (scene_step == 0)
-        scr_printf("A first meeting is not yet a friendship.\\n");
-    else if (scene_step == 1)
-        scr_printf("No grabbing, no pressure. Ash lets Pikachu choose.\\n");
-    else if (scene_step == 2)
-        scr_printf("A small step closer. The silence says enough.\\n");
-    else if (scene_step == 3)
-        scr_printf("A shared look becomes the beginning of trust.\\n");
-    else
-        scr_printf("Scene recorded in the memory album.\\n");
-    if (scene_step == 4 && achievement_unlocked)
-        scr_printf("\\nAchievement earned: A Bond Begins\\n");
-    scr_printf("\\nSQUARE: Continue | TRIANGLE: Return to village\\n");
-    scr_printf("Original cutscene framework preview. Final animation, music and voices are future work.\\n");
+    scr_printf("ASH INFINITE JOURNEY - STORY EVENT\n");
+    scr_printf("----------------------------------\n\n");
+    scr_printf("%s\n\n", lines[scene_step]);
+    if (scene_type == 0) {
+        if (scene_step == 0)
+            scr_printf("A first meeting is not yet a friendship.\n");
+        else if (scene_step == 1)
+            scr_printf("No grabbing, no pressure. Ash lets Pikachu choose.\n");
+        else if (scene_step == 2)
+            scr_printf("A small step closer. The silence says enough.\n");
+        else if (scene_step == 3)
+            scr_printf("A shared look becomes the beginning of trust.\n");
+        else
+            scr_printf("Scene recorded in the memory album.\n");
+    } else if (scene_type == 1) {
+        if (scene_step == 0)
+            scr_printf("Brock's heart skips a beat. His friends know what is coming.\n");
+        else if (scene_step == 1)
+            scr_printf("Brock: May I say you look absolutely wonderful today?\n");
+        else if (scene_step == 2)
+            scr_printf("Woman: That's kind, but no thank you. Brock accepts her answer.\n");
+        else if (scene_step == 3)
+            scr_printf("Misty: Come on, lovestruck! Ash: Here we go again!\n");
+        else
+            scr_printf("Another comedy moment for the group's memory album.\n");
+    } else {
+        if (scene_step == 0)
+            scr_printf("The Battle Pike is quieter now. Lucy has time to talk.\n");
+        else if (scene_step == 1)
+            scr_printf("Brock: I wanted to see how your day went.\n");
+        else if (scene_step == 2)
+            scr_printf("Lucy: I like this side of you. You don't have to impress me.\n");
+        else if (scene_step == 3)
+            scr_printf("Brock smiles, a little speechless for once.\n");
+        else
+            scr_printf("A new chapter in their story is recorded.\n");
+    }
+
+    if (scene_step == max_step && earned)
+        scr_printf("\nAchievement earned: %s\n", achievement);
+    scr_printf("\nSQUARE: Continue | TRIANGLE: Return to village\n");
+    scr_printf("Prototype scene text. Final animation, music and voices are future work.\n");
 }
 
 static void draw_world(int player_x, int player_z, int connected,
                        int sprinting, int in_battle, int player_hp,
-                       int wild_hp, int pending_choice, int helped_villager, int declined_villager, int village_trust, int friendship_achievement, const char *message)
+                       int wild_hp, int pending_choice, int helped_villager, int declined_villager, int village_trust, int friendship_achievement, int brock_achievement, int lucy_achievement, const char *message)
 {
     int x, z;
     const char *nearby = nearby_landmark(player_x, player_z);
@@ -201,6 +256,8 @@ int main(void)
                 int square_pressed = !(pressed & PAD_SQUARE) && (previous_buttons & PAD_SQUARE);
                 int triangle_pressed = !(pressed & PAD_TRIANGLE) && (previous_buttons & PAD_TRIANGLE);
                 int select_pressed = !(pressed & PAD_SELECT) && (previous_buttons & PAD_SELECT);
+                int start_pressed = !(pressed & PAD_START) && (previous_buttons & PAD_START);
+                int r1_pressed = !(pressed & PAD_R1) && (previous_buttons & PAD_R1);
 
                 sprinting = (pressed & PAD_CROSS) ? 1 : 0;
 
@@ -213,7 +270,12 @@ int main(void)
                             scene_step++;
                         } else if (scene_step == 3) {
                             scene_step = 4;
-                            friendship_achievement = 1;
+                            if (scene_type == 0)
+                                friendship_achievement = 1;
+                            else if (scene_type == 1)
+                                brock_achievement = 1;
+                            else
+                                lucy_achievement = 1;
                         } else {
                             scene_active = 0;
                             message = "Memory recorded: A Bond Begins.";
@@ -268,9 +330,11 @@ int main(void)
                 }
 
                 /* PS2 pad bits are active-low: a new press changes 1 to 0. */
-                if (!scene_active && !in_battle && !pending_choice && select_pressed) {
+                if (!scene_active && !in_battle && !pending_choice &&
+                    (select_pressed || start_pressed || r1_pressed)) {
                     scene_active = 1;
                     scene_step = 0;
+                    scene_type = select_pressed ? 0 : (start_pressed ? 1 : 2);
                 }
 
                 if (!scene_active && !in_battle && !pending_choice && circle_pressed) {
@@ -301,10 +365,10 @@ int main(void)
         }
 
         if (scene_active) {
-            draw_friendship_scene(scene_step, friendship_achievement);
+            draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement);
         } else {
             draw_world(player_x, player_z, connected, sprinting, in_battle,
-                       player_hp, wild_hp, pending_choice, helped_villager, declined_villager, village_trust, friendship_achievement, message);
+                       player_hp, wild_hp, pending_choice, helped_villager, declined_villager, village_trust, friendship_achievement, brock_achievement, lucy_achievement, message);
         }
         DelayThread(16000);
     }
