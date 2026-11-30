@@ -601,6 +601,62 @@ Add a parallel competition path inspired by Pokémon Coordinators and the anime'
 - **Modern editions:** Expand regional contest circuits, richer move choreography, audience reactions, rival development, performance customization, and larger championship events.
 - Keep contests playable offline, with local NPC competitors and no requirement for online matchmaking.
 
+## Pokémon heritage, breeding, eggs, and hybrid species
+
+Create an optional, wholesome Pokémon family and heritage system. Pokémon can form deep bonds, build families, and in some compatible pairings produce eggs. The system expands beyond conventional same-species breeding: compatible mature Pokémon of different species may have a chance to produce a genuinely new hybrid species that blends traits from both parents.
+
+### Bonds, compatibility, and egg chances
+- Pokémon develop relationships naturally through shared time, friendship, trust, compatible temperaments, mutual affection, and choosing to spend time together.
+- Two compatible, mature Pokémon of different species may form a romantic pair bond, including opposite-gender pairings. Species compatibility is not restricted to identical species.
+- A strong mutual bond may create a chance for an egg, but it is never guaranteed. Pairing, compatibility, individual biology, and story-world rules determine whether an egg is possible.
+- Respect individual choice: not every Pokémon wants a partner or offspring, and friendship, independence, and remaining unpaired are equally valid.
+- Do not force pairings, use affection as a breeding command, or make offspring a required progression system.
+- Genderless Pokémon and unusual species biology should have individually authored compatibility rules where appropriate, rather than being forced into a universal male/female rule.
+- Keep the system age-appropriate and non-sexual. Only mature adult Pokémon can form reproductive pairings. Never depict sexual activity.
+
+### Hybrid offspring and new species creation
+- When two compatible Pokémon of different species produce an egg, the offspring may be a new hybrid species with a coherent blend of both parents.
+- Example: a compatible Pikachu and Latias pairing could produce a rare Electric/Dragon or Electric/Psychic-inspired hybrid, depending on the chosen design. It should visibly and meaningfully combine both lineages rather than simply recolour one parent.
+- Blend traits through a curated inheritance system: body shape, size range, markings, colour palette, ears, wings, tail, facial features, elemental motifs, movement style, calls, temperament tendencies, and selected abilities.
+- Create a distinct silhouette and identity for every hybrid. The result should look like a believable Pokémon species, not a random pile of parent parts.
+- Inheritance should use compatible trait families and authored design rules. Some traits may blend, some may be dominant, some recessive, and some may appear as rare variations.
+- Assign a balanced type combination, ability set, stat profile, learnset, strengths, and weaknesses. Avoid automatically combining every advantage of both parents.
+- Hybrid offspring should have their own Pokédex entry, species name, evolution possibilities where appropriate, animations, cries, habitat preferences, and personality range.
+- Different pairings can produce different hybrid species. Repeated pairings may produce related variations, but offspring should not be identical every time.
+- Rare inherited traits can occur, but rarity should not make a Pokémon's value or the player's progress depend on breeding.
+- Where a pairing cannot produce a hybrid, the game may allow a compatible egg outcome from an established lineage rule or simply no egg. Explain compatibility through the in-game Pokédex or researcher rather than promising every possible cross.
+
+### Egg care, hatching, and raising
+- Eggs are received through a natural, non-graphic discovery event and can be cared for by the player, a trusted Pokémon family, or an appropriate care facility.
+- Let players prepare safe nests and suitable habitats, keep eggs comfortable, and learn about likely needs through observation or optional research.
+- Hatching time can vary by species and story rules. Use clear, forgiving progress feedback without requiring constant repetitive actions.
+- The hatchling begins as a baby Pokémon with age-appropriate needs, animations, curiosity, and a gradual development path.
+- Raising includes feeding, rest, gentle play, safe exploration, socialization, care, and learning. The young Pokémon develops its own personality and preferences.
+- Parents may show protective, affectionate, and teaching behaviours. Siblings and other Pokémon can develop friendships and family bonds.
+- The player can support the family without micromanaging every moment. Pokémon can care for one another when their personalities and circumstances allow.
+- Never punish players harshly for missing a care interaction. Provide clear needs, safe care options, and recovery support.
+
+### Heritage, personality, and family relationships
+- Offspring can inherit tendencies, not fixed copies, of parents' temperament, confidence, curiosity, playfulness, preferred activities, and social habits.
+- Memories and experiences shape the child's individual personality. Siblings from the same parents can grow up differently.
+- Track family connections across generations: parents, offspring, siblings, grandparents where known, and close non-biological family bonds.
+- Pokémon can recognize and react to parents, siblings, and familiar caregivers, with reunion scenes and family interactions.
+- A hybrid's heritage can be discovered through visual traits, research, family records, and optional Pokédex investigations.
+- Let players name and document newly discovered hybrid species and family lines within the save. Keep official species data and player-created discoveries clearly distinguished.
+- Family bonds should enrich the world and story, never create a hierarchy where hybrid or rare Pokémon are treated as inherently better than ordinary species.
+
+### Discovery, balance, and creative safeguards
+- Introduce the system through a researcher, sanctuary, or special story discovery so players understand that cross-species hybridization is an expanded fictional rule of this game world.
+- Use curated compatibility tables and designed trait libraries for consistent, high-quality hybrids. Do not generate arbitrary combinations that break anatomy, animation, type balance, or game readability.
+- A large catalogue of possible hybrids can be expanded over time. Prioritize a smaller number of polished, memorable hybrids over unlimited low-quality combinations.
+- Make hybrid discovery optional, offline, and independent of the main story. No required quest should demand breeding or a specific family outcome.
+- Include welfare rules: safe habitats, appropriate care, no forced pairings, no neglect-based rewards, and no selling or trading offspring as a required economy loop.
+
+### Platform scale
+- **PS2 Edition:** Include a small number of authored compatible pairings, selected hybrid species, simple egg-care stages, a hatch sequence, and basic parent/offspring relationship flags. Avoid procedural model generation that exceeds hardware and production limits.
+- **Modern editions:** Expand compatibility, hybrid species catalogue, inherited trait combinations, family histories, richer growth stages, and social behaviours. Use curated procedural assembly and authored assets to maintain quality.
+- Keep all core egg, family, and hybrid features available offline. Online services must not be required for breeding, hatching, or recording discoveries.
+
 ## Online features, designed as optional modules
 - Online identity/profile and player display name.
 - Friend codes and presence.
