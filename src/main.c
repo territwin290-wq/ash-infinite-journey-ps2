@@ -2,6 +2,13 @@
 #include <kernel.h>
 #include <delaythread.h>
 #include <libpad.h>
+#include <tamtypes.h>
+#include <gs_psm.h>
+#include <dma.h>
+#include <graph.h>
+#include <draw.h>
+#include <draw2d.h>
+#include <packet.h>
 
 #include <fcntl.h>
 #include <unistd.h>
@@ -1130,56 +1137,157 @@ static void draw_world(int region, int player_x, int player_z, int connected,
     scr_printf("\nPrototype blockout, not final 3D graphics.\n");
 }
 
-static void draw_quantum_splash(int frame)
+
+static color_t logo_color(int r, int g, int b)
 {
-    int phase = frame / 50;
-    int pulse_speed = 10 - (frame / 8);
-    if (pulse_speed < 2) pulse_speed = 2;
-    scr_clear();
-    if (phase < 1) {
-        scr_printf("\n\n\n\n\n");
-        if ((frame % pulse_speed) < (pulse_speed / 3 + 1))
-            scr_printf("                    .\n");
-        else if ((frame % pulse_speed) < (2 * pulse_speed / 3 + 1))
-            scr_printf("                    o\n");
-        else
-            scr_printf("                    O\n");
-        scr_printf("             QUANTUM ANGEL\n");
-        scr_printf("          One spark. Infinite worlds.\n");
-    } else if (phase < 2) {
-        scr_printf("\n\n");
-        scr_printf("              .       *\n");
-        scr_printf("         *       .       .\n");
-        scr_printf("              o\n");
-        scr_printf("       A signal awakens...\n");
-    } else if (phase < 3) {
-        scr_printf("       .       *        .       *\n");
-        scr_printf("   *       .       .        .       .\n");
-        scr_printf("        .       *       .\n");
-        scr_printf("             .   *   .\n");
-        scr_printf("        *      .   .      *\n");
-        scr_printf("           GALACTIC FORMATION\n");
-    } else if (phase < 4) {
-        scr_printf("   *     .      .  *  .      .     *\n");
-        scr_printf("       .     .-~~~~~~~~-.     .\n");
-        scr_printf("   .      .-'  *  .  *   '-.      .\n");
-        scr_printf("       .'    .  .  .  .     '.\n");
-        scr_printf("      /   *       INFINITY   *   \\\n");
-        scr_printf("      \\   *   .      .   *   /\n");
-        scr_printf("       '.     .  *  .      .'\n");
-        scr_printf("          '-.________.-'\n");
-    } else {
-        scr_printf("       .       *       .       *\n");
-        scr_printf("            .-========-.\n");
-        scr_printf("         .-' INFINITY '-.\n");
-        scr_printf("       _/\\   /\\   /\\   \\_\n");
-        scr_printf("      /  \\_/  \\_/  \\_/  \\\n");
-        scr_printf("          QUANTUM ANGEL\n");
-        scr_printf("       INFINITE WORLDS. ONE SYSTEM.\n");
-        scr_printf("          A TJ NORTHEAST CREATION\n");
-        scr_printf("             PS2 TEST EDITION\n");
-    }
+    color_t c;
+    c.r = (u8)r; c.g = (u8)g; c.b = (u8)b; c.a = 0x80; c.q = 1.0f;
+    return c;
 }
+
+static qword_t *logo_line(qword_t *q, float x0, float y0, float x1, float y1,
+                          int r, int g, int b)
+{
+    line_t line;
+    line.v0.x = x0; line.v0.y = y0; line.v0.z = 0;
+    line.v1.x = x1; line.v1.y = y1; line.v1.z = 0;
+    line.color = logo_color(r,g,b);
+    return draw_line(q,0,&line);
+}
+
+static qword_t *logo_point(qword_t *q, float x, float y, int r, int g, int b)
+{
+    point_t point;
+    point.v0.x = x; point.v0.y = y; point.v0.z = 0;
+    point.color = logo_color(r,g,b);
+    return draw_point(q,0,&point);
+}
+
+static void draw_quantum_graphics_show(void)
+{
+    framebuffer_t frame;
+    zbuffer_t z;
+    packet_t *packet;
+    qword_t *q;
+    int f, i;
+    static const int cx[16] = {100,92,71,38,0,-38,-71,-92,-100,-92,-71,-38,0,38,71,92};
+    static const int cy[16] = {0,38,71,92,100,92,71,38,0,-38,-71,-92,-100,-92,-71,-38};
+
+    frame.width = 640; frame.height = 448; frame.mask = 0; frame.psm = GS_PSM_32;
+    frame.address = graph_vram_allocate(frame.width,frame.height,frame.psm,GRAPH_ALIGN_PAGE);
+    z.enable = 0; z.address = 0; z.mask = 0; z.zsm = 0;
+    packet = packet_init(512,PACKET_NORMAL);
+    if (!packet || frame.address == GRAPH_VRAM_INVALID) return;
+
+    dma_channel_initialize(DMA_CHANNEL_GIF,NULL,0);
+    dma_channel_fast_waits(DMA_CHANNEL_GIF);
+    graph_initialize(frame.address,frame.width,frame.height,frame.psm,0,0);
+
+    q = packet->data;
+    q = draw_setup_environment(q,0,&frame,&z);
+    q = draw_finish(q);
+    dma_channel_send_normal(DMA_CHANNEL_GIF,packet->data,q-packet->data,0,0);
+    draw_wait_finish();
+
+    /* Ten-second brand ident: spark, acceleration, galaxy, infinity, wings and halo. */
+    for (f=0; f<500; ++f) {
+        int phase = f / 100;
+        int pulse = 2 + ((f / 5) % 10);
+        dma_wait_fast();
+        q = packet->data;
+        q = draw_clear(q,0,0,0,640,448,0,0,0);
+
+        /* A sparse moving starfield, restrained to cool Aurora tones. */
+        if (phase >= 1) {
+            for (i=0; i<36; ++i) {
+                int sx = (i*97 + f*(1+(i%3))) % 640;
+                int sy = (i*53 + f*(1+(i%2))) % 448;
+                int blue = 150 + (i%5)*20;
+                q = logo_point(q,(float)sx,(float)sy,100,150,blue);
+            }
+        }
+
+        if (phase == 0) {
+            int radius = pulse;
+            q = logo_point(q,320,210,245,250,255);
+            q = logo_line(q,320-radius,210,320+radius,210,150,210,255);
+            q = logo_line(q,320,210-radius,320,210+radius,150,210,255);
+        } else if (phase == 1) {
+            /* The spark expands into a rotating spiral of light. */
+            for (i=0; i<44; ++i) {
+                int a = (i*3 + f/3) & 15;
+                int radius = 4 + i*2;
+                int x = 320 + (cx[a]*radius)/100;
+                int y = 210 + (cy[a]*radius)/100;
+                q = logo_point(q,(float)x,(float)y,130,190,255);
+                if (i > 0) {
+                    int pa = ((i-1)*3 + f/3) & 15;
+                    int pr = 4 + (i-1)*2;
+                    int px = 320 + (cx[pa]*pr)/100;
+                    int py = 210 + (cy[pa]*pr)/100;
+                    q = logo_line(q,(float)px,(float)py,(float)x,(float)y,80,150,230);
+                }
+            }
+        } else {
+            /* Galaxy arms continue to orbit behind the forming emblem. */
+            for (i=0; i<56; ++i) {
+                int a = (i*3 + f/4) & 15;
+                int radius = 18 + (i*3);
+                int x = 320 + (cx[a]*radius)/100;
+                int y = 205 + (cy[a]*radius)/100;
+                q = logo_point(q,(float)x,(float)y,105,155+(i%4)*15,220+(i%3)*10);
+            }
+
+            /* Twin infinity loops, built from connected circular arcs. */
+            for (i=0; i<16; ++i) {
+                int j = (i+1)&15;
+                int left = (phase < 3) ? 270 : 268;
+                int right = (phase < 3) ? 370 : 372;
+                q = logo_line(q,(float)(left+(cx[i]*54)/100),(float)(205+(cy[i]*43)/100),
+                                (float)(left+(cx[j]*54)/100),(float)(205+(cy[j]*43)/100),
+                                220,235,255);
+                q = logo_line(q,(float)(right+(cx[i]*54)/100),(float)(205+(cy[i]*43)/100),
+                                (float)(right+(cx[j]*54)/100),(float)(205+(cy[j]*43)/100),
+                                170,210,255);
+            }
+
+            /* Feather-like wing rays fan outward from both sides. */
+            for (i=0; i<9; ++i) {
+                int y = 168 + i*9;
+                int spread = 34 + i*10;
+                q = logo_line(q,265,y,265-spread,128+i*3,225,238,255);
+                q = logo_line(q,375,y,375+spread,128+i*3,225,238,255);
+            }
+
+            /* Halo above the infinity mark. */
+            for (i=0; i<16; ++i) {
+                int j = (i+1)&15;
+                q = logo_line(q,(float)(320+(cx[i]*48)/100),(float)(92+(cy[i]*15)/100),
+                                (float)(320+(cx[j]*48)/100),(float)(92+(cy[j]*15)/100),
+                                185,225,255);
+            }
+            q = logo_point(q,320,72,255,255,255);
+
+            /* Small maple-leaf spark beneath the crossing. */
+            q = logo_line(q,320,258,307,276,220,235,255);
+            q = logo_line(q,307,276,320,270,220,235,255);
+            q = logo_line(q,320,270,333,276,220,235,255);
+            q = logo_line(q,333,276,320,258,220,235,255);
+            q = logo_line(q,320,270,320,286,220,235,255);
+        }
+
+        q = draw_finish(q);
+        dma_channel_send_normal(DMA_CHANNEL_GIF,packet->data,q-packet->data,0,0);
+        draw_wait_finish();
+        graph_wait_vsync();
+    }
+
+    graph_shutdown();
+    dma_channel_shutdown(DMA_CHANNEL_GIF,0);
+    packet_free(packet);
+    graph_vram_free(frame.address);
+}
+
 
 static void draw_opening_cinematic(int step)
 {
@@ -1348,14 +1456,9 @@ int main(void)
     padInit(0);
     padPortOpen(0, 0, padBuf);
 
-    /* Quantum Angel identity animation plays before the game cinematic. */
-    {
-        int logo_frame;
-        for (logo_frame = 0; logo_frame < 250; ++logo_frame) {
-            draw_quantum_splash(logo_frame);
-            DelayThread(40000);
-        }
-    }
+    /* Render the QUANTUM ANGEL graphical PS2 brand ident before the story. */
+    draw_quantum_graphics_show();
+    scr_clear();
 
     /* Short, controller-advanced opening sequence. */
     {
