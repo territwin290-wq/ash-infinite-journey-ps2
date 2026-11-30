@@ -72,3 +72,9 @@ Viridian City's Poké Mart now opens a shopping screen with a persistent wallet 
 The Viridian Poké Mart now includes a first recipe-book prototype. Players can craft Potions, Antidotes, travel food packs, Poké Balls, home supply crates, and hygiene kits from gathered ingredients. Battle victories award small amounts of money and materials; forest encounters add wood and mushrooms, while bug encounters can yield herbs. Materials and recipes persist in the versioned shop save, with older shop saves preserved through migration.
 
 This is the first small PS2 implementation of a much broader design: cooking, medicine, clothing, furniture, construction materials, tools, Pokémon care goods, and other everyday items will use recipes, ingredients, and appropriate workstations. Direct item use, meal effects, and actual furniture placement are not implemented yet.
+
+
+### Real-time battle and tactical-command prototype
+The battle loop now includes timed opponent actions instead of making every attack immediately trigger a counterattack. Directional input can trigger a dodge, and a compact strategy selector prototypes Flank, Countershield, Intimidate, Comedy Distraction, and Spin Dodge commands. Flank currently adds a follow-up damage bonus; defensive and distraction commands affect the next timed opponent action. This is an early gameplay foundation, not yet a full real-time 3D battle engine with visible pathfinding, animation, or editable multi-step combo scripts.
+
+The long-term battle design includes positioning behind opponents, feints, move chains, environmental tactics, partner assists, countershields, and personality-aware improvisation. Microphone input is not implemented in the PS2 build. It is planned as an optional platform-specific feature, with controller and text commands always available.
