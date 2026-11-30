@@ -92,3 +92,7 @@ Wild Pokemon can also be approached outside battle: stand in tall grass and pres
 A separate versioned `AIJ_BOND.DAT` save now tracks a bond score and compact conversation-memory flags for each party slot, plus species-level trust for wild Pokemon. Respectful conversation raises trust gradually; offering a berry gives a larger increase and consumes the berry. The current lead Pokemon also gains bond from conversations, and the screen shows a starter temperament label such as Bold and loyal or Alert and curious.
 
 This is an early foundation: temperament labels are authored by species, and wild trust is currently shared by species rather than saved for each individual wild Pokemon. Distinct likes, dislikes, fears, favourite foods, deeper event memories, and identity-safe tracking through party rearrangement remain future work.
+
+
+### Pokémon preferences and mood reactions
+The conversation panel now displays a species-authored favourite food or comfort preference, a preferred activity, temperament, and a simple mood band based on bond or wild trust. Kind partner conversations and shared snacks raise bond and record topic memories. Calm wild interactions and berry offerings raise species-level wild trust, with berries consumed from inventory. This is an early prototype: preferences are descriptive rather than a complete hunger/emotion simulation, and wild trust is not yet tracked per individual.
