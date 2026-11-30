@@ -32,7 +32,7 @@ static char padBuf[256] __attribute__((aligned(64)));
 #define DEX_KANTO_MASK 0x7F
 #define SHOP_FILE "mc0:/AIJ_SHOP.DAT"
 #define SHOP_MAGIC 0x41495331
-#define SHOP_VERSION 1
+#define SHOP_VERSION 2
 #define REGION_PALLET 0
 #define REGION_ROUTE1 1
 #define REGION_VIRIDIAN 2
@@ -89,7 +89,9 @@ typedef struct {
     unsigned int food_packs;
     unsigned int hygiene_kits;
     unsigned int home_crates;
+    unsigned int berries, herbs, fiber, wood, mushrooms, ore;
 } ShopSave;
+typedef struct { unsigned int magic, version, money, potions, antidotes, food_packs, hygiene_kits, home_crates; } ShopSaveV1;
 
 typedef struct {
     unsigned int magic;
@@ -149,7 +151,7 @@ static const char *pokemon_name(int species)
     }
 }
 
-static int save_shop(int money, int potions, int antidotes, int food, int hygiene, int home_crates)
+static int save_shop(int money, int potions, int antidotes, int food, int hygiene, int home_crates, int berries, int herbs, int fiber, int wood, int mushrooms, int ore)
 {
     ShopSave data;
     int fd, written;
@@ -161,6 +163,7 @@ static int save_shop(int money, int potions, int antidotes, int food, int hygien
     data.food_packs = (unsigned int)food;
     data.hygiene_kits = (unsigned int)hygiene;
     data.home_crates = (unsigned int)home_crates;
+    data.berries=berries; data.herbs=herbs; data.fiber=fiber; data.wood=wood; data.mushrooms=mushrooms; data.ore=ore;
     fd = open(SHOP_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
     if (fd < 0) return 0;
     written = write(fd, &data, sizeof(data));
@@ -168,25 +171,18 @@ static int save_shop(int money, int potions, int antidotes, int food, int hygien
     return written == (int)sizeof(data);
 }
 
-static int load_shop(int *money, int *potions, int *antidotes, int *food, int *hygiene, int *home_crates)
+static int load_shop(int *money,int *potions,int *antidotes,int *food,int *hygiene,int *home_crates,
+ int *berries,int *herbs,int *fiber,int *wood,int *mushrooms,int *ore)
 {
-    ShopSave data;
-    int fd = open(SHOP_FILE, O_RDONLY);
-    int received;
-    if (fd < 0) return 0;
-    received = read(fd, &data, sizeof(data));
-    close(fd);
-    if (received != (int)sizeof(data) || data.magic != SHOP_MAGIC ||
-        data.version != SHOP_VERSION || data.money > 999999 ||
-        data.potions > 99 || data.antidotes > 99 || data.food_packs > 99 ||
-        data.hygiene_kits > 99 || data.home_crates > 99) return 0;
-    *money = (int)data.money;
-    *potions = (int)data.potions;
-    *antidotes = (int)data.antidotes;
-    *food = (int)data.food_packs;
-    *hygiene = (int)data.hygiene_kits;
-    *home_crates = (int)data.home_crates;
-    return 1;
+ ShopSave d; ShopSaveV1 old; int fd=open(SHOP_FILE,O_RDONLY),n;
+ if(fd<0)return 0; n=read(fd,&d,sizeof(d)); close(fd);
+ if(n==(int)sizeof(old)){fd=open(SHOP_FILE,O_RDONLY);if(fd<0)return 0;n=read(fd,&old,sizeof(old));close(fd);
+  if(n!=(int)sizeof(old)||old.magic!=SHOP_MAGIC||old.version!=1)return 0;
+  *money=old.money;*potions=old.potions;*antidotes=old.antidotes;*food=old.food_packs;*hygiene=old.hygiene_kits;*home_crates=old.home_crates;
+  *berries=*herbs=*fiber=*wood=*mushrooms=*ore=0;return 1;}
+ if(n!=(int)sizeof(d)||d.magic!=SHOP_MAGIC||d.version!=SHOP_VERSION||d.money>999999||d.berries>999||d.herbs>999||d.fiber>999||d.wood>999||d.mushrooms>999||d.ore>999)return 0;
+ *money=d.money;*potions=d.potions;*antidotes=d.antidotes;*food=d.food_packs;*hygiene=d.hygiene_kits;*home_crates=d.home_crates;
+ *berries=d.berries;*herbs=d.herbs;*fiber=d.fiber;*wood=d.wood;*mushrooms=d.mushrooms;*ore=d.ore;return 1;
 }
 
 static const char *shop_item_name(int item)
@@ -198,6 +194,7 @@ static const char *shop_item_name(int item)
     case 3: return "Travel food pack";
     case 4: return "Hygiene essentials";
     case 5: return "Home supply crate";
+    case 6: return "Crafting & cooking";
     default: return "Unknown item";
     }
 }
@@ -217,13 +214,12 @@ static void draw_shop(int selection, int money, int balls, int potions, int anti
     scr_printf("==========================\n\n");
     scr_printf("Wallet: P %d\n", money);
     scr_printf("Choose supplies for your journey and home:\n\n");
-    for (i = 0; i < 6; ++i)
-        scr_printf("%s %-21s P %d\n", selection == i ? ">" : " ",
-                   shop_item_name(i), shop_item_price(i));
+    for (i = 0; i < 7; ++i)
+        scr_printf("%s %-21s %s\n", selection == i ? ">" : " ", shop_item_name(i), i==6 ? "OPEN" : "P (see price)");
     scr_printf("\nYOUR BAG / SUPPLIES\n");
     scr_printf("Poke Balls: %d | Potions: %d | Antidotes: %d\n", balls, potions, antidotes);
     scr_printf("Food packs: %d | Hygiene kits: %d | Home crates: %d\n", food, hygiene, home_crates);
-    scr_printf("\nSQUARE: Browse | CROSS: Buy one | TRIANGLE: Leave shop\n");
+    scr_printf("\nSQUARE: Browse | CROSS: Buy / craft | TRIANGLE: Leave shop\n");
     scr_printf("Everyday supplies are stored separately from your Pokemon party.\n");
 }
 
@@ -925,12 +921,14 @@ int main(void)
     int party_screen = 0;
     int shop_screen = 0;
     int shop_selection = 0;
+    int craft_screen=0, craft_selection=0;
     int money = 3000;
     int potions = 0;
     int antidotes = 0;
     int food_packs = 0;
     int hygiene_kits = 0;
     int home_crates = 0;
+    int berries=0,herbs=0,fiber=0,wood=0,mushrooms=0,ore=0;
     int party_selection = 0;
     int dex_screen = 0;
     int dex_selection = 0;
@@ -966,10 +964,10 @@ int main(void)
     }
     if (!load_world(&region, &player_x, &player_z))
         save_world(region, player_x, player_z);
-    if (!load_shop(&money, &potions, &antidotes, &food_packs, &hygiene_kits, &home_crates)) {
+    if (!load_shop(&money, &potions, &antidotes, &food_packs, &hygiene_kits, &home_crates, &berries, &herbs, &fiber, &wood, &mushrooms, &ore)) {
         money = 3000;
         potions = antidotes = food_packs = hygiene_kits = home_crates = 0;
-        save_shop(money, potions, antidotes, food_packs, hygiene_kits, home_crates);
+        save_shop(money, potions, antidotes, food_packs, hygiene_kits, home_crates, berries, herbs, fiber, wood, mushrooms, ore);
     }
     if (!load_party(&party_count, party_species, &capture_balls)) {
         party_count = 1;
@@ -1023,12 +1021,25 @@ int main(void)
                     } else if (square_pressed) {
                         dex_selection = (dex_selection + 1) % 7;
                     }
+                } else if (craft_screen) {
+                    if(triangle_pressed){craft_screen=0;message="Back to the Poké Mart.";}
+                    else if(square_pressed)craft_selection=(craft_selection+1)%6;
+                    else if(cross_pressed){int made=0;
+                     if(craft_selection==0&&herbs>=2&&berries>=1&&potions<99){herbs-=2;berries--;potions++;made=1;}
+                     else if(craft_selection==1&&herbs>=2&&mushrooms>=1&&antidotes<99){herbs-=2;mushrooms--;antidotes++;made=1;}
+                     else if(craft_selection==2&&berries>=2&&mushrooms>=1&&food_packs<99){berries-=2;mushrooms--;food_packs++;made=1;}
+                     else if(craft_selection==3&&fiber>=2&&wood>=1&&capture_balls<99){fiber-=2;wood--;capture_balls++;made=1;}
+                     else if(craft_selection==4&&wood>=3&&fiber>=2&&home_crates<99){wood-=3;fiber-=2;home_crates++;made=1;}
+                     else if(craft_selection==5&&herbs>=1&&berries>=1&&hygiene_kits<99){herbs--;berries--;hygiene_kits++;made=1;}
+                     if(made){save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);save_party(party_count,party_species,capture_balls);message="Crafted successfully. Ingredients consumed.";}else message="Missing ingredients or inventory is full.";
+                    }
                 } else if (shop_screen) {
                     if (triangle_pressed) {
                         shop_screen = 0;
                         message = "You leave the Poke Mart with your purchases safely packed.";
                     } else if (square_pressed) {
                         shop_selection = (shop_selection + 1) % 6;
+                    } else if(cross_pressed && shop_selection==6){craft_screen=1;craft_selection=0;message="Choose a recipe from the crafting book.";
                     } else if (cross_pressed) {
                         int price = shop_item_price(shop_selection);
                         if (money < price) {
@@ -1363,7 +1374,17 @@ int main(void)
             previous_buttons = 0xFFFF;
         }
 
-        if (shop_screen) {
+        if (craft_screen) {
+            scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\\n==============================\\n\\n");
+            scr_printf("%s Potion: 2 herbs + 1 berry\\n",craft_selection==0?">":" ");
+            scr_printf("%s Antidote: 2 herbs + 1 mushroom\\n",craft_selection==1?">":" ");
+            scr_printf("%s Berry meal: 2 berries + 1 mushroom\\n",craft_selection==2?">":" ");
+            scr_printf("%s Poke Ball: 2 fiber + 1 wood\\n",craft_selection==3?">":" ");
+            scr_printf("%s Home crate: 3 wood + 2 fiber\\n",craft_selection==4?">":" ");
+            scr_printf("%s Hygiene kit: 1 herb + 1 berry\\n",craft_selection==5?">":" ");
+            scr_printf("\\nBerries %d Herbs %d Fiber %d Wood %d Mushrooms %d Ore %d\\n",berries,herbs,fiber,wood,mushrooms,ore);
+            scr_printf("SQUARE: recipe | CROSS: craft | TRIANGLE: back\\n");
+        } else if (shop_screen) {
             draw_shop(shop_selection, money, capture_balls, potions, antidotes, food_packs, hygiene_kits, home_crates);
         } else if (dex_screen) {
             draw_pokedex(dex_model, dex_seen, dex_caught, dex_selection);
