@@ -974,10 +974,8 @@ static void draw_world(int region, int player_x, int player_z, int connected,
         int active_species = (int)party_species[0];
         scr_printf("Wild encounter: %s (%d/%d HP)\n", pokemon_name(wild_species_id), wild_hp, pokemon_max_hp(wild_species_id));
         scr_printf("Active: %s (%d/%d HP)\n", pokemon_name(active_species), player_hp, pokemon_max_hp(active_species));
-        scr_printf("SQUARE: attack | CROSS: special | CIRCLE: capsule | L1: Potion/switch | TRIANGLE: flee
-");
-        scr_printf("D-pad: dodge | SELECT: choose strategy | R1: issue strategy command
-");
+        scr_printf("SQUARE: attack | CROSS: special | CIRCLE: capsule | L1: Potion/switch | TRIANGLE: flee\\n");
+        scr_printf("D-pad: dodge | SELECT: choose strategy | R1: issue strategy command\\n");
     }
     scr_printf("Battle victories: %d | Safe retreats: %d\n", battle_victories, battle_escapes);
     scr_printf("Memory card: %s\n", save_available ? "Save loaded/written" : "No valid save yet");
