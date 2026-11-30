@@ -778,6 +778,40 @@ These works can inspire optional themed locations, festival details, background 
 - **Modern editions:** May support a larger licensed crossover hub, richer guest schedules, conversations, animations, and optional crossover storylines if rights and production resources allow.
 - All crossover content remains optional and offline-capable where practical. The core adventure must not depend on a third-party license remaining active.
 
+## Churches, chapels, and community faith spaces
+
+Churches are part of the world's towns and communities as peaceful, welcoming places for reflection, fellowship, support, and community events. Their presence adds cultural depth without making any religion mandatory or turning faith into a requirement for progression.
+
+### Buildings and atmosphere
+- Include churches and smaller chapels in suitable towns, villages, and rural communities, with architecture that reflects each location's history and regional style.
+- Create welcoming interiors with seating, an altar or focal space, stained glass where appropriate, quiet corners, gardens, noticeboards, and accessible entrances.
+- Some communities may maintain church halls, kitchens, gardens, memorial spaces, and outdoor gathering areas.
+- Let players enter, look around, sit quietly, speak with community members, or simply pass by. Avoid treating sacred spaces as ordinary loot locations or combat arenas.
+
+### People and community life
+- Include clergy, volunteers, caretakers, families, visitors, and community members with individual personalities and daily routines.
+- Churches may host optional services, weddings, memorials, seasonal celebrations, charity meals, music gatherings, community support, and events for families.
+- NPCs can volunteer, prepare meals, maintain gardens, organize donations, help neighbours, and offer practical support during local difficulties.
+- Church communities can cooperate with schools, clinics, shelters, farms, and town restoration projects.
+- Characters may hold different beliefs or none. Conversations should be respectful, avoid stereotyping, and never assume every resident belongs to a faith community.
+
+### Player activities and story use
+- The player may attend an optional service or community event, help prepare a gathering, deliver supplies, maintain a garden, or support a neighbour.
+- Quiet reflection can be an optional role-play activity, with no gameplay penalty or reward tied to religious belief.
+- Memorial services may provide a respectful setting for remembering characters who have passed away, alongside other remembrance traditions.
+- Churches can offer safe community spaces and practical help during storms, emergencies, or difficult story events.
+- No required quest, battle, relationship outcome, or main-story progression should depend on joining a religion, attending worship, or expressing a particular belief.
+
+### Customization and accessibility
+- Where town-building permits, players may help restore or decorate church grounds with community-approved options while preserving the building's identity and respectful use.
+- Support accessible routes, seating, clear signage, and quiet spaces.
+- Keep religious symbols and rituals contextual, respectful, and researched. Do not use sacred objects as jokes, combat equipment, or disposable collectibles.
+
+### Platform scale
+- **PS2 Edition:** Use one or two compact church or chapel interiors, a few scheduled community events, and simple NPC routines.
+- **Modern editions:** Support more architectural variety, community schedules, volunteer projects, memorial events, and deeper relationships with local residents.
+- Churches and community activities work offline and remain optional.
+
 ## Anime Multiverse Festival
 
 The Anime Multiverse Festival is an optional, recurring crossover celebration and tribute hub. It brings together licensed guest characters from the anime inspiration list when the required permissions are secured, while keeping the Pokémon adventure fully playable without crossover content.
