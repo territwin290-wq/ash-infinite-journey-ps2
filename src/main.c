@@ -1175,10 +1175,10 @@ int main(void)
                         else if (strategy_mode == 1) shield_ready = 1;
                         else if (strategy_mode == 2) scare_ready = 1;
                         else if (strategy_mode == 3) enemy_clock = -45;
-                        else dodge_ticks = 90;
+                        else dodge_ticks = 120;
                         message = "Strategy command issued! Your partner responds to the plan.";
                     } else if ((!(pressed & PAD_LEFT) || !(pressed & PAD_RIGHT) || !(pressed & PAD_UP) || !(pressed & PAD_DOWN))) {
-                        dodge_ticks = 24;
+                        dodge_ticks = 45;
                         message = "Dodge command! Your Pokémon is repositioning.";
                     } else if (l1_pressed && potions > 0 && player_hp < pokemon_max_hp((int)party_species[0])) {
                         player_hp = clamp(player_hp + 6, 0, pokemon_max_hp((int)party_species[0]));
