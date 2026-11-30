@@ -1294,7 +1294,7 @@ int main(void)
                             else if (shop_selection == 4) hygiene_kits++;
                             else home_crates++;
                             save_shop(money, potions, antidotes, food_packs, hygiene_kits, home_crates, berries, herbs, fiber, wood, mushrooms, ore);
-                            save_party(party_count, party_species, capture_balls);
+                            save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
                             message = "Purchase complete. Your wallet and supply bag have been saved.";
                         }
                     }
@@ -1319,7 +1319,7 @@ int main(void)
                         party_individual_id[party_selection] = id_swap;
                         party_selection = 0;
                         save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
-                        message = save_party(party_count, party_species, capture_balls) ?
+                        message = save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls) ?
                             "Your chosen Pokemon now leads the party. Party saved." :
                             "Lead Pokemon changed, but party saving failed.";
                     }
@@ -1442,7 +1442,7 @@ int main(void)
                         pokemon_memory[0] |= 32u;
                         save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
                         player_hp = clamp(player_hp, 1, pokemon_max_hp((int)incoming));
-                        save_party(party_count, party_species, capture_balls);
+                        save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
                         message = "You called your next partner into battle! L1 rotates your party lead.";
                     } else if (circle_pressed) {
                         if (trainer_battle) {
@@ -1464,7 +1464,7 @@ int main(void)
                                 dex_caught |= 1u << (wild_species_id - 1);
                                 save_dex(dex_model, dex_seen, dex_caught);
                                 in_battle = 0;
-                                save_party(party_count, party_species, capture_balls);
+                                save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
                                 save_available = save_game(helped_villager, declined_villager,
                                     village_trust, lucy_relationship, brock_comedy_count,
                                     friendship_memory, battle_victories, battle_escapes);
@@ -1480,7 +1480,7 @@ int main(void)
                                     message = "The Pokemon broke free and counterattacked. Weaken it before trying again.";
                                 }
                             }
-                            save_party(party_count, party_species, capture_balls);
+                            save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
                         }
                     } else if (square_pressed) {
                         wild_hp -= pokemon_attack_power((int)party_species[0], 0) + strategy_bonus;
