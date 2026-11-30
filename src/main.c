@@ -84,7 +84,9 @@ static const char *interact_with_landmark(int player_x, int player_z)
 static void draw_story_scene(int scene_type, int scene_step,
                               int friendship_achievement,
                               int brock_achievement,
-                              int lucy_achievement)
+                              int lucy_achievement,
+                              int lucy_relationship,
+                              int brock_comedy_count)
 {
     static const char *friendship[] = {
         "ASH AND PIKACHU: A BOND BEGINS",
@@ -100,7 +102,12 @@ static void draw_story_scene(int scene_type, int scene_step,
         "Misty grabs Brock by the ear while Ash tries not to laugh.",
         "ACHIEVEMENT UNLOCKED: LOVE IS COMPLICATED"
     };
-    static const char *lucy[] = {
+    static const char *lucy_chapters[4][5] = {
+        {"A QUIET MOMENT WITH LUCY", "Brock meets Lucy after a long day at the Battle Pike.", "For once, Brock slows down and listens instead of showing off.", "Lucy appreciates the caring person beneath the theatrics.", "ACHIEVEMENT UNLOCKED: THE HEART BEHIND THE SMILE"},
+        {"A MEMORY THEY SHARE", "Brock remembers helping a tired Pokemon with Lucy.", "Lucy asks why caring for Pokemon means so much to him.", "Brock answers honestly. Lucy listens, and their trust grows.", "A SHARED MEMORY IS ADDED TO THEIR STORY"},
+        {"MORE THAN A PASSING VISIT", "Brock returns to the Battle Pike, hoping Lucy has time to talk.", "Lucy admits she has started looking forward to his visits.", "Brock promises to make time for her while travelling.", "THEIR BOND DEEPENS"},
+        {"A PROMISE TO RETURN", "Lucy and Brock look back on the adventures they have shared.", "Lucy: Wherever your journey takes you, come back and tell me.", "Brock: I will. I want you to be part of the stories still ahead.", "A PROMISE TO RETURN IS RECORDED"}
+    };
         "A QUIET MOMENT WITH LUCY",
         "Brock meets Lucy after a long day at the Battle Pike.",
         "For once, Brock slows down and listens instead of showing off.",
@@ -117,7 +124,7 @@ static void draw_story_scene(int scene_type, int scene_step,
         achievement = "Love Is Complicated";
         earned = brock_achievement;
     } else if (scene_type == 2) {
-        lines = lucy;
+        lines = lucy_chapters[clamp(lucy_relationship, 0, 3)];
         achievement = "The Heart Behind the Smile";
         earned = lucy_achievement;
     }
@@ -147,18 +154,34 @@ static void draw_story_scene(int scene_type, int scene_step,
         else if (scene_step == 3)
             scr_printf("Misty: Come on, lovestruck! Ash: Here we go again!\n");
         else
-            scr_printf("Another comedy moment for the group's memory album.\n");
+            scr_printf("Brock's friends remember comedy incident #%d.\\n", brock_comedy_count);
     } else {
-        if (scene_step == 0)
-            scr_printf("The Battle Pike is quieter now. Lucy has time to talk.\n");
-        else if (scene_step == 1)
-            scr_printf("Brock: I wanted to see how your day went.\n");
-        else if (scene_step == 2)
-            scr_printf("Lucy: I like this side of you. You don't have to impress me.\n");
-        else if (scene_step == 3)
-            scr_printf("Brock smiles, a little speechless for once.\n");
-        else
-            scr_printf("A new chapter in their story is recorded.\n");
+        if (lucy_relationship == 0) {
+            if (scene_step == 0) scr_printf("The Battle Pike is quieter now. Lucy has time to talk.\\n");
+            else if (scene_step == 1) scr_printf("Brock: I wanted to see how your day went.\\n");
+            else if (scene_step == 2) scr_printf("Lucy: I like this side of you. You don't have to impress me.\\n");
+            else if (scene_step == 3) scr_printf("Brock smiles, a little speechless for once.\\n");
+            else scr_printf("Their first quiet conversation is remembered.\\n");
+        } else if (lucy_relationship == 1) {
+            if (scene_step == 0) scr_printf("Lucy remembers their time helping a Pokemon together.\\n");
+            else if (scene_step == 1) scr_printf("Brock shares why caring for Pokemon means so much to him.\\n");
+            else if (scene_step == 2) scr_printf("Lucy remembers his kindness from their earlier adventure.\\n");
+            else if (scene_step == 3) scr_printf("They discover another thing they have in common.\\n");
+            else scr_printf("Their shared adventure becomes part of their history.\\n");
+        } else if (lucy_relationship == 2) {
+            if (scene_step == 0) scr_printf("Lucy admits she has been looking forward to Brock's visits.\\n");
+            else if (scene_step == 1) scr_printf("Brock listens carefully. He wants to understand her life too.\\n");
+            else if (scene_step == 2) scr_printf("They talk about keeping in touch while he travels.\\n");
+            else if (scene_step == 3) scr_printf("A promise is made freely, with no pressure or demands.\\n");
+            else scr_printf("Their growing trust is remembered.\\n");
+        } else {
+            if (scene_step == 0) scr_printf("Lucy and Brock look back on the adventures they have shared.\\n");
+            else if (scene_step == 1) scr_printf("Lucy: Wherever your journey takes you, come back and tell me.\\n");
+            else if (scene_step == 2) scr_printf("Brock: I will. I want you to be part of the stories still ahead.\\n");
+            else if (scene_step == 3) scr_printf("They share a warm smile and enjoy the quiet moment.\\n");
+            else scr_printf("The promise to return is now part of their shared history.\\n");
+        }
+        scr_printf("Lucy bond chapter: %d of 4\\n", lucy_relationship + 1);
     }
 
     if (scene_step == max_step && earned)
@@ -169,7 +192,7 @@ static void draw_story_scene(int scene_type, int scene_step,
 
 static void draw_world(int player_x, int player_z, int connected,
                        int sprinting, int in_battle, int player_hp,
-                       int wild_hp, int pending_choice, int helped_villager, int declined_villager, int village_trust, int friendship_achievement, int brock_achievement, int lucy_achievement, const char *message)
+                       int wild_hp, int pending_choice, int helped_villager, int declined_villager, int village_trust, int friendship_achievement, int brock_achievement, int lucy_achievement, int lucy_relationship, int brock_comedy_count, const char *message)
 {
     int x, z;
     const char *nearby = nearby_landmark(player_x, player_z);
@@ -205,6 +228,7 @@ static void draw_world(int player_x, int player_z, int connected,
                friendship_achievement ? "earned" : "locked",
                brock_achievement ? "earned" : "locked",
                lucy_achievement ? "earned" : "locked");
+    scr_printf("Brock comedy memories: %d | Lucy bond chapter: %d/4\\n", brock_comedy_count, lucy_relationship + 1);
     scr_printf("Map: C church, P plaza, S supply stand, H home, T trees, ~ pond, g tall grass\n");
     scr_printf("Movement: %s\n", sprinting ? "Fast" : "Walking");
     scr_printf("Village trust: %d | Neighbour helped: %s\n",
@@ -231,6 +255,9 @@ int main(void)
     int friendship_achievement = 0;
     int brock_achievement = 0;
     int lucy_achievement = 0;
+    int lucy_relationship = 0;
+    int brock_comedy_count = 0;
+    int friendship_memory = 0;
     int pending_choice = 0;
     int helped_villager = 0;
     int declined_villager = 0;
@@ -276,12 +303,16 @@ int main(void)
                             scene_step++;
                         } else if (scene_step == 3) {
                             scene_step = 4;
-                            if (scene_type == 0)
+                            if (scene_type == 0) {
                                 friendship_achievement = 1;
-                            else if (scene_type == 1)
+                                friendship_memory = 1;
+                            } else if (scene_type == 1) {
                                 brock_achievement = 1;
-                            else
+                                brock_comedy_count = clamp(brock_comedy_count + 1, 0, 99);
+                            } else {
                                 lucy_achievement = 1;
+                                lucy_relationship = clamp(lucy_relationship + 1, 0, 3);
+                            }
                         } else {
                             scene_active = 0;
                             message = "Memory recorded: A Bond Begins.";
@@ -371,10 +402,10 @@ int main(void)
         }
 
         if (scene_active) {
-            draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement);
+            draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count);
         } else {
             draw_world(player_x, player_z, connected, sprinting, in_battle,
-                       player_hp, wild_hp, pending_choice, helped_villager, declined_villager, village_trust, friendship_achievement, brock_achievement, lucy_achievement, message);
+                       player_hp, wild_hp, pending_choice, helped_villager, declined_villager, village_trust, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, message);
         }
         DelayThread(16000);
     }
