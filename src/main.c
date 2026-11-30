@@ -581,7 +581,7 @@ static void draw_world(int region, int player_x, int player_z, int connected,
         scr_printf("|");
         for (x = 0; x < MAP_WIDTH; ++x) {
             char tile = world_tile(region, x, z);
-            if (x == 10 && z == 5 && helped_villager)
+            if (region == REGION_PALLET && x == 10 && z == 5 && helped_villager)
                 tile = 'S'; /* Neighbour's new supply stand */
             if (x == player_x && z == player_z)
                 tile = '@';
