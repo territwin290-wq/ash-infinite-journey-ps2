@@ -62,3 +62,7 @@ The PS2 battle loop now uses species-specific prototype HP and attack values, su
 
 ### First route trainer encounter
 Route 1 now has a trainer marker that starts a Pidgey trainer battle. Trainer-owned Pokémon cannot be captured, and the encounter uses the same species-specific battle stats, moves, and party switching as wild battles. This is a repeatable prototype trainer; named teams, persistent defeat flags, rewards, and additional anime-placed trainers remain future work.
+
+
+### Everyday shopping and Poké Mart economy
+Viridian City's Poké Mart now opens a shopping screen with a persistent wallet and inventory saved in `AIJ_SHOP.DAT`. The initial shelf offers Poké Balls, Potions, Antidotes, travel food packs, hygiene essentials, and home supply crates. Square browses, Cross purchases one item, and Triangle exits. Poké Balls synchronize with the party save. Other supplies are currently tracked as inventory counts; using them and operating groceries, clothing stores, furniture shops, and malls are future milestones.
