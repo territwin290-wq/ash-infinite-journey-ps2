@@ -1413,7 +1413,7 @@ int main(void)
                                 berries--;
                                 if (wild_trust[wild_species_id] < 100) wild_trust[wild_species_id] += 10;
                                 if (wild_trust[wild_species_id] > 100) wild_trust[wild_species_id] = 100;
-                                save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
+                                save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                                 save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
                                 message = "You place a berry on the ground and step back. The wild Pokemon cautiously approaches to investigate.";
                             } else if (conversation_selection == 1) message = "You have no berries to offer. It is best not to crowd the wild Pokemon.";
@@ -1429,7 +1429,7 @@ int main(void)
                             else if (conversation_selection == 2 && food_packs > 0) {
                                 food_packs--;
                                 pokemon_memory[0] |= 64u;
-                                save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
+                                save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                                 save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
                                 message = ((int)party_species[0] == 1) ? "Pikachu happily nibbles the berry-flavoured snack and gives a pleased cry." : "Your partner accepts the snack and enjoys sharing a quiet moment with you.";
                             } else if (conversation_selection == 2) message = "You have no travel snacks. Visit a shop or craft a meal.";
@@ -1437,7 +1437,7 @@ int main(void)
                             if (pokemon_bond[0] < 100) pokemon_bond[0] += (conversation_selection == 2 ? 4u : 2u);
                             if (pokemon_bond[0] > 100) pokemon_bond[0] = 100;
                             pokemon_memory[0] |= (1u << conversation_selection);
-                            save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
+                            save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                             if (!friendship_memory) friendship_memory = 1;
                             save_game(helped_villager,declined_villager,village_trust,lucy_relationship,brock_comedy_count,friendship_memory,battle_victories,battle_escapes);
                         } else {
@@ -1510,7 +1510,7 @@ int main(void)
                         party_individual_id[0] = party_individual_id[party_selection];
                         party_individual_id[party_selection] = id_swap;
                         party_selection = 0;
-                        save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
+                        save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                         message = save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls) ?
                             "Your chosen Pokemon now leads the party. Party saved." :
                             "Lead Pokemon changed, but party saving failed.";
@@ -1632,7 +1632,7 @@ int main(void)
                         party_individual_id[0] = party_individual_id[1];
                         party_individual_id[1] = id_out;
                         pokemon_memory[0] |= 32u;
-                        save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
+                        save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                         player_hp = clamp(player_hp, 1, pokemon_max_hp((int)incoming));
                         save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
                         message = "You called your next partner into battle! L1 rotates your party lead.";
@@ -1651,7 +1651,7 @@ int main(void)
                                 pokemon_bond[party_count] = 0;
                                 pokemon_memory[party_count] = 0;
                                 party_count++;
-                                save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
+                                save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                                 dex_seen |= 1u << (wild_species_id - 1);
                                 dex_caught |= 1u << (wild_species_id - 1);
                                 save_dex(dex_model, dex_seen, dex_caught);
@@ -1683,7 +1683,7 @@ int main(void)
                             battle_victories = clamp(battle_victories + 1, 0, 9999);
                             pokemon_memory[0] |= 16u;
                             if (pokemon_bond[0] < 100) pokemon_bond[0] += 3;
-                            save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
+                            save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                             money = clamp(money + (trainer_battle ? 100 : 20), 0, 999999);
                             berries = clamp(berries + 1, 0, 999);
                             if (wild_species_id >= 4) herbs = clamp(herbs + 1, 0, 999);
@@ -1715,7 +1715,7 @@ int main(void)
                             battle_victories = clamp(battle_victories + 1, 0, 9999);
                             pokemon_memory[0] |= 16u;
                             if (pokemon_bond[0] < 100) pokemon_bond[0] += 3;
-                            save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
+                            save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                             money = clamp(money + (trainer_battle ? 100 : 20), 0, 999999);
                             berries = clamp(berries + 1, 0, 999);
                             if (wild_species_id >= 4) herbs = clamp(herbs + 1, 0, 999);
@@ -1774,7 +1774,13 @@ int main(void)
                 if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(region, next_x, next_z)) {
                     player_x = next_x;
                     player_z = next_z;
-                    if (changed_region) save_world(region, player_x, player_z);
+                    /* Persist checkpoints on area changes, not every held movement frame. */
+                    if (changed_region) {
+                        if (save_world(region, player_x, player_z))
+                            message = "Area checkpoint saved.";
+                        else
+                            message = "Area changed, but the memory-card checkpoint could not be written.";
+                    }
                     if (world_tile(region, player_x, player_z) == 'g')
                         message = "The grass rustles around you. Press CIRCLE to investigate.";
                 }
@@ -1896,7 +1902,7 @@ int main(void)
                     shield_ready = 0;
                     player_hp -= (pokemon_enemy_power(wild_species_id) + 1) / 2;
                     pokemon_memory[0] |= 128u;
-                    save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
+                    save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                     message = "Countershield! Your Pokémon reduced the impact.";
                 } else if (scare_ready) {
                     scare_ready = 0;
@@ -1905,7 +1911,7 @@ int main(void)
                 } else {
                     player_hp -= pokemon_enemy_power(wild_species_id);
                     pokemon_memory[0] |= 128u;
-                    save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust);
+                    save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                     message = "Opponent attacks! Move, dodge, or prepare a counter!";
                 }
                 if (player_hp <= 0) {
