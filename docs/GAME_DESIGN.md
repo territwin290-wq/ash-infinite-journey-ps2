@@ -1220,3 +1220,28 @@ The PS2 prototype is moving beyond a single generic attack. Each party species h
 ## First Kanto route trainer encounter
 
 The Route 1 blockout now includes a visible trainer marker beside the central path. Interacting with the trainer starts a Pidgey battle. The trainer's Pokémon is recorded as seen in the Kanto Pokédex, but cannot be captured. The player can use the active partner's attacks and switch the lead with L1. This first trainer is a repeatable prototype challenge; persistent one-time defeat flags, named trainer dialogue, full teams, prize money, and later route trainers are future work. The marker is a gameplay placeholder and must be repositioned/refined when the anime-referenced Route 1 map is expanded.
+
+
+## Everyday shopping, supplies, and retail districts
+
+The first working shop is the Viridian City Poké Mart. The prototype economy has a persistent wallet and a separate `AIJ_SHOP.DAT` save file so everyday supplies do not crowd the Pokémon party save. The starter wallet receives a modest test balance of 3,000 Poké Dollars when no shop save exists.
+
+Current Viridian Poké Mart shelf:
+- Poké Balls: 200 P
+- Potions: 300 P
+- Antidotes: 100 P
+- Travel food packs: 150 P
+- Hygiene essentials: 250 P
+- Home supply crates: 500 P
+
+Square browses the shelf, Cross buys one selected item, and Triangle leaves the shop. Quantities and money persist. Poké Balls are synchronized with the party save. Potions, Antidotes, food, hygiene kits, and home crates are currently stored as inventory counts; their use, cooking, healing, crafting, and furnishing interactions are future implementation tasks and must not be represented as already functional.
+
+The larger modern-game retail plan includes distinct shops and shopping centres rather than one universal shop menu:
+- Poké Marts: capture supplies, medicine, travel basics, and region-appropriate trainer gear.
+- Grocers and markets: ingredients, prepared meals, household staples, seasonal produce, and local specialties.
+- Clothing shops: outfits, shoes, weather gear, accessories, and regional fashion.
+- Pharmacies and care shops: first-aid and everyday personal-care items, with age-appropriate presentation.
+- Home and furniture stores: beds, blankets, pillows, kitchenware, storage, lighting, decorations, and modular building materials.
+- Department stores and malls: multiple specialist shops, food courts, public spaces, services, events, and optional side activities.
+
+Stock, prices, opening hours, store size, and available services vary by town/city, region, season, story chapter, and player choices. Player-funded community projects, restored shops, supply shortages, local events, and relationships with shopkeepers can change what is available. Anime locations and recognizable store layouts should be checked against the relevant episodes; the compact PS2 blockout is a functional placeholder, not a claim of exact anime floor plans.
