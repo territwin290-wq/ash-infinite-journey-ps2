@@ -1311,3 +1311,28 @@ Prototype gathering is intentionally simple: battle victories award a small mone
 Recipe discovery can come from shopkeepers, NPC relationships, schools, books, quests, experiments, regional traditions, and observing how materials are used. Some recipes require a tool or station even when the ingredients are available. Players can experiment, but failed experiments should have understandable costs and never destroy unique story items without warning.
 
 Modern editions can expand this into a deep crafting simulation with quality grades, durability, item variants, custom designs, ingredient seasons, freshness, NPC-made goods, trade professions, and community workshops. The PS2 version uses a short recipe list and compact inventory to respect memory and performance limits. Direct healing/item use, cooking buffs, and placing crafted furniture are separate future implementation milestones.
+
+
+## Free-roam conversations with people and Pokemon
+
+Conversation is a first-class activity outside battle. The player can speak with residents, travelling trainers, shopkeepers, companions, and their own Pokemon. Dialogue should be contextual rather than a universal list of repeated lines.
+
+### Conversation topics and responses
+- NPC topics include greetings, local knowledge, travel advice, community needs, quests, services, trading, and follow-up questions.
+- Partner Pokemon topics include reassurance, checking how they feel, sharing food, training together, praise, and discussing nearby events.
+- Wild Pokemon should be approached with care. Their willingness to interact depends on temperament, species, fear, trust, environment, and whether the player respects their space.
+- Responses should account for relationship, recent actions, local events, time, weather, needs, health, and relevant story progress.
+- Important conversations can be remembered and later referenced by characters. A conversation memory is not a promise that every line is dynamically generated; the PS2 build uses authored response variants and compact saved values.
+- Pokemon should communicate through expressive behaviour, sounds, gestures, and context. Natural spoken language is a long-term optional voice feature, not an assumption that every Pokemon literally speaks human language.
+
+### Current PS2 conversation prototype
+- In free roam, Triangle opens a conversation with the current lead Pokemon.
+- At Viridian City's plaza, Circle starts a conversation with a local resident.
+- Square cycles four topics, Cross selects/speaks, and Triangle closes the conversation.
+- The first partner topics cover kindness, checking mood/condition, offering a travel snack, and practising together. Offering a snack consumes one food pack when available.
+- The resident topics cover greeting, town information, journey advice, and community needs.
+- Partner conversation moments update the existing friendship-memory field in the adventure save. NPC responses currently use authored context variants and the existing town-trust / battle-progress values.
+- This is an initial text-menu prototype. It does not yet provide microphone capture, speech recognition, generated natural dialogue, a full NPC roster, or independent memory records for every character.
+
+### Voice conversation roadmap
+Microphone use remains optional. Future platforms may support push-to-talk conversation and spoken commands, with clear mic-active indicators, privacy controls, language options, and complete controller/text alternatives. PS2 microphone support depends on compatible hardware and a verified SDK input path.
