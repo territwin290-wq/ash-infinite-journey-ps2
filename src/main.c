@@ -138,11 +138,11 @@ int main(void)
             connected = 1;
             if (padRead(0, 0, &buttons) > 0) {
                 unsigned short pressed = buttons.btns;
-                int step = (pressed & PAD_CROSS) ? 1 : 2;
+                int step = (pressed & PAD_CROSS) ? 2 : 1;
                 int next_x = player_x;
                 int next_z = player_z;
 
-                sprinting = (pressed & PAD_CROSS) ? 0 : 1;
+                sprinting = (pressed & PAD_CROSS) ? 1 : 0;
 
                 if (!(pressed & PAD_LEFT)) next_x -= step;
                 else if (!(pressed & PAD_RIGHT)) next_x += step;
