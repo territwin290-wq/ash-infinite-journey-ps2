@@ -1132,51 +1132,45 @@ static void draw_world(int region, int player_x, int player_z, int connected,
 
 static void draw_quantum_splash(int frame)
 {
-    int i;
     int phase = frame / 12;
     scr_clear();
-    scr_printf("\\n");
     if (phase < 1) {
-        scr_printf("\\n\\n\\n\\n\\n");
-        scr_printf("                    .\\n");
-        scr_printf("             QUANTUM ANGEL\\n");
-        scr_printf("          One spark. Infinite worlds.\\n");
+        scr_printf("\n\n\n\n\n");
+        scr_printf("                    .\n");
+        scr_printf("             QUANTUM ANGEL\n");
+        scr_printf("          One spark. Infinite worlds.\n");
     } else if (phase < 2) {
-        scr_printf("\\n\\n");
-        scr_printf("              .       *\\n");
-        scr_printf("         *       .       .\\n");
-        scr_printf("              \\xE2\\x80\\xA2\\n");
-        scr_printf("       A signal awakens...\\n");
+        scr_printf("\n\n");
+        scr_printf("              .       *\n");
+        scr_printf("         *       .       .\n");
+        scr_printf("              o\n");
+        scr_printf("       A signal awakens...\n");
     } else if (phase < 3) {
-        scr_printf("       .       *        .       *\\n");
-        scr_printf("   *       .       .        .       .\\n");
-        scr_printf("        .       *       .\\n");
-        scr_printf("             .   *   .\\n");
-        scr_printf("        *      .   .      *\\n");
-        scr_printf("           GALACTIC FORMATION\\n");
+        scr_printf("       .       *        .       *\n");
+        scr_printf("   *       .       .        .       .\n");
+        scr_printf("        .       *       .\n");
+        scr_printf("             .   *   .\n");
+        scr_printf("        *      .   .      *\n");
+        scr_printf("           GALACTIC FORMATION\n");
     } else if (phase < 4) {
-        scr_printf("   *     .      .  *  .      .     *\\n");
-        scr_printf("       .     .-~~~~~~~~-.     .\\n");
-        scr_printf("   .      .-'  *  .  *   '-.      .\\n");
-        scr_printf("       .'    .  .  .  .     '.\\n");
-        scr_printf("      /   *      \\xE2\\x88\\x9E      *   \\\\n");
-        scr_printf("      \\   *   .      .   *   /\\n");
-        scr_printf("       '.     .  *  .      .'\\n");
-        scr_printf("          '-.________.-'\\n");
+        scr_printf("   *     .      .  *  .      .     *\n");
+        scr_printf("       .     .-~~~~~~~~-.     .\n");
+        scr_printf("   .      .-'  *  .  *   '-.      .\n");
+        scr_printf("       .'    .  .  .  .     '.\n");
+        scr_printf("      /   *       INFINITY   *   \\\n");
+        scr_printf("      \\   *   .      .   *   /\n");
+        scr_printf("       '.     .  *  .      .'\n");
+        scr_printf("          '-.________.-'\n");
     } else {
-        scr_printf("       .       *       .       *\\n");
-        scr_printf("            .-========-.\\n");
-        scr_printf("         .-'  \\xE2\\x88\\x9E  '-.\\n");
-        scr_printf("       _/\\\\   /\\\\   \\\\_\\n");
-        scr_printf("      /  \\\\___/  \\\\___/  \\\\n");
-        scr_printf("          QUANTUM ANGEL\\n");
-        scr_printf("                \\xE2\\x88\\x9E\\n");
-        scr_printf("       INFINITE WORLDS. ONE SYSTEM.\\n");
-        scr_printf("          A TJ NORTHEAST CREATION\\n");
+        scr_printf("       .       *       .       *\n");
+        scr_printf("            .-========-.\n");
+        scr_printf("         .-' INFINITY '-.\n");
+        scr_printf("       _/\\   /\\   /\\   \\_\n");
+        scr_printf("      /  \\_/  \\_/  \\_/  \\\n");
+        scr_printf("          QUANTUM ANGEL\n");
+        scr_printf("       INFINITE WORLDS. ONE SYSTEM.\n");
+        scr_printf("          A TJ NORTHEAST CREATION\n");
     }
-    for (i = 0; i < (frame % 4); ++i)
-        scr_printf(" ");
-    scr_printf("\\n");
 }
 
 static void draw_opening_cinematic(int step)
