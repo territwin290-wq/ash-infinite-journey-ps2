@@ -126,3 +126,7 @@ The PS2 exploration HUD now gives a short field objective for each connected Kan
 
 ### First Route 1 trainer milestone
 Defeating the Route 1 trainer now unlocks a persistent profile achievement, **First Route Victory**. It is stored in the separate `AIJ_ACH.DAT` archive, so it survives starting a new journey. The achievement archive now tracks six milestones and calculates its percentage against that total. Trainer victories also continue to award the existing trainer reward and crafting material. This is a first milestone, not a complete trainer roster or rival system.
+
+
+### Route 2 trainer encounter
+Route 2 now includes a second trainer challenge. The nearby trainer fields a Rattata, while the Route 1 trainer fields a Pidgey. The battle HUD distinguishes trainer challenges from wild encounters, and the Route 2 field objective points the player toward this encounter. Both trainer battles use the existing no-capture rule and trainer reward loop. More trainers, individual trainer identities, rematches, and richer team lineups remain planned.
