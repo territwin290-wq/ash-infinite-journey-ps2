@@ -1132,13 +1132,15 @@ static void draw_world(int region, int player_x, int player_z, int connected,
 
 static void draw_quantum_splash(int frame)
 {
-    int phase = frame / 12;
+    int phase = frame / 50;
+    int pulse_speed = 10 - (frame / 8);
+    if (pulse_speed < 2) pulse_speed = 2;
     scr_clear();
     if (phase < 1) {
         scr_printf("\n\n\n\n\n");
-        if (frame % 3 == 0)
+        if ((frame % pulse_speed) < (pulse_speed / 3 + 1))
             scr_printf("                    .\n");
-        else if (frame % 3 == 1)
+        else if ((frame % pulse_speed) < (2 * pulse_speed / 3 + 1))
             scr_printf("                    o\n");
         else
             scr_printf("                    O\n");
@@ -1175,6 +1177,7 @@ static void draw_quantum_splash(int frame)
         scr_printf("          QUANTUM ANGEL\n");
         scr_printf("       INFINITE WORLDS. ONE SYSTEM.\n");
         scr_printf("          A TJ NORTHEAST CREATION\n");
+        scr_printf("             PS2 TEST EDITION\n");
     }
 }
 
@@ -1348,7 +1351,7 @@ int main(void)
     /* Quantum Angel identity animation plays before the game cinematic. */
     {
         int logo_frame;
-        for (logo_frame = 0; logo_frame < 60; ++logo_frame) {
+        for (logo_frame = 0; logo_frame < 250; ++logo_frame) {
             draw_quantum_splash(logo_frame);
             DelayThread(40000);
         }
