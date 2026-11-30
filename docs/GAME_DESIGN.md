@@ -1362,3 +1362,12 @@ The conversation panel now shows an authored preference and activity style for t
 Kind conversation and partner interaction now add small bond gains and record which of the four conversation topics were selected. Sharing a snack adds a slightly larger gain. Offering a berry to a wild Pokemon consumes one berry and raises that species' trust. These are starter rules, not a complete simulation of appetite or emotion: the preference labels are authored by species, snack effects are not yet ingredient-specific, and the same species-level wild trust applies to every wild individual of that species.
 
 Next engineering steps include per-individual personality seeds, actual favourite/disliked food reactions, fear and comfort triggers, weather and habitat responses, memory of specific player actions, and bond migration tied to stable Pokemon identities rather than party slots. No Pokemon should be forced to accept food, touch, training or company.
+
+
+## Pokémon event memories and identity continuity
+
+The next PS2 prototype layer records a few meaningful shared events in the bond save: celebrating a battle victory, being selected as the party lead, sharing a travel snack, and staying together through a difficult moment. The conversation panel can surface these remembered milestones. Battle victories grant a small bond increase.
+
+Party reordering and in-battle lead rotation now move the bond score and memory flags alongside the Pokémon species, so relationship progress stays with the selected party member during those swaps. Newly caught Pokémon begin with a clean bond and memory record.
+
+This remains a compact prototype rather than a full individual personality simulation. The save currently associates bond records with party positions/species, so duplicate Pokémon of the same species are not yet uniquely identified. A later stable individual ID system is needed before supporting deep personal histories, per-Pokémon fears, or long-term life events.
