@@ -227,7 +227,10 @@ int main(void)
     int in_battle = 0;
     int scene_active = 0;
     int scene_step = 0;
+    int scene_type = 0;
     int friendship_achievement = 0;
+    int brock_achievement = 0;
+    int lucy_achievement = 0;
     int pending_choice = 0;
     int helped_villager = 0;
     int declined_villager = 0;
