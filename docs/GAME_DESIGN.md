@@ -1222,6 +1222,27 @@ The PS2 prototype is moving beyond a single generic attack. Each party species h
 The Route 1 blockout now includes a visible trainer marker beside the central path. Interacting with the trainer starts a Pidgey battle. The trainer's Pokémon is recorded as seen in the Kanto Pokédex, but cannot be captured. The player can use the active partner's attacks and switch the lead with L1. This first trainer is a repeatable prototype challenge; persistent one-time defeat flags, named trainer dialogue, full teams, prize money, and later route trainers are future work. The marker is a gameplay placeholder and must be repositioned/refined when the anime-referenced Route 1 map is expanded.
 
 
+## Real-time Pokémon battles, tactics, and voice interaction
+
+The battle direction is action-based real time rather than a static turn queue. Pokémon should reposition, pursue, evade, recover, and choose opportunities continuously. Trainers issue commands, but a Pokémon's trust, confidence, temperament, experience, fatigue, and understanding affect how it responds. The PS2 prototype now has a timed opponent-action loop, directional dodge input, and a compact tactical-command prototype; this is an early systems test, not a finished real-time battle engine.
+
+### Tactical command families
+- **Flank / get behind:** ask a partner to circle around the opponent, then attack from the rear or side. Success depends on space, speed, awareness, and opponent tracking.
+- **Countershield:** brace with a move or defensive posture, reducing incoming damage and potentially reflecting or redirecting a follow-up when the matchup permits.
+- **Intimidate / scare tactics:** use presence, sound, illusion, or a threatening move to make an opponent hesitate. Some opponents resist or become more aggressive.
+- **Feint and bait:** pretend to commit to one action, draw a response, then punish the opening.
+- **Spin, roll, and unconventional movement:** use body movement to evade, build momentum, or change attack angles. A Pokémon may improvise a playful move such as rolling on its back if its anatomy and move set support it.
+- **Comedy / distraction:** harmless antics can briefly distract an opponent, but clever opponents may recognize repeated tricks.
+- **Move combinations:** coordinate two or more moves, including environmental interactions, chained attacks, defensive setups, and partner assists. Combinations require compatible timing, position, stamina, and move knowledge.
+
+### Strategy creation
+Players should be able to save custom strategies with a name, opening action, follow-up, fallback, target condition, and partner role. A strategy editor should support simple visual sequencing on controller and modern touch interfaces. Pokémon can learn, remember, adapt, or refuse strategies that conflict with their instincts or welfare. No strategy should guarantee success in every matchup.
+
+### Voice and microphone interaction
+Microphone support is optional and platform-specific. The PS2 build currently uses the DualShock 2 controller and does not yet include microphone capture or speech recognition. A later PS2 experiment would require compatible microphone hardware and a supported SDK/audio input path; modern editions can use platform microphone APIs and on-device or platform speech recognition where permitted. Voice commands should map to a safe, bounded command vocabulary first (for example: dodge, flank, defend, use a named move, return, follow), with push-to-talk, sensitivity settings, language options, and a full controller/text alternative. Natural conversation is a separate advanced feature and should not be promised as available in the PS2 prototype.
+
+Voice processing should clearly indicate when the microphone is active, avoid recording continuously by default, provide mute and deletion controls where recordings are stored, and keep gameplay fully playable without voice. The Pokémon should not be treated as a perfect speech parser: context, bond, noise, language, and battle pressure can affect interpretation.
+
 ## Crafting, cooking, and usable supplies
 
 The PS2 prototype has a saved material inventory and a compact recipe book. Recipes consume ingredients and create supplies; the first recipes cover Potions, Antidotes, berry meals, Poké Balls, home crates, and hygiene kits. The initial prototype gathers materials through encounters and region-specific activity, then saves the quantities in the separate shop/material save.
