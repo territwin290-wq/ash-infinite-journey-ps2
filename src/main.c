@@ -1102,6 +1102,68 @@ static void draw_world(int region, int player_x, int player_z, int connected,
     scr_printf("\nPrototype blockout, not final 3D graphics.\n");
 }
 
+static void draw_opening_cinematic(int step)
+{
+    scr_clear();
+    scr_printf("ASH INFINITE JOURNEY\n");
+    scr_printf("====================\n\n");
+    if (step == 0) {
+        scr_printf("A WORLD OF WONDERS\n\n");
+        scr_printf("Across a world filled with Pokemon,\n");
+        scr_printf("every path holds a story waiting to begin.\n\n");
+        scr_printf("Distant towns glow beneath the morning sun.\n");
+        scr_printf("Somewhere, a new Trainer is about to wake...\n");
+    } else if (step == 1) {
+        scr_printf("A FIRST FRIEND\n\n");
+        scr_printf("In a little town called Pallet,\n");
+        scr_printf("a young Trainer prepares for a great journey.\n\n");
+        scr_printf("A loyal partner will stand beside them,\n");
+        scr_printf("through victories, surprises and hard days.\n");
+    } else if (step == 2) {
+        scr_printf("THE WORLD IS ALIVE\n\n");
+        scr_printf("Beyond the town are winding roads,\n");
+        scr_printf("deep forests and people with stories of their own.\n\n");
+        scr_printf("Every choice can leave a mark.\n");
+        scr_printf("Every friendship can become a memory.\n");
+    } else {
+        scr_printf("YOUR JOURNEY STARTS HERE\n\n");
+        scr_printf("Meet new friends. Discover Pokemon.\n");
+        scr_printf("Explore, learn, laugh and grow together.\n\n");
+        scr_printf("The next chapter belongs to you.\n");
+    }
+    scr_printf("\n\nCROSS / START: Continue    TRIANGLE: Skip");
+}
+
+static void draw_live_title(int frame, int selection, int has_save, int options)
+{
+    int i;
+    scr_clear();
+    scr_printf("\n");
+    scr_printf("        *       .        *\n");
+    scr_printf("   .       ASH INFINITE JOURNEY       .\n");
+    scr_printf("      .   *   A WORLD OF FRIENDS   *\n\n");
+    scr_printf("       _/\\_                 _/\\_\n");
+    scr_printf("      /    \\   .  *  .      /    \\n");
+    scr_printf("     /  .   \\             /   .  \\n");
+    scr_printf("        (  o  )     .     (  o  )\n");
+    scr_printf("         /|_|\\             /|_|\\\n");
+    scr_printf("       Pikachu explores the world...\n\n");
+    for (i = 0; i < 3; ++i)
+        scr_printf("%s %s\n", selection == i ? ">" : " ",
+                   i == 0 ? "NEW JOURNEY" : (i == 1 ? "CONTINUE JOURNEY" : "OPTIONS"));
+    if (!has_save)
+        scr_printf("  Continue is unavailable until a journey is saved.\n");
+    if (options) {
+        scr_printf("\nOPTIONS PREVIEW\n");
+        scr_printf("Sound: planned | Display: PS2 text prototype\n");
+        scr_printf("Controls: D-pad move, Cross sprint / confirm, Circle interact\n");
+    }
+    scr_printf("\nCreated by TJ Northeast\n");
+    scr_printf("A living adventure begins with one step.\n");
+    scr_printf("\nD-PAD: Select   CROSS: Confirm   START: Confirm");
+    scr_printf("   Frame %d", frame / 8);
+}
+
 int main(void)
 {
     int region = REGION_PALLET;
@@ -1115,6 +1177,10 @@ int main(void)
     int scene_active = 0;
     int scene_step = 0;
     int scene_type = 0;
+    int opening_step = 0;
+    int title_frame = 0;
+    int title_selection = 0;
+    int title_options = 0;
     int friendship_achievement = 0;
     int brock_achievement = 0;
     int lucy_achievement = 0;
@@ -1202,6 +1268,90 @@ int main(void)
     padInit(0);
     padPortOpen(0, 0, padBuf);
 
+    /* Short, controller-advanced opening sequence. */
+    while (opening_step < 4) {
+        int state = padGetState(0, 0);
+        if (state == PAD_STATE_FINDCTP1) {
+            padSetMainMode(0, 0, PAD_MMODE_DUALSHOCK, PAD_MMODE_LOCK);
+        } else if (state == PAD_STATE_STABLE) {
+            struct padButtonStatus buttons;
+            if (padRead(0, 0, &buttons) > 0) {
+                int advance = !(buttons.btns & PAD_CROSS) || !(buttons.btns & PAD_START);
+                int skip = !(buttons.btns & PAD_TRIANGLE);
+                if (skip) opening_step = 4;
+                else if (advance) opening_step++;
+            }
+        }
+        draw_opening_cinematic(opening_step < 4 ? opening_step : 3);
+        DelayThread(16000);
+    }
+
+    /* Animated title menu. The background shifts while the player chooses. */
+    for (;;) {
+        int state = padGetState(0, 0);
+        int confirm = 0;
+        if (state == PAD_STATE_FINDCTP1) {
+            padSetMainMode(0, 0, PAD_MMODE_DUALSHOCK, PAD_MMODE_LOCK);
+        } else if (state == PAD_STATE_STABLE) {
+            struct padButtonStatus buttons;
+            if (padRead(0, 0, &buttons) > 0) {
+                if (!(buttons.btns & PAD_UP)) title_selection = (title_selection + 2) % 3;
+                if (!(buttons.btns & PAD_DOWN)) title_selection = (title_selection + 1) % 3;
+                if (!(buttons.btns & PAD_CROSS) || !(buttons.btns & PAD_START))
+                    confirm = 1;
+            }
+        }
+        draw_live_title(title_frame++, title_selection, save_available, title_options);
+        if (confirm) {
+            if (title_selection == 2) {
+                title_options = !title_options;
+            } else if (title_selection == 1 && save_available) {
+                message = "Welcome back! Your saved journey continues.";
+                break;
+            } else if (title_selection == 0) {
+                region = REGION_PALLET;
+                player_x = PLAYER_START_X;
+                player_z = PLAYER_START_Z;
+                helped_villager = declined_villager = village_trust = 0;
+                lucy_relationship = brock_comedy_count = friendship_memory = 0;
+                battle_victories = battle_escapes = 0;
+                party_count = 1;
+                party_species[0] = 1;
+                party_individual_id[0] = 1;
+                for (int i = 1; i < PARTY_CAPACITY; ++i) {
+                    party_species[i] = 0;
+                    party_individual_id[i] = 0;
+                }
+                for (int i = 0; i < PARTY_CAPACITY; ++i) {
+                    pokemon_bond[i] = 0;
+                    pokemon_memory[i] = 0;
+                }
+                for (int i = 0; i < 8; ++i) wild_trust[i] = 0;
+                next_individual_id = 2;
+                capture_balls = 5;
+                player_hp = 12;
+                money = 3000;
+                potions = antidotes = food_packs = hygiene_kits = home_crates = 0;
+                berries = herbs = fiber = wood = mushrooms = ore = 0;
+                dex_model = DEX_MODEL_KANTO;
+                dex_seen = dex_caught = 1u;
+                save_available = save_game(helped_villager,declined_villager,village_trust,
+                    lucy_relationship,brock_comedy_count,friendship_memory,battle_victories,battle_escapes);
+                save_world(region,player_x,player_z);
+                save_party(party_count,party_species,party_individual_id,next_individual_id,capture_balls);
+                save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,
+                    berries,herbs,fiber,wood,mushrooms,ore);
+                save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
+                save_dex(dex_model,dex_seen,dex_caught);
+                message = "A new journey begins in Pallet Town. Your first friend is waiting.";
+                break;
+            } else if (title_selection == 1 && !save_available) {
+                message = "There is no saved journey yet. Choose New Journey to begin.";
+            }
+        }
+        DelayThread(16000);
+    }
+
     for (;;) {
         int state = padGetState(0, 0);
         int sprinting = 0;
@@ -1246,7 +1396,7 @@ int main(void)
                         conversation_selection = (conversation_selection + 1) % 4;
                     } else if (cross_pressed) {
                         if (conversation_target == 2) {
-                            if (conversation_selection == 0) { if (wild_trust[wild_species_id] < 100) wild_trust[wild_species_id] += 2; save_bonds(party_species,pokemon_bond,pokemon_memory,wild_trust); message = "You keep your voice soft. The wild Pokemon relaxes slightly."; }
+                            if (conversation_selection == 0) { if (wild_trust[wild_species_id] < 100) wild_trust[wild_species_id] += 2; save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust); message = "You keep your voice soft. The wild Pokemon relaxes slightly."; }
                             else if (conversation_selection == 1 && berries > 0) {
                                 berries--;
                                 if (wild_trust[wild_species_id] < 100) wild_trust[wild_species_id] += 10;
