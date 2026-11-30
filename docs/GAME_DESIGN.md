@@ -1069,3 +1069,38 @@ The independent profile-level achievement archive grows into a completion collec
 - Display category totals, overall percentage, hidden entries, and progress counters. Show unlock timestamps only when a reliable platform clock is available.
 - The PS2 prototype starts with a small number of authored entries and expands incrementally. Its current Brock incident threshold prototype is tied to the active adventure's saved comedy count; a later profile-wide counter will be needed for cross-save totals.
 - Modern editions can synchronize supported achievements with platform trophy services, while retaining a locally viewable archive when offline.
+
+
+## Player home achievement room and memory displays
+
+The player's home can include a dedicated Achievement Room that turns milestones into visible pieces of the lived-in world. It is a physical, customizable room, not merely another achievement menu.
+
+### Displays and keepsakes
+- Trophy shelves for league wins, tournaments, contests, community projects, and major story milestones.
+- Ribbon frames and display boards for Pokémon Contest ribbons, badges, certificates, and research discoveries.
+- Photo walls and albums for companions, Pokémon, reunions, festivals, funny incidents, and heartfelt scenes.
+- Glass display cases for rare discoveries, special gifts, event keepsakes, and non-functional commemorative objects.
+- Dedicated friendship and relationship keepsakes for meaningful story milestones, including a quiet Battle Pike memento when Brock and Lucy's story reaches it.
+- A comedy corner for recurring gags and Team Rocket memorabilia. Brock's romantic mishaps can have a playful plaque, but never display private or humiliating material about women who declined him.
+- A Pokémon discovery cabinet for habitat notes, fossils, rare finds, and Pokédex milestones, with sensitive or living creatures never treated as trophies.
+
+### Building and customization
+- The room is part of the normal home-building system: choose its location, room size, wall/floor finishes, lighting, furniture, shelves, display cases, and decorations.
+- Place individual objects with rotation, snapping, preview, and undo. Offer curated layouts for players who prefer quick decorating.
+- Displays update from the profile achievement archive and adventure records. The player chooses which unlocked keepsakes to place; not every achievement must be displayed.
+- Distinguish profile-wide achievements from per-adventure mementos, and show which journey earned a particular item when relevant.
+- Keep display interactions optional and accessible. No achievement or main-story progression depends on decorating the room.
+
+### Visitors and Pokémon interactions
+- Friends and visitors can notice selected displays and make context-aware comments based on their personalities and shared history.
+- Companions can recall the event behind a photograph or trophy. Dialogue should avoid repeating the same line every visit.
+- Pokémon can investigate safe objects, nap near sunny windows, play around floor cushions, or react to familiar photographs and decorations according to their temperament.
+- Fragile, valuable, or sentimental objects use safe display cases. Pokémon interactions should never destroy a hard-earned keepsake without explicit player choice.
+- Visitors may bring a small gift, ask about a memory, or trigger an optional conversation. Their reactions should be warm and varied, not a compulsory checklist.
+- Example: Ash sees a framed Brock comedy plaque and asks what happened; Brock tries to explain while another companion already knows the story.
+
+### Platform scope
+- **PS2 Edition:** begin with the existing village house as a compact text-mode room prototype. Display a small number of achievement-linked cases and let the player cycle through them. Later replace text panels with simple 3D room geometry and a few reusable display props if the renderer and memory budget allow.
+- **Modern editions:** support fully furnished rooms, free placement, larger collections, photo album presentation, companion visitor routines, Pokémon reactions, and expanded home customization.
+- The room reads achievement data from the independent profile archive, so it remains consistent across adventure saves. Adventure-specific photographs and mementos retain their save-slot association.
+- Offline access is required. Cloud/profile synchronization is optional and must not be required to view locally earned achievements.
