@@ -538,6 +538,7 @@ static char world_tile(int region, int x, int z)
         return '.';
     }
     if (region == REGION_ROUTE1) {
+        if (x == 10 && z == 5) return 'B';
         if (x == 0 || x == 20) return 'T';
         if ((x >= 3 && x <= 6 && z >= 3 && z <= 8) ||
             (x >= 14 && x <= 17 && z >= 2 && z <= 7)) return 'g';
@@ -576,7 +577,7 @@ static int is_blocked(int region, int x, int z)
 {
     char tile = world_tile(region, x, z);
     return tile == 'C' || tile == 'P' || tile == 'H' || tile == 'N' ||
-           tile == 'M' || tile == 'G' || tile == 'T' || tile == '~';
+           tile == 'M' || tile == 'G' || tile == 'B' || tile == 'T' || tile == '~';
 }
 
 static const char *nearby_landmark(int region, int player_x, int player_z)
@@ -590,6 +591,9 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
             (player_z == 2 && (player_x == 15 || player_x == 17))) return "Nurse Center";
         if ((player_x == 4 && (player_z == 3 || player_z == 5)) ||
             (player_z == 4 && (player_x == 3 || player_x == 5))) return "House";
+    } else if (region == REGION_ROUTE1) {
+        if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
+            (player_z == 5 && (player_x == 9 || player_x == 11))) return "Route Trainer";
     } else if (region == REGION_VIRIDIAN) {
         if ((player_x == 5 && (player_z == 2 || player_z == 4)) ||
             (player_z == 3 && (player_x == 4 || player_x == 6))) return "Nurse Center";
@@ -623,6 +627,8 @@ static const char *interact_with_landmark(int region, int player_x, int player_z
         return "Viridian Poke Mart. Supplies and capture capsules are sold here.";
     if (landmark[0] == 'G')
         return "Viridian Gym. Its doors are not yet open in this story chapter.";
+    if (landmark[0] == 'R')
+        return "A young trainer is practising with a Pidgey beside Route 1. Press CIRCLE to challenge them.";
     return "A little village home. Someone may be inside.";
 }
 
@@ -809,6 +815,7 @@ int main(void)
     int player_z = PLAYER_START_Z;
     int connected = 0;
     int in_battle = 0;
+    int trainer_battle = 0;
     int scene_active = 0;
     int scene_step = 0;
     int scene_type = 0;
@@ -1015,7 +1022,9 @@ int main(void)
                         save_party(party_count, party_species, capture_balls);
                         message = "You called your next partner into battle! L1 rotates your party lead.";
                     } else if (circle_pressed) {
-                        if (capture_balls <= 0) {
+                        if (trainer_battle) {
+                            message = "You cannot capture another trainer's Pokemon. Battle fairly!";
+                        } else if (capture_balls <= 0) {
                             message = "No capture capsules remain. Visit a shop when one is available.";
                         } else if (party_count >= PARTY_CAPACITY) {
                             message = "Your party is full. A storage system will be added in a later build.";
@@ -1037,6 +1046,7 @@ int main(void)
                                 if (player_hp <= 0) {
                                     player_hp = 0;
                                     in_battle = 0;
+                                    trainer_battle = 0;
                                     message = "The Pokemon broke free. Your partner needs rest at the Pokemon Center.";
                                 } else {
                                     message = "The Pokemon broke free and counterattacked. Weaken it before trying again.";
@@ -1053,14 +1063,16 @@ int main(void)
                             save_available = save_game(helped_villager, declined_villager,
                                 village_trust, lucy_relationship, brock_comedy_count,
                                 friendship_memory, battle_victories, battle_escapes);
-                            message = save_available ?
-                                "Victory remembered and saved. The village may hear about it." :
-                                "Victory remembered this session; memory-card save failed.";
+                            message = trainer_battle ? "Trainer defeated! Your first route challenge is complete." :
+                                (save_available ? "Victory remembered and saved. The village may hear about it." :
+                                "Victory remembered this session; memory-card save failed.");
+                            trainer_battle = 0;
                         } else {
                             player_hp -= pokemon_enemy_power(wild_species_id);
                             if (player_hp <= 0) {
                                 player_hp = 0;
                                 in_battle = 0;
+                                trainer_battle = 0;
                                 message = "Your Pokemon needs a rest. Visit the Pokemon Centre.";
                             } else {
                                 message = "Your Pokemon used Tackle! The wild Pokemon counterattacked.";
@@ -1077,14 +1089,17 @@ int main(void)
                             save_available = save_game(helped_villager, declined_villager,
                                 village_trust, lucy_relationship, brock_comedy_count,
                                 friendship_memory, battle_victories, battle_escapes);
-                            message = save_available ?
+                            message = trainer_battle ? "Trainer defeated! Your route challenge is complete." :
+                                (save_available ?
                                 (active_species == 1 ? "Thunder Shock wins the battle! Victory saved." : "Quick Attack wins the battle! Victory saved.") :
-                                "The battle is won, but the memory-card save failed.";
+                                "The battle is won, but the memory-card save failed.");
+                            trainer_battle = 0;
                         } else {
                             player_hp -= pokemon_enemy_power(wild_species_id);
                             if (player_hp <= 0) {
                                 player_hp = 0;
                                 in_battle = 0;
+                                trainer_battle = 0;
                                 message = "Your partner needs a rest at the Pokemon Center.";
                             } else {
                                 message = active_species == 1 ?
@@ -1094,6 +1109,7 @@ int main(void)
                         }
                     } else if (triangle_pressed) {
                         in_battle = 0;
+                        trainer_battle = 0;
                         battle_escapes = clamp(battle_escapes + 1, 0, 9999);
                         save_available = save_game(helped_villager, declined_villager,
                             village_trust, lucy_relationship, brock_comedy_count,
@@ -1166,6 +1182,15 @@ int main(void)
                     } else if (region == REGION_PALLET && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'H') {
                         achievement_room = 1;
                         room_selection = 0;
+                    } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'R') {
+                        trainer_battle = 1;
+                        in_battle = 1;
+                        player_hp = pokemon_max_hp((int)party_species[0]);
+                        wild_species_id = 2;
+                        wild_hp = pokemon_max_hp(wild_species_id);
+                        dex_seen |= 1u << (wild_species_id - 1);
+                        save_dex(dex_model, dex_seen, dex_caught);
+                        message = "A Route 1 trainer challenges Ash! Their Pidgey takes the field.";
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'N') {
                         player_hp = pokemon_max_hp((int)party_species[0]);
                         message = "Your party is fully rested at the Pokemon Center.";
