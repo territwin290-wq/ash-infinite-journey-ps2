@@ -144,17 +144,17 @@ static int load_game(int *helped, int *declined, int *trust,
 static void draw_achievement_archive(int friendship, int brock, int lucy, int save_ok)
 {
     scr_clear();
-    scr_printf("ASH INFINITE JOURNEY - ACHIEVEMENT ARCHIVE\\n");
-    scr_printf("------------------------------------------\\n\\n");
-    scr_printf("SEPARATE MEMORY-CARD RECORD\\n");
-    scr_printf("Adventure saves do not control this collection.\\n\\n");
-    scr_printf("[ %s ] A BOND BEGINS - Ash and Pikachu\\n", friendship ? "UNLOCKED" : "LOCKED");
-    scr_printf("[ %s ] LOVE IS COMPLICATED - Brock comedy\\n", brock ? "UNLOCKED" : "LOCKED");
-    scr_printf("[ %s ] THE HEART BEHIND THE SMILE - Brock and Lucy\\n", lucy ? "UNLOCKED" : "LOCKED");
-    scr_printf("\\nCompletion: %d / 3\\n", friendship + brock + lucy);
-    scr_printf("Achievement file: %s\\n", save_ok ? "Loaded / saved" : "Not found or unavailable");
-    scr_printf("\\nTRIANGLE: Return to adventure\\n");
-    scr_printf("More achievement categories will be added as gameplay grows.\\n");
+    scr_printf("ASH INFINITE JOURNEY - ACHIEVEMENT ARCHIVE\n");
+    scr_printf("------------------------------------------\n\n");
+    scr_printf("SEPARATE MEMORY-CARD RECORD\n");
+    scr_printf("Adventure saves do not control this collection.\n\n");
+    scr_printf("[ %s ] A BOND BEGINS - Ash and Pikachu\n", friendship ? "UNLOCKED" : "LOCKED");
+    scr_printf("[ %s ] LOVE IS COMPLICATED - Brock comedy\n", brock ? "UNLOCKED" : "LOCKED");
+    scr_printf("[ %s ] THE HEART BEHIND THE SMILE - Brock and Lucy\n", lucy ? "UNLOCKED" : "LOCKED");
+    scr_printf("\nCompletion: %d / 3\n", friendship + brock + lucy);
+    scr_printf("Achievement file: %s\n", save_ok ? "Loaded / saved" : "Not found or unavailable");
+    scr_printf("\nTRIANGLE: Return to adventure\n");
+    scr_printf("More achievement categories will be added as gameplay grows.\n");
 }
 
 static int clamp(int value, int minimum, int maximum)
