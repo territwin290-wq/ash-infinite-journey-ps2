@@ -1389,3 +1389,11 @@ The bond save is now version 2 and stores each party member's bond score and eve
 Existing version 1 bond saves are migrated using the saved party roster and its newly assigned individual IDs. Migration validates the old species/slot data before attaching it to the corresponding IDs; malformed or mismatched legacy data is rejected rather than silently assigned to the wrong partner. Wild trust remains a separate species-level value in this prototype.
 
 The current record set is still limited to the active six-member party. A future storage/PC system should retain identity records for every owned Pokemon, including those outside the active party, and should add per-individual likes, dislikes, fears, comfort triggers and weather responses.
+
+## Opening cinematic and live title screen
+
+The PS2 startup flow now begins with a four-panel text-cinematic introducing the world, a first partner, the living-world theme, and the player's journey. Cross or Start advances one panel at a time; Triangle skips to the title screen. The title screen has a small animated starfield effect, a Pikachu-themed ASCII scene, and New Journey, Continue Journey, and Options entries.
+
+New Journey resets the active campaign's story/world/party/supply records to the Pallet Town starting state while leaving the separate achievement archive intact. Continue Journey is available only when a valid adventure save was loaded. Options currently displays a control and presentation preview; audio, display configuration, and graphical settings are not implemented yet.
+
+This is a functional PS2 text-mode presentation prototype. It does not yet contain rendered character animation, voice acting, music playback, or a 3D camera sequence. The modern editions can expand the same scene beats into fully staged cinematic sequences and a richer animated title environment.
