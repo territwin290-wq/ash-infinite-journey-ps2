@@ -1526,7 +1526,7 @@ int main(void)
         } else { enemy_clock = 0; dodge_ticks = 0; }
 
         if (conversation_screen) {
-            draw_conversation(conversation_target,conversation_selection,friendship_memory,village_trust,food_packs,party_species[0],message);
+            draw_conversation(conversation_target,conversation_selection,friendship_memory,village_trust,conversation_target==2?berries:food_packs,conversation_target==2?(unsigned int)wild_species_id:party_species[0],message);
         } else if (craft_screen) {
             scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\n==============================\n\n");
             scr_printf("%s Potion: 2 herbs + 1 berry\n",craft_selection==0?">":" ");
