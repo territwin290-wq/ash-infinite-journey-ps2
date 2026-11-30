@@ -303,14 +303,16 @@ int main(void)
                                 friendship_memory = 1;
                             } else if (scene_type == 1) {
                                 brock_achievement = 1;
-                                brock_comedy_count = clamp(brock_comedy_count + 1, 0, 99);
                             } else {
                                 lucy_achievement = 1;
-                                lucy_relationship = clamp(lucy_relationship + 1, 0, 3);
                             }
                         } else {
                             scene_active = 0;
-                            message = "Memory recorded: A Bond Begins.";
+                            if (scene_type == 1)
+                                brock_comedy_count = clamp(brock_comedy_count + 1, 0, 99);
+                            else if (scene_type == 2)
+                                lucy_relationship = clamp(lucy_relationship + 1, 0, 3);
+                            message = "Story memory recorded. Your relationships remember this moment.";
                         }
                     }
                 } else if (pending_choice && !in_battle) {
