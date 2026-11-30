@@ -24,7 +24,7 @@ Planned identity sequence:
 5. The finished mark appears with the Aurora-inspired glow and a subtle hidden maple leaf.
 6. The identity fades into the Ash Infinite Journey opening cinematic.
 
-The PS2 text-mode prototype currently stages this as a short ASCII/text animation. The finished presentation requires a graphical renderer, original logo artwork, animation, and audio. Keep the logo legible and dignified; avoid a rainbow finish. The intended finish is luminous white with restrained Aurora colour and the maple leaf as a quiet detail.
+The PS2 test edition stages this as an approximately ten-second ASCII/text animation with an accelerating pulse and a dedicated PS2 TEST EDITION end card. It is an early brand showcase, not the finished graphical boot animation. The finished presentation requires a graphical renderer, original logo artwork, animation, and audio. Keep the logo legible and dignified; avoid a rainbow finish. The intended finish is luminous white with restrained Aurora colour and the maple leaf as a quiet detail.
 
 ## Initial story and content timeline: Kanto through Hoenn
 
