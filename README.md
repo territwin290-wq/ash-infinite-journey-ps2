@@ -28,7 +28,8 @@ The first content plan follows Ash from the beginning of the anime through the H
 5. **Independent achievements:** separate memory-card achievement archive, hidden/milestone flags, and an explorable home Achievement Room prototype.
 6. **Recovery and home services:** village home interaction fixed; a Pokémon Center landmark restores battle HP.
 7. **Starter party and capture loop:** Pikachu starter, six-slot party, five capture capsules, three basic wild encounter species, weaken-and-capture battle action, and separate party memory-card record.
-8. **Next development milestone:** add party management and storage, capture-capsule supplies/shop, then build a connected route/forest area and a short end-to-end Kanto story chapter.
+8. **Party management:** L1 opens the six-slot party list; Square selects, Circle moves a Pokémon into the lead slot, and Triangle closes. The order is saved separately.
+9. **Next development milestone:** per-Pokémon stats and moves, party switching in battle, storage boxes and supply shop, then a connected Route 1 / forest area and a short Kanto story chapter.
 
 These are incremental prototypes, not claims of a finished commercial game. The current interface is text-mode; final 3D visuals, animation, audio, expanded Pokémon data, and original hardware/emulator playtesting remain outstanding.
 
