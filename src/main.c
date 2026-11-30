@@ -721,7 +721,7 @@ static const char *interact_with_landmark(int region, int player_x, int player_z
     return "A little village home. Someone may be inside.";
 }
 
-static void draw_conversation(int target, int selection, int memories, int trust, int snacks, unsigned int lead)
+static void draw_conversation(int target, int selection, int memories, int trust, int snacks, unsigned int lead, const char *response)
 {
     scr_clear();
     if (target) {
