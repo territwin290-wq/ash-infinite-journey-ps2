@@ -34,6 +34,9 @@ static char world_tile(int x, int z)
     if ((x >= 14 && x <= 16 && z >= 5 && z <= 6))
         return '~'; /* Pond */
 
+    if ((x >= 2 && x <= 5 && z >= 7 && z <= 9))
+        return 'g'; /* Tall grass encounter area */
+
     return '.';
 }
 
@@ -64,6 +67,9 @@ static const char *nearby_landmark(int player_x, int player_z)
 static const char *interact_with_landmark(int player_x, int player_z)
 {
     const char *landmark = nearby_landmark(player_x, player_z);
+
+    if (world_tile(player_x, player_z) == 'g')
+        return "The tall grass rustles! A wild Pokemon may be nearby.";
 
     if (!landmark)
         return "There is nothing nearby to interact with.";
@@ -155,6 +161,8 @@ int main(void)
                 if (!is_blocked(next_x, next_z)) {
                     player_x = next_x;
                     player_z = next_z;
+                    if (world_tile(player_x, player_z) == 'g')
+                        message = "The grass rustles around you. Press CIRCLE to investigate.";
                 }
 
                 /* PS2 pad bits are active-low: a new press changes 1 to 0. */
