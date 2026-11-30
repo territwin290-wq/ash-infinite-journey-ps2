@@ -1201,3 +1201,17 @@ Geography is authored from the anime's route and episode continuity, not generat
 - A location can have authored before/after states while preserving its canonical footprint. Story gates and repairs must be clearly signposted, and the player should be able to revisit earlier locations.
 - Anime events and geography provide the backbone; player actions create a personal continuity around that backbone. Optional outcomes should not contradict later required story geography without a deliberate alternate-story branch.
 - The modern editions can expand map scale, interiors, verticality, and NPC simulation while preserving the same canonical location graph. PS2 uses compact hubs and selective loading but follows the same route order.
+
+
+## Pokémon battle progression and trainer challenges
+
+The PS2 prototype is moving beyond a single generic attack. Each party species has its own base HP and attack profile, and the active lead determines the player's battle stats.
+
+- Square uses the active Pokémon's basic attack (currently represented as Tackle/basic attack).
+- Cross uses the active Pokémon's faster or signature-style move. Pikachu uses Thunder Shock; other current prototype species use Quick Attack.
+- L1 rotates the first two party members during battle, allowing a tactical switch without leaving the encounter.
+- The Pokémon Center restores the active lead to its species-specific maximum HP. Each wild species also has its own prototype HP and counterattack strength.
+- These values are prototype balance values, not final competitive stats, and will be replaced by a fuller species/move data table with types, status effects, accuracy, PP, evolution, experience, and individual move learning.
+- Capture remains a separate action and is unavailable as a proper trainer-battle mechanic; trainer battles must not allow the player to capture another trainer's Pokémon.
+- Route trainers are the next battle milestone. They will have named teams, dialogue, rematch/defeat state, rewards, and location-specific placement that respects anime route geography.
+- Battle outcomes should feed the journal, relationship memories, local NPC reactions, and achievements without forcing every encounter to be a fight.
