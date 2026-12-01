@@ -1246,11 +1246,15 @@ static void draw_quantum_graphics_show(void)
 
     q = packet->data;
     q = draw_setup_environment(q,0,&frame,&z);
+    /* GS primitive coordinates are centered around 2048,2048.
+       Match the PS2SDK sample by shifting the origin to the screen corner. */
+    q = draw_primitive_xyoffset(q,0,2048-(frame.width/2),2048-(frame.height/2));
     q = draw_finish(q);
     dma_channel_send_normal(DMA_CHANNEL_GIF,packet->data,q-packet->data,0,0);
     draw_wait_finish();
 
-    for (f=0; f<180; ++f) {
+    /* Diagnostic-only build: hold the test image indefinitely. */
+    for (;;) {
         dma_wait_fast();
         q = packet->data;
         q = draw_clear(q,0,0,0,640,(float)frame.height,20,55,155);
@@ -1266,11 +1270,6 @@ static void draw_quantum_graphics_show(void)
         draw_wait_finish();
         graph_wait_vsync();
     }
-
-    graph_shutdown();
-    dma_channel_shutdown(DMA_CHANNEL_GIF,0);
-    packet_free(packet);
-    graph_vram_free(frame.address);
 }
 
 static void draw_opening_cinematic(int step)
@@ -1415,6 +1414,12 @@ int main(void)
     unsigned int next_individual_id = 1;
     unsigned short previous_buttons = 0xFFFF;
     const char *message = "Welcome to the village. Explore and meet its landmarks.";
+
+    /* Diagnostic-only build: test GS output before any save/menu code. */
+    padInit(0);
+    padPortOpen(0, 0, padBuf);
+    draw_quantum_graphics_show();
+    return 0;
 
     save_available = load_game(&helped_villager, &declined_villager,
                                 &village_trust, &lucy_relationship, &brock_comedy_count,
