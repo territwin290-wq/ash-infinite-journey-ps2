@@ -1429,3 +1429,7 @@ Defeating the Route 1 trainer unlocks **First Route Victory** in the separate pr
 
 ## Route 2 trainer encounter
 Route 2 now has a second trainer marker on the central path. Challenging this trainer starts a Rattata battle, distinct from the Route 1 trainer's Pidgey. The battle HUD labels trainer encounters separately from wild encounters. Trainer Pokémon cannot be captured, and victories use the existing trainer reward path. This is a second encounter prototype, not yet a full trainer roster, named rival progression, or rematch system.
+
+
+## Kanto route trainer personalities (PS2 prototype)
+The Route 1 bird-catcher and Route 2 youngster now have distinct opening challenge lines and post-battle responses. Their wins are stored independently in `AIJ_TRAINERS.DAT`, separate from the main adventure save. On a first rematch, the Route 1 trainer switches from Pidgey to Caterpie, while the Route 2 trainer switches from Rattata to Weedle. Later rematches cycle back to the original partner. This is a small persistent prototype of trainers remembering previous encounters; full teams, richer individual profiles, schedules and animated dialogue are planned for later editions.
