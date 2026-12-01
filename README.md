@@ -130,3 +130,10 @@ Defeating the Route 1 trainer now unlocks a persistent profile achievement, **Fi
 
 ### Route 2 trainer encounter
 Route 2 now includes a second trainer challenge. The nearby trainer fields a Rattata, while the Route 1 trainer fields a Pidgey. The battle HUD distinguishes trainer challenges from wild encounters, and the Route 2 field objective points the player toward this encounter. Both trainer battles use the existing no-capture rule and trainer reward loop. More trainers, individual trainer identities, rematches, and richer team lineups remain planned.
+
+
+### Route trainer personalities and rematches
+- Route 1's bird-catcher and Route 2's youngster have distinct challenge dialogue and post-battle reactions.
+- Each trainer has a separate memory-card win counter in `AIJ_TRAINERS.DAT`.
+- Their first rematches use different partners: Route 1 brings Caterpie after its first defeat; Route 2 brings Weedle.
+- Later rematches return to their original partner for this compact PS2 prototype. More complete teams, trainer schedules, portraits and voiced dialogue remain future work.
