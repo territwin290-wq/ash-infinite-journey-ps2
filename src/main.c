@@ -927,7 +927,7 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
             (player_z == 4 && (player_x == 3 || player_x == 5))) return "House";
         { int i, nx, nz; for (i = 0; i < 2; ++i)
             if (town_npc_position(region, i, &nx, &nz) &&
-                abs(player_x - nx) + abs(player_z - nz) == 1)
+                (player_x > nx ? player_x - nx : nx - player_x) + (player_z > nz ? player_z - nz : nz - player_z) == 1)
                 return i == 0 ? "A local friend" : "D gardener"; }
     } else if (region == REGION_ROUTE1) {
         if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
