@@ -1415,10 +1415,6 @@ int main(void)
     unsigned short previous_buttons = 0xFFFF;
     const char *message = "Welcome to the village. Explore and meet its landmarks.";
 
-    /* Standalone graphics diagnostic: no pad, save, or game startup code. */
-    draw_quantum_graphics_show();
-    return 0;
-
     save_available = load_game(&helped_villager, &declined_villager,
                                 &village_trust, &lucy_relationship, &brock_comedy_count,
                                 &friendship_memory, &battle_victories,
