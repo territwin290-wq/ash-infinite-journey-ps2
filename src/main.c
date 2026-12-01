@@ -1340,6 +1340,9 @@ static unsigned int scene_glyph(char c)
     case '?': return (6<<12)|(1<<9)|(2<<6)|(0<<3)|2;
     case '!': return (2<<12)|(2<<9)|(2<<6)|(0<<3)|2;
     case '-': return (0<<12)|(0<<9)|(7<<6)|(0<<3)|0;
+    case '.': return (0<<12)|(0<<9)|(0<<6)|(0<<3)|2;
+    case ',': return (0<<12)|(0<<9)|(0<<6)|(2<<3)|4;
+    case '\'': return (2<<12)|(2<<9)|(0<<6)|(0<<3)|0;
     default: return 0;
     }
 }
@@ -1349,8 +1352,11 @@ static qword_t *scene_text(qword_t *q, int x, int y, const char *text,
 {
     int n;
     for (n = 0; text[n] && n < 42; ++n) {
-        unsigned int glyph = scene_glyph(text[n]);
+        char ch = text[n];
+        unsigned int glyph;
         int row, col;
+        if (ch >= 'a' && ch <= 'z') ch = (char)(ch - 'a' + 'A');
+        glyph = scene_glyph(ch);
         for (row = 0; row < 5; ++row) {
             int run = -1;
             unsigned int bits = (glyph >> ((4 - row) * 3)) & 7u;
@@ -1373,6 +1379,7 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                                 int connected, int sprinting, int in_battle,
                                 int player_hp, int wild_hp, int wild_species_id,
                                 int party_count, int conversation_open, int conversation_selection, int conversation_target,
+                                const char *conversation_message,
                                 const unsigned int party_species[PARTY_CAPACITY])
 {
     static framebuffer_t frame;
@@ -1657,12 +1664,14 @@ static void draw_world_graphics(int region, int player_x, int player_z,
             choices[2] = "OFFER HELP";
             choices[3] = "SAY GOODBYE";
         }
-        q = scene_rect(q, 12, 266, 488, 94, 25, 35, 54);
-        q = scene_rect(q, 16, 270, 480, 86, 55, 75, 94);
-        q = scene_rect(q, 24, 278, 464, 2, 232, 205, 125);
-        q = scene_text(q, 28, 281, heading, 2, 255, 235, 170);
+        q = scene_rect(q, 12, 242, 488, 118, 25, 35, 54);
+        q = scene_rect(q, 16, 246, 480, 110, 55, 75, 94);
+        q = scene_rect(q, 24, 254, 464, 2, 232, 205, 125);
+        q = scene_text(q, 28, 257, heading, 2, 255, 235, 170);
+        q = scene_text(q, 28, 272, conversation_message ? conversation_message : "", 1,
+                       245, 245, 235);
         for (row = 0; row < 4; ++row) {
-            int yy = 292 + row * 15;
+            int yy = 285 + row * 15;
             if (row == conversation_selection)
                 q = scene_rect(q, 24, yy - 2, 450, 12, 117, 91, 55);
             q = scene_text(q, 32, yy, choices[row], 2,
@@ -1670,8 +1679,8 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                            row == conversation_selection ? 250 : 235,
                            row == conversation_selection ? 220 : 210);
         }
-        q = scene_rect(q, 24, 353, 464, 2, 232, 205, 125);
-        q = scene_text(q, 28, 358, "SQUARE: NEXT  CROSS: CHOOSE", 1, 235, 235, 235);
+        q = scene_rect(q, 24, 347, 464, 2, 232, 205, 125);
+        q = scene_text(q, 28, 351, "SQUARE: NEXT  CROSS: CHOOSE", 1, 235, 235, 235);
     }
 
     q = draw_finish(q);
@@ -2783,7 +2792,7 @@ int main(void)
         if (conversation_screen) {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
-                                party_count, 1, conversation_selection, conversation_target, party_species);
+                                party_count, 1, conversation_selection, conversation_target, message, party_species);
         } else if (craft_screen) {
             scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\n==============================\n\n");
             scr_printf("%s Potion: 2 herbs + 1 berry\n",craft_selection==0?">":" ");
@@ -2809,7 +2818,7 @@ int main(void)
         } else {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
-                                party_count, 0, 0, 0, party_species);
+                                party_count, 0, 0, 0, "", party_species);
         }
         DelayThread(16000);
     }
