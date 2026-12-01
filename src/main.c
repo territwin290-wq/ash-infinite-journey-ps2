@@ -1480,26 +1480,26 @@ static void draw_quantum_boot_animation(void)
     for (frame = 0; frame < 64; ++frame) {
         int i;
         scr_clear();
-        scr_printf("\\n\\n");
+        scr_printf("\n\n");
         if (frame < 16) {
             int pulse = frame % 4;
-            scr_printf("              %s\\n\\n",
+            scr_printf("              %s\n\n",
                        pulse == 0 ? "." : pulse == 1 ? "*" :
                        pulse == 2 ? "o" : "*");
-            scr_printf("        A NEW WORLD IS FORMING\\n");
+            scr_printf("        A NEW WORLD IS FORMING\n");
         } else if (frame < 36) {
             for (i = 0; i < 5; ++i)
-                scr_printf("                 %s\\n", galaxy[i]);
-            scr_printf("\\n             QUANTUM  /  ANGEL\\n");
+                scr_printf("                 %s\n", galaxy[i]);
+            scr_printf("\n             QUANTUM  /  ANGEL\n");
         } else {
             for (i = 0; i < 7; ++i)
-                scr_printf("%s\\n", emblem[i]);
-            scr_printf("\\n          Q U A N T U M   A N G E L\\n");
+                scr_printf("%s\n", emblem[i]);
+            scr_printf("\n          Q U A N T U M   A N G E L\n");
         }
         if (frame >= 48) {
-            scr_printf("\\n                    INFINITY\\n");
-            scr_printf("          INFINITE WORLDS. ONE SYSTEM.\\n");
-            scr_printf("              PS2 TEST EDITION\\n");
+            scr_printf("\n                    INFINITY\n");
+            scr_printf("          INFINITE WORLDS. ONE SYSTEM.\n");
+            scr_printf("              PS2 TEST EDITION\n");
         }
         DelayThread(50000);
     }
