@@ -2302,7 +2302,7 @@ int main(void)
                                 if (wild_trust[wild_species_id] < 100) wild_trust[wild_species_id] += 10;
                                 if (wild_trust[wild_species_id] > 100) wild_trust[wild_species_id] = 100;
                                 save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
-                                save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,wood,mushrooms,ore);
+                                save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
                                 message = wild_species_id == 1 ? "Pikachu sniffs the berry, then nibbles it. Its cheeks glow warmly." :
                                     (wild_species_id == 2 ? "Pidgey pecks at the berry and gives a pleased chirp." :
                                     (wild_species_id == 3 ? "Rattata darts forward, grabs the berry and scampers back." :
