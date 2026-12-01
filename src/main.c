@@ -2704,12 +2704,8 @@ int main(void)
                     dex_selection = 0;
                 }
 
-                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && l2_pressed) {
-                    achievement_screen = 1;
-                }
-
                 if (!party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice &&
-                    (select_pressed || start_pressed || r1_pressed)) {
+                    (select_pressed || start_pressed || l2_pressed)) {
                     scene_active = 1;
                     scene_step = 0;
                     scene_type = select_pressed ? 0 : (start_pressed ? 1 : 2);
