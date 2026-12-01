@@ -827,6 +827,7 @@ static char world_tile(int region, int x, int z)
         (region == REGION_ROUTE2 && x == 22 && z == 9) ||
         (region == REGION_FOREST && x == 10 && z == 11)) return 'I';
     if (region == REGION_FOREST && x == 22 && z == 6) return 'u';
+    if (region == REGION_FOREST && x == 20 && z == 9) return 'b';
 
     /* Deterministic outer-area scenery keeps the expanded maps from feeling empty. */
     if ((x >= 21 || z >= 11) && ((x * 13 + z * 7 + region * 5) % 19 == 0))
@@ -937,7 +938,7 @@ static int is_blocked(int region, int x, int z)
     char tile = world_tile(region, x, z);
     return tile == 'C' || tile == 'P' || tile == 'H' || tile == 'N' ||
            tile == 'M' || tile == 'G' || tile == 'B' || tile == 'I' ||
-           tile == 'T' || tile == '~' || town_npc_at(region, x, z) >= 0;
+           tile == 'T' || tile == '~' || tile == 'b' || town_npc_at(region, x, z) >= 0;
 }
 
 static const char *nearby_landmark(int region, int player_x, int player_z)
@@ -979,6 +980,7 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
                 abs(player_x - nx) + abs(player_z - nz) == 1)
                 return i == 0 ? "V city resident" : (i == 1 ? "S shopper" : "W traveller"); }
     } else if (region == REGION_FOREST) {
+        if (abs(player_x - 20) + abs(player_z - 9) == 1) return "Berry bush";
         if (abs(player_x - 22) + abs(player_z - 6) == 1) return "Understory patch";
         if (abs(player_x - 10) + abs(player_z - 11) == 1) return "Forest sign";
     }
@@ -1013,6 +1015,8 @@ static const char *interact_with_landmark(int region, int player_x, int player_z
         return "Viridian City: rest at the Pokemon Center, shop for supplies, and take the north road toward Route 2 and the forest.";
     if (landmark[0] == 'R' && landmark[6] == '2')
         return "Route 2: train your team and follow the northern trail toward Viridian Forest.";
+    if (landmark[0] == 'B')
+        return "A wild berry bush grows beside the trail. Press CIRCLE to pick two fresh berries.";
     if (landmark[0] == 'U')
         return "A damp patch of forest floor is dotted with edible mushrooms. Press CIRCLE to gather some.";
     if (landmark[0] == 'F')
@@ -1290,7 +1294,7 @@ static void draw_world(int region, int player_x, int player_z, int connected,
     scr_printf("Battle victories: %d | Safe retreats: %d\n", battle_victories, battle_escapes);
     scr_printf("Memory card: %s\n", save_available ? "Save loaded/written" : "No valid save yet");
     scr_printf("Follow the central path north and south to travel between areas.\n");
-    scr_printf("Symbols: N Center, M Mart, G Gym, P plaza, H home, B trainer, T trees, g grass.\n");
+    scr_printf("Symbols: N Center, M Mart, G Gym, P plaza, H home, B trainer, b berries, T trees, g grass.\n");
     scr_printf("Movement: %s\n", sprinting ? "Fast" : "Walking");
     scr_printf("Village trust: %d | Neighbour helped: %s\n",
                village_trust, helped_villager ? "Yes" : "No");
@@ -1556,6 +1560,15 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                     q = scene_rect(q, sx + 11, sy + 20, 2, 2, 35, 42, 45);
                     q = scene_rect(q, sx + 18, sy + 20, 2, 2, 35, 42, 45);
                 }
+            }
+            if (t == 'b') {
+                /* Berry bush: dark leaves with bright fruit clusters. */
+                q = scene_rect(q, sx + 5, sy + 16, 22, 12, 34, 91, 45);
+                q = scene_rect(q, sx + 8, sy + 8, 17, 13, 48, 119, 55);
+                q = scene_rect(q, sx + 11, sy + 4, 5, 8, 66, 145, 69);
+                q = scene_rect(q, sx + 9, sy + 13, 4, 4, 194, 49, 57);
+                q = scene_rect(q, sx + 20, sy + 10, 4, 4, 194, 49, 57);
+                q = scene_rect(q, sx + 17, sy + 20, 4, 4, 194, 49, 57);
             }
             if (t == 'B') {
                 /* Route trainer standing beside the path, visibly separate from buildings. */
@@ -2780,6 +2793,10 @@ int main(void)
                         message = "Welcome to Viridian Poke Mart. Browse the shelves and choose your supplies.";
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'G') {
                         message = "The Viridian Gym is part of the later Kanto challenge. Its doors remain closed for now.";
+                    } else if (region == REGION_FOREST && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'B') {
+                        berries = clamp(berries + 2, 0, 999);
+                        save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
+                        message = "You pick two fresh forest berries. They have been added to your saved supplies.";
                     } else if (region == REGION_FOREST && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'U') {
                         mushrooms = clamp(mushrooms + 2, 0, 999);
                         save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
