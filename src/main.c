@@ -1327,10 +1327,36 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 q = scene_rect(q, sx + 21, sy + 15, 6, 6, 100, 190, 211);
                 q = scene_rect(q, sx + 13, sy + 21, 7, 9, 92, 62, 43);
                 q = scene_rect(q, sx + 14, sy + 24, 2, 2, 231, 194, 93);
-            } else if (t == 'g' && ((cam_x + tx) * 7 + (cam_z + tz) * 11) % 9 == 0) {
-                /* Tiny grass tufts break up the flat green ground. */
-                q = scene_rect(q, sx + 7, sy + 9, 2, 5, 91, 173, 82);
-                q = scene_rect(q, sx + 12, sy + 13, 2, 4, 91, 173, 82);
+            } else if (t == 'g') {
+                int wx = cam_x + tx;
+                int wz = cam_z + tz;
+                /* Grass tufts and occasional tiny wild-Pokemon silhouettes. */
+                if ((wx * 7 + wz * 11) % 9 == 0) {
+                    q = scene_rect(q, sx + 7, sy + 9, 2, 5, 91, 173, 82);
+                    q = scene_rect(q, sx + 12, sy + 13, 2, 4, 91, 173, 82);
+                }
+                if ((wx * 3 + wz * 5 + region) % 17 == 0) {
+                    int tint = (wx + wz) % 2;
+                    q = scene_rect(q, sx + 9, sy + 17, 13, 10,
+                                   tint ? 224 : 164, tint ? 176 : 194, 76);
+                    q = scene_rect(q, sx + 10, sy + 12, 4, 7,
+                                   tint ? 224 : 164, tint ? 176 : 194, 76);
+                    q = scene_rect(q, sx + 17, sy + 12, 4, 7,
+                                   tint ? 224 : 164, tint ? 176 : 194, 76);
+                    q = scene_rect(q, sx + 11, sy + 20, 2, 2, 35, 42, 45);
+                    q = scene_rect(q, sx + 18, sy + 20, 2, 2, 35, 42, 45);
+                }
+            }
+            if (t == 'B') {
+                /* Route trainer standing beside the path, visibly separate from buildings. */
+                q = scene_rect(q, sx + 10, sy + 26, 13, 3, 48, 85, 48);
+                q = scene_rect(q, sx + 12, sy + 4, 10, 4, 65, 48, 35);
+                q = scene_rect(q, sx + 11, sy + 8, 12, 8, 224, 174, 128);
+                q = scene_rect(q, sx + 8, sy + 16, 18, 9, 73, 126, 176);
+                q = scene_rect(q, sx + 7, sy + 17, 4, 8, 224, 174, 128);
+                q = scene_rect(q, sx + 23, sy + 17, 4, 8, 224, 174, 128);
+                q = scene_rect(q, sx + 10, sy + 24, 6, 6, 48, 49, 58);
+                q = scene_rect(q, sx + 19, sy + 24, 6, 6, 48, 49, 58);
             }
         }
     }
