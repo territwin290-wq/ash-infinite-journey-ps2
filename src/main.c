@@ -2739,12 +2739,16 @@ int main(void)
                         {
                             int active_species = (int)party_species[0];
                             int effectiveness = pokemon_type_effectiveness(active_species, wild_species_id);
-                            int damage = pokemon_move_damage(active_species, wild_species_id, 0) + strategy_bonus;
+                            int bond_boost = pokemon_bond[0] >= 80 ? 2 :
+                                             (pokemon_bond[0] >= 40 ? 1 : 0);
+                            int damage = pokemon_move_damage(active_species, wild_species_id, 0) +
+                                         strategy_bonus + bond_boost;
                             wild_hp -= damage;
                             strategy_bonus = 0;
                             if (effectiveness == 2) message = "It's super effective!";
                             else if (effectiveness == 0) message = "The opponent resists that move.";
                             else message = "Your Pokemon used its move!";
+                            if (bond_boost > 0) message = "Your strong bond adds power to the attack!";
                         }
                         if (wild_hp <= 0) {
                             wild_hp = 0;
@@ -2791,12 +2795,16 @@ int main(void)
                     } else if (cross_pressed) {
                         int active_species = (int)party_species[0];
                         int effectiveness = pokemon_type_effectiveness(active_species, wild_species_id);
-                        int damage = pokemon_move_damage(active_species, wild_species_id, 1) + strategy_bonus;
+                        int bond_boost = pokemon_bond[0] >= 80 ? 2 :
+                                         (pokemon_bond[0] >= 40 ? 1 : 0);
+                        int damage = pokemon_move_damage(active_species, wild_species_id, 1) +
+                                     strategy_bonus + bond_boost;
                         strategy_bonus = 0;
                         wild_hp -= damage;
                         if (effectiveness == 2) message = "It's super effective!";
                         else if (effectiveness == 0) message = "The opponent resists that move.";
                         else message = "Your Pokemon used its move!";
+                        if (bond_boost > 0) message = "Your strong bond adds power to the attack!";
                         if ((active_species == 5 || active_species == 7) && !wild_poisoned) {
                             wild_poisoned = 1;
                             message = "Poison Sting connected! The opponent is poisoned.";
@@ -3049,8 +3057,10 @@ int main(void)
                 enemy_clock = 0;
                 if (dodge_ticks > 0) message = "Perfect dodge! Your Pokémon avoided the incoming move.";
                 else if (shield_ready) {
+                    int incoming = (pokemon_enemy_power(wild_species_id) + 1) / 2;
                     shield_ready = 0;
-                    player_hp -= (pokemon_enemy_power(wild_species_id) + 1) / 2;
+                    if (pokemon_bond[0] >= 80 && incoming > 1) incoming--;
+                    player_hp -= incoming;
                     pokemon_memory[0] |= 128u;
                     save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                     message = "Countershield! Your Pokémon reduced the impact.";
@@ -3059,7 +3069,9 @@ int main(void)
                     enemy_clock = -35;
                     message = "Intimidation worked! The opponent hesitated.";
                 } else {
-                    player_hp -= pokemon_enemy_power(wild_species_id);
+                    int incoming = pokemon_enemy_power(wild_species_id);
+                    if (pokemon_bond[0] >= 80 && incoming > 1) incoming--;
+                    player_hp -= incoming;
                     pokemon_memory[0] |= 128u;
                     save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                     message = "Opponent attacks! Move, dodge, or prepare a counter!";
