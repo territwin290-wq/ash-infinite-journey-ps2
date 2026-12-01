@@ -1454,12 +1454,12 @@ int main(void)
     padInit(0);
     padPortOpen(0, 0, padBuf);
 
-    /* Start with a minimal native GS color-and-shape test before any text UI. */
-    draw_quantum_graphics_show();
-    /* The vector renderer changes GS state; restore the debug screen before text UI. */
+    /* Use the PS2SDK debug text renderer directly for this boot test.
+       The native GS diagnostic is temporarily bypassed to isolate the
+       transition that was leaving the display black. */
     init_scr();
     scr_clear();
-    scr_printf("\\n\\n\\n");
+    scr_printf("\n\n\n");
     scr_printf("             QUANTUM ANGEL\\n");
     scr_printf("                   INFINITY\\n\\n");
     scr_printf("       INFINITE WORLDS. ONE SYSTEM.\\n");
