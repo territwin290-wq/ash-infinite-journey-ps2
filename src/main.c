@@ -1806,6 +1806,7 @@ int main(void)
     int shop_screen = 0;
     int shop_selection = 0;
     int conversation_screen = 0, conversation_target = 0, conversation_selection = 0;
+    int conversation_exit_armed = 0;
     unsigned int pokemon_bond[PARTY_CAPACITY] = {0,0,0,0,0,0};
     unsigned int pokemon_memory[PARTY_CAPACITY] = {0,0,0,0,0,0};
     unsigned int wild_trust[8] = {0,0,0,0,0,0,0,0};
@@ -2059,9 +2060,21 @@ int main(void)
                         dex_selection = (dex_selection + 1) % 7;
                     }
                 } else if (conversation_screen) {
-                    /* Triangle, Circle, or Start can always dismiss a conversation. */
-                    if (triangle_pressed || circle_pressed || start_pressed) {
+                    /*
+                     * Wait for every exit key to be released after opening.
+                     * Then accept a held button state, not just a press edge.
+                     * This is more tolerant of emulator/controller timing.
+                     */
+                    if (!conversation_exit_armed) {
+                        if ((pressed & PAD_TRIANGLE) && (pressed & PAD_CIRCLE) &&
+                            (pressed & PAD_START) && (pressed & PAD_L1) &&
+                            (pressed & PAD_R1))
+                            conversation_exit_armed = 1;
+                    } else if (!(pressed & PAD_TRIANGLE) || !(pressed & PAD_CIRCLE) ||
+                               !(pressed & PAD_START) || !(pressed & PAD_L1) ||
+                               !(pressed & PAD_R1)) {
                         conversation_screen = 0;
+                        conversation_exit_armed = 0;
                         message = "You finish the conversation. They may remember your words.";
                     } else if (square_pressed) {
                         conversation_selection = (conversation_selection + 1) % 4;
@@ -2492,6 +2505,7 @@ int main(void)
                 /* PS2 pad bits are active-low: a new press changes 1 to 0. */
                 if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && triangle_pressed) {
                     conversation_screen = 1;
+                    conversation_exit_armed = 0;
                     conversation_target = 1;
                     conversation_selection = 0;
                     message = "You turn to your lead Pokemon and begin a quiet conversation.";
@@ -2522,6 +2536,7 @@ int main(void)
                     int resident = town_npc_adjacent(region, player_x, player_z);
                     if (resident >= 0) {
                         conversation_screen = 1;
+                        conversation_exit_armed = 0;
                         conversation_target = 0;
                         conversation_selection = 0;
                         message = town_npc_dialogue(region, resident);
@@ -2532,11 +2547,11 @@ int main(void)
                                 "The neighbour remembers you. They ask once more if you can help." :
                                 "A neighbour needs help carrying supplies. Will you help?";
                         } else {
-                            conversation_screen = 1; conversation_target = 0; conversation_selection = 0;
+                            conversation_screen = 1; conversation_exit_armed = 0; conversation_target = 0; conversation_selection = 0;
                             message = "The neighbour welcomes you back. What would you like to talk about?";
                         }
                     } else if (region == REGION_VIRIDIAN && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'P') {
-                        conversation_screen = 1; conversation_target = 0; conversation_selection = 0;
+                        conversation_screen = 1; conversation_exit_armed = 0; conversation_target = 0; conversation_selection = 0;
                         message = "You approach a local resident. Choose a topic and start talking.";
                     } else if (region == REGION_PALLET && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'H') {
                         achievement_room = 1;
@@ -2617,6 +2632,7 @@ int main(void)
                     else
                         wild_species_id = 2 + (encounter_roll % 2);
                     conversation_screen = 1;
+                    conversation_exit_armed = 0;
                     conversation_target = 2;
                     conversation_selection = 0;
                     message = "You spot a wild Pokemon. Stay calm and let it choose whether to approach.";
