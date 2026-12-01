@@ -2422,6 +2422,13 @@ int main(void)
                                 case 6: message = "Metapod barely moves, but accepts the berry beside its shell."; break;
                                 default: message = "Kakuna remains still. The berry rests safely beside it."; break;
                                 }
+                                /* Trust changes the wild Pokemon's response to a gift. */
+                                if (wild_trust[wild_species_id] >= 60)
+                                    message = "The wild Pokemon accepts the berry without fear. It seems willing to consider travelling with you.";
+                                else if (wild_trust[wild_species_id] >= 40)
+                                    message = "The wild Pokemon takes the berry more comfortably. It is beginning to recognize your kindness.";
+                                else if (wild_trust[wild_species_id] >= 20)
+                                    message = "The wild Pokemon cautiously accepts your gift. Its guard is beginning to lower.";
                             } else if (conversation_selection == 1) {
                                 message = "You have no berries to offer. It is best not to crowd the wild Pokemon.";
                             } else if (conversation_selection == 2) {
