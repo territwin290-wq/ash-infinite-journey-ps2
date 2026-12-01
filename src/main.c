@@ -1237,8 +1237,9 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     static zbuffer_t z;
     static packet_t *packet = NULL;
     static int initialized = 0;
+    static int animation_tick = 0;
     qword_t *q;
-    int cam_x, cam_z, tx, tz, sx, sy;
+    int cam_x, cam_z, tx, tz, sx, sy, bob;
     const int tile = 32;
     const int view_cols = 16;
     const int view_rows = 11;
@@ -1273,6 +1274,8 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         initialized = 1;
     }
 
+    animation_tick++;
+    bob = (animation_tick / 18) % 2;
     cam_x = clamp(player_x - view_cols / 2, 0, MAP_WIDTH - view_cols);
     cam_z = clamp(player_z - view_rows / 2, 0, MAP_HEIGHT - view_rows);
 
@@ -1361,6 +1364,37 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         }
     }
 
+    /* Town residents give Pallet and Viridian a little life. These are
+       stationary prototype NPCs; dialogue and schedules remain gameplay work. */
+    if (!in_battle) {
+        int npc_x[3], npc_z[3], npc_count = 0, ni;
+        if (region == REGION_PALLET) {
+            npc_x[0] = 7; npc_z[0] = 5;
+            npc_x[1] = 13; npc_z[1] = 7;
+            npc_count = 2;
+        } else if (region == REGION_VIRIDIAN) {
+            npc_x[0] = 8; npc_z[0] = 5;
+            npc_x[1] = 12; npc_z[1] = 7;
+            npc_x[2] = 20; npc_z[2] = 5;
+            npc_count = 3;
+        }
+        for (ni = 0; ni < npc_count; ++ni) {
+            int nx = npc_x[ni] - cam_x;
+            int nz = npc_z[ni] - cam_z;
+            if (nx >= 0 && nx < view_cols && nz >= 0 && nz < view_rows) {
+                int px = nx * tile;
+                int py = nz * tile;
+                int coat = ni == 0 ? 174 : (ni == 1 ? 126 : 156);
+                q = scene_rect(q, px + 10, py + 27, 13, 3, 48, 85, 48);
+                q = scene_rect(q, px + 12, py + 5, 10, 5, 83, 61, 43);
+                q = scene_rect(q, px + 11, py + 10, 12, 9, 231, 185, 143);
+                q = scene_rect(q, px + 8, py + 19, 18, 9, 55, coat, 116);
+                q = scene_rect(q, px + 10, py + 27, 6, 4, 48, 49, 58);
+                q = scene_rect(q, px + 19, py + 27, 6, 4, 48, 49, 58);
+            }
+        }
+    }
+
     /* Camera keeps the trainer near the centre while the map scrolls. */
     sx = (player_x - cam_x) * tile;
     sy = (player_z - cam_z) * tile;
@@ -1415,21 +1449,21 @@ static void draw_world_graphics(int region, int player_x, int player_z,
             else if (wild_species_id == 7 || wild_species_id == 8 || wild_species_id == 9) { wr = 75; wg = 151; wb = 211; }
             else if (wild_species_id == 25) { wr = 244; wg = 207; wb = 54; }
             /* Player-side partner: body, head, ears, feet and tail/leaf detail. */
-            q = scene_rect(q, 94, 273, 60, 28, pr, pg, pb);
-            q = scene_rect(q, 108, 248, 34, 32, pr, pg, pb);
-            q = scene_rect(q, 108, 239, 10, 18, pr, pg, pb);
-            q = scene_rect(q, 132, 239, 10, 18, pr, pg, pb);
-            q = scene_rect(q, 101, 294, 13, 15, pr, pg, pb);
-            q = scene_rect(q, 137, 294, 13, 15, pr, pg, pb);
+            q = scene_rect(q, 94, 273 - bob, 60, 28, pr, pg, pb);
+            q = scene_rect(q, 108, 248 - bob, 34, 32, pr, pg, pb);
+            q = scene_rect(q, 108, 239 - bob, 10, 18, pr, pg, pb);
+            q = scene_rect(q, 132, 239 - bob, 10, 18, pr, pg, pb);
+            q = scene_rect(q, 101, 294 - bob, 13, 15, pr, pg, pb);
+            q = scene_rect(q, 137, 294 - bob, 13, 15, pr, pg, pb);
             q = scene_rect(q, 119, 260, 4, 4, 28, 35, 42);
             q = scene_rect(q, 135, 260, 4, 4, 28, 35, 42);
             /* Opponent-side wild partner with a different silhouette and palette. */
-            q = scene_rect(q, 364, 131, 70, 31, wr, wg, wb);
-            q = scene_rect(q, 380, 105, 42, 35, wr, wg, wb);
-            q = scene_rect(q, 378, 96, 12, 19, wr, wg, wb);
-            q = scene_rect(q, 411, 96, 12, 19, wr, wg, wb);
-            q = scene_rect(q, 372, 153, 15, 14, wr, wg, wb);
-            q = scene_rect(q, 416, 153, 15, 14, wr, wg, wb);
+            q = scene_rect(q, 364, 131 - bob, 70, 31, wr, wg, wb);
+            q = scene_rect(q, 380, 105 - bob, 42, 35, wr, wg, wb);
+            q = scene_rect(q, 378, 96 - bob, 12, 19, wr, wg, wb);
+            q = scene_rect(q, 411, 96 - bob, 12, 19, wr, wg, wb);
+            q = scene_rect(q, 372, 153 - bob, 15, 14, wr, wg, wb);
+            q = scene_rect(q, 416, 153 - bob, 15, 14, wr, wg, wb);
             q = scene_rect(q, 389, 118, 4, 4, 28, 35, 42);
             q = scene_rect(q, 410, 118, 4, 4, 28, 35, 42);
         }
