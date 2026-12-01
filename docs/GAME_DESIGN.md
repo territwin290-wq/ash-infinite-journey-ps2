@@ -1433,3 +1433,7 @@ Route 2 now has a second trainer marker on the central path. Challenging this tr
 
 ## Kanto route trainer personalities (PS2 prototype)
 The Route 1 bird-catcher and Route 2 youngster now have distinct opening challenge lines and post-battle responses. Their wins are stored independently in `AIJ_TRAINERS.DAT`, separate from the main adventure save. On a first rematch, the Route 1 trainer switches from Pidgey to Caterpie, while the Route 2 trainer switches from Rattata to Weedle. Later rematches cycle back to the original partner. This is a small persistent prototype of trainers remembering previous encounters; full teams, richer individual profiles, schedules and animated dialogue are planned for later editions.
+
+
+### PS2 title-screen presentation update
+The live PS2 title screen now presents a stacked Pokémon fan-project heading above ASH: INFINITE JOURNEY, an animated starfield text treatment, a Poké Ball-inspired ASCII emblem, the adventure tagline, and the New Journey / Continue Journey / Options menu. This remains a text-mode presentation prototype; it is not the official Pokémon wordmark artwork or a final graphical title screen. Any public or commercial use of official Pokémon branding requires the appropriate permissions.
