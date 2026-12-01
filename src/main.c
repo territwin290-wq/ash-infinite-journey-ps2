@@ -2059,8 +2059,8 @@ int main(void)
                         dex_selection = (dex_selection + 1) % 7;
                     }
                 } else if (conversation_screen) {
-                    /* Close only on a fresh Triangle press, never merely on release. */
-                    if (triangle_pressed) {
+                    /* Triangle, Circle, or Start can always dismiss a conversation. */
+                    if (triangle_pressed || circle_pressed || start_pressed) {
                         conversation_screen = 0;
                         message = "You finish the conversation. They may remember your words.";
                     } else if (square_pressed) {
