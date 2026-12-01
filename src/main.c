@@ -1476,9 +1476,16 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     static packet_t *packet = NULL;
     static int initialized = 0;
     static int animation_tick = 0;
+    static int follow_initialized = 0;
+    static int follow_region = -1;
+    static int previous_player_x = -1, previous_player_z = -1;
+    static int follow_dir_x = -1, follow_dir_z = 0;
+    static float follower_world_x = 0.0f, follower_world_z = 0.0f;
     qword_t *q;
     int cam_x, cam_z, tx, tz, sx, sy, bob;
-    int partner_species, partner_style, partner_gap, partner_x, partner_bob;
+    int partner_species, partner_style, partner_gap, partner_x, partner_y, partner_bob;
+    int move_dx, move_dz;
+    float follow_distance, target_follow_x, target_follow_z;
     int partner_r = 244, partner_g = 207, partner_b = 54;
     int partner_nearby = 0;
     const int tile = 32;
@@ -1683,7 +1690,40 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         if (partner_style == 1) partner_gap -= 3; /* Shy partners stay close. */
         if (partner_style == 2) partner_gap += 5;  /* Bold partners range ahead. */
         if (partner_style == 3) partner_gap += 2;  /* Stubborn partners lag a step. */
-        partner_x = sx - partner_gap;
+        /* Track Ash's last step, then ease the partner toward a trailing world-space
+           position. World coordinates keep the follower stable as the camera scrolls. */
+        move_dx = player_x - previous_player_x;
+        move_dz = player_z - previous_player_z;
+        if (move_dx != 0 || move_dz != 0) {
+            follow_dir_x = move_dx;
+            follow_dir_z = move_dz;
+        }
+        if (!follow_initialized || follow_region != region ||
+            previous_player_x < 0 || previous_player_z < 0) {
+            follower_world_x = (float)player_x - (float)follow_dir_x * 0.45f;
+            follower_world_z = (float)player_z - (float)follow_dir_z * 0.45f;
+            follow_initialized = 1;
+            follow_region = region;
+        }
+        target_follow_x = (float)player_x -
+            (float)follow_dir_x * ((float)partner_gap / (float)tile);
+        target_follow_z = (float)player_z -
+            (float)follow_dir_z * ((float)partner_gap / (float)tile);
+        follow_distance = (target_follow_x - follower_world_x) *
+                         (target_follow_x - follower_world_x) +
+                         (target_follow_z - follower_world_z) *
+                         (target_follow_z - follower_world_z);
+        if (follow_distance > 9.0f) {
+            follower_world_x = target_follow_x;
+            follower_world_z = target_follow_z;
+        } else {
+            follower_world_x += (target_follow_x - follower_world_x) * 0.18f;
+            follower_world_z += (target_follow_z - follower_world_z) * 0.18f;
+        }
+        previous_player_x = player_x;
+        previous_player_z = player_z;
+        partner_x = (int)((follower_world_x - (float)cam_x) * (float)tile);
+        partner_y = (int)((follower_world_z - (float)cam_z) * (float)tile);
         partner_bob = (animation_tick / (partner_style == 0 ? 8 : 14)) % 3;
         if (partner_style == 1) partner_bob = 0;
         if (partner_species == 2 || partner_species == 3) {
@@ -1694,36 +1734,36 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         } else if (partner_species == 25) {
             partner_r = 244; partner_g = 207; partner_b = 54;
         }
-        q = scene_rect(q, partner_x + 1, sy + 28, 15, 3, 48, 85, 48);
-        q = scene_rect(q, partner_x, sy + 17 - partner_bob, 14, 11,
+        q = scene_rect(q, partner_x + 1, partner_y + 28, 15, 3, 48, 85, 48);
+        q = scene_rect(q, partner_x, partner_y + 17 - partner_bob, 14, 11,
                        partner_r, partner_g, partner_b);
-        q = scene_rect(q, partner_x + 1, sy + 9 - partner_bob, 4, 9,
+        q = scene_rect(q, partner_x + 1, partner_y + 9 - partner_bob, 4, 9,
                        partner_r, partner_g, partner_b);
-        q = scene_rect(q, partner_x + 8, sy + 8 - partner_bob, 4, 10,
+        q = scene_rect(q, partner_x + 8, partner_y + 8 - partner_bob, 4, 10,
                        partner_r, partner_g, partner_b);
-        q = scene_rect(q, partner_x + 1, sy + 8 - partner_bob, 4, 2, 45, 42, 39);
-        q = scene_rect(q, partner_x + 8, sy + 7 - partner_bob, 4, 2, 45, 42, 39);
-        q = scene_rect(q, partner_x + 2, sy + 20 - partner_bob, 3, 3, 210, 63, 53);
-        q = scene_rect(q, partner_x + 9, sy + 20 - partner_bob, 3, 3, 210, 63, 53);
+        q = scene_rect(q, partner_x + 1, partner_y + 8 - partner_bob, 4, 2, 45, 42, 39);
+        q = scene_rect(q, partner_x + 8, partner_y + 7 - partner_bob, 4, 2, 45, 42, 39);
+        q = scene_rect(q, partner_x + 2, partner_y + 20 - partner_bob, 3, 3, 210, 63, 53);
+        q = scene_rect(q, partner_x + 9, partner_y + 20 - partner_bob, 3, 3, 210, 63, 53);
         if (partner_species == 1 || partner_species == 25) {
-            q = scene_rect(q, partner_x + 12, sy + 18 - partner_bob, 4, 2, 45, 42, 39);
-            q = scene_rect(q, partner_x + 14, sy + 19 - partner_bob, 4, 3,
+            q = scene_rect(q, partner_x + 12, partner_y + 18 - partner_bob, 4, 2, 45, 42, 39);
+            q = scene_rect(q, partner_x + 14, partner_y + 19 - partner_bob, 4, 3,
                            partner_r, partner_g, partner_b);
         } else {
-            q = scene_rect(q, partner_x + 12, sy + 20 - partner_bob, 4, 3,
+            q = scene_rect(q, partner_x + 12, partner_y + 20 - partner_bob, 4, 3,
                            partner_r, partner_g, partner_b);
         }
         /* High-bond partners occasionally show a tiny heart while exploring. */
         if (party_count > 0 && pokemon_bond[0] >= 75 &&
             (animation_tick % 90) < 18) {
-            q = scene_rect(q, partner_x + 5, sy + 2 - partner_bob, 3, 3, 225, 65, 88);
-            q = scene_rect(q, partner_x + 9, sy + 2 - partner_bob, 3, 3, 225, 65, 88);
-            q = scene_rect(q, partner_x + 6, sy + 5 - partner_bob, 5, 3, 225, 65, 88);
+            q = scene_rect(q, partner_x + 5, partner_y + 2 - partner_bob, 3, 3, 225, 65, 88);
+            q = scene_rect(q, partner_x + 9, partner_y + 2 - partner_bob, 3, 3, 225, 65, 88);
+            q = scene_rect(q, partner_x + 6, partner_y + 5 - partner_bob, 5, 3, 225, 65, 88);
         }
         /* A nearby landmark prompts a tiny personality-specific reaction cue. */
         if (partner_nearby && (animation_tick % 36) < 24) {
             int cue_x = partner_x + 5;
-            int cue_y = sy - 3 - partner_bob;
+            int cue_y = partner_y - 3 - partner_bob;
             if (partner_style == 0) {
                 q = scene_rect(q, cue_x + 2, cue_y, 3, 3, 255, 235, 120);
                 q = scene_rect(q, cue_x, cue_y + 2, 3, 3, 255, 235, 120);
