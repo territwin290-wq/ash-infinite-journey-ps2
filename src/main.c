@@ -1339,16 +1339,33 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     sx = (player_x - cam_x) * tile;
     sy = (player_z - cam_z) * tile;
     if (!in_battle) {
-        /* Simple readable trainer sprite: cap, face, jacket and trousers. */
-        q = scene_rect(q, sx + 7, sy + 1, 18, 6, 190, 42, 42);
-        q = scene_rect(q, sx + 10, sy + 7, 12, 8, 238, 184, 139);
-        q = scene_rect(q, sx + 7, sy + 15, 18, 9, 45, 89, 174);
-        q = scene_rect(q, sx + 8, sy + 24, 6, 7, 45, 48, 63);
-        q = scene_rect(q, sx + 18, sy + 24, 6, 7, 45, 48, 63);
-        /* Pikachu follows as a small yellow partner marker. */
-        q = scene_rect(q, sx - 10, sy + 14, 10, 11, 244, 207, 54);
-        q = scene_rect(q, sx - 8, sy + 8, 3, 7, 244, 207, 54);
-        q = scene_rect(q, sx - 3, sy + 8, 3, 7, 244, 207, 54);
+        /* Ash-inspired pixel sprite: shadow, cap, face, jacket, backpack and shoes. */
+        q = scene_rect(q, sx + 5, sy + 29, 23, 3, 48, 85, 48);
+        q = scene_rect(q, sx + 8, sy + 2, 17, 5, 190, 42, 42);
+        q = scene_rect(q, sx + 5, sy + 6, 23, 3, 225, 225, 218);
+        q = scene_rect(q, sx + 10, sy + 9, 13, 9, 238, 184, 139);
+        q = scene_rect(q, sx + 9, sy + 11, 3, 3, 35, 42, 54);
+        q = scene_rect(q, sx + 20, sy + 11, 3, 3, 35, 42, 54);
+        q = scene_rect(q, sx + 12, sy + 15, 9, 2, 150, 70, 65);
+        q = scene_rect(q, sx + 5, sy + 18, 5, 9, 40, 74, 148);
+        q = scene_rect(q, sx + 10, sy + 18, 14, 9, 42, 91, 174);
+        q = scene_rect(q, sx + 22, sy + 18, 5, 9, 40, 74, 148);
+        q = scene_rect(q, sx + 3, sy + 19, 3, 7, 238, 184, 139);
+        q = scene_rect(q, sx + 26, sy + 19, 3, 7, 238, 184, 139);
+        q = scene_rect(q, sx + 7, sy + 26, 8, 5, 42, 48, 62);
+        q = scene_rect(q, sx + 18, sy + 26, 8, 5, 42, 48, 62);
+        q = scene_rect(q, sx + 12, sy + 20, 3, 5, 205, 54, 48);
+        /* Pikachu follows at Ash's left: ears, dark tips, cheeks and lightning tail. */
+        q = scene_rect(q, sx - 12, sy + 17, 14, 11, 244, 207, 54);
+        q = scene_rect(q, sx - 11, sy + 9, 4, 10, 244, 207, 54);
+        q = scene_rect(q, sx - 5, sy + 8, 4, 11, 244, 207, 54);
+        q = scene_rect(q, sx - 11, sy + 8, 4, 2, 45, 42, 39);
+        q = scene_rect(q, sx - 5, sy + 7, 4, 2, 45, 42, 39);
+        q = scene_rect(q, sx - 10, sy + 20, 3, 3, 210, 63, 53);
+        q = scene_rect(q, sx - 3, sy + 20, 3, 3, 210, 63, 53);
+        q = scene_rect(q, sx - 2, sy + 18, 3, 2, 45, 42, 39);
+        q = scene_rect(q, sx - 15, sy + 19, 4, 3, 244, 207, 54);
+        q = scene_rect(q, sx - 17, sy + 15, 3, 5, 244, 207, 54);
     } else {
         /* Battle presentation uses the same full-screen stage. */
         q = scene_rect(q, 18, 18, 180, 54, 34, 48, 68);
