@@ -2462,6 +2462,8 @@ int main(void)
                                 }
                                 if ((int)party_species[0] == 1 && friendship_memory)
                                     message = "Pikachu gives a bright, confident cry and rubs against your leg.";
+                                if (pokemon_memory[0] & 16u)
+                                    message = "Your partner remembers the victories you have shared. It gives you a proud, trusting look.";
                             } else if (conversation_selection == 1) {
                                 if (player_hp < pokemon_max_hp((int)party_species[0]))
                                     message = "Your partner looks worn out. A rest at the Pokemon Center may help.";
@@ -2472,6 +2474,10 @@ int main(void)
                                     case 2: message = "Your partner is confident and ready to face a challenge."; break;
                                     default: message = "Your partner is determined, though it may need convincing to change plans."; break;
                                     }
+                                    if (pokemon_memory[0] & 128u)
+                                        message = "Your partner remembers standing beside you through a tough battle. It is still determined.";
+                                    else if (pokemon_memory[0] & 16u)
+                                        message = "Your partner remembers a victory you shared and is eager for the next adventure.";
                                 }
                             }
                             else if (conversation_selection == 2 && food_packs > 0) {
