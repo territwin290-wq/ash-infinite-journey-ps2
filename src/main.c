@@ -2276,6 +2276,12 @@ int main(void)
                         message = "You finish the conversation. They may remember your words.";
                     } else if (square_pressed) {
                         conversation_selection = (conversation_selection + 1) % 4;
+                    } else if (cross_pressed && conversation_target == 0 && conversation_selection == 3) {
+                        /* Make the resident's visible SAY GOODBYE choice an unconditional exit. */
+                        conversation_screen = 0;
+                        conversation_selection = 0;
+                        conversation_target = 0;
+                        message = "You say goodbye. The resident waves as you head back onto the road.";
                     } else if (cross_pressed) {
                         if (conversation_target == 2) {
                             if (conversation_selection == 0) {
