@@ -1383,20 +1383,28 @@ static void draw_opening_cinematic(int step)
 static void draw_live_title(int frame, int selection, int has_save, int options)
 {
     int i;
+    const char *spark = (frame % 20 < 5) ? " *       .       * " :
+                        (frame % 20 < 10) ? " .   *       .   * " :
+                        (frame % 20 < 15) ? " *   .   *   .     " : " .       *       . ";
     scr_clear();
     scr_printf("\n");
-    scr_printf("          .  *       P O K E M O N       *  .\n");
-    scr_printf("       =======================================\n");
-    scr_printf("              ASH: INFINITE JOURNEY\n");
+    scr_printf("       %s\n", spark);
+    scr_printf("             P O K E M O N\n");
+    scr_printf("       =================================\n");
+    scr_printf("             ASH: INFINITE JOURNEY\n");
     scr_printf(frame % 24 < 12 ?
                "          *   A WORLD OF FRIENDS   *\n\n" :
                "       .      A WORLD OF FRIENDS      .\n\n");
-    scr_printf("          _/\\_                    _/\\_\n");
-    scr_printf("         /    \\      .  *  .      /    \\\n");
-    scr_printf("        /  .   \\                /   .   \\\n");
-    scr_printf("           (  o  )       .      (  o  )\n");
-    scr_printf("            /|_|\\                 /|_|\\\n");
-    scr_printf("        Pikachu and friends await...\n\n");
+    scr_printf("                  .-=====-.\n");
+    scr_printf("                .'  _____  '.\n");
+    scr_printf("               /   /     \\   \\\n");
+    scr_printf("              |   |       |   |\n");
+    scr_printf("              |---|-------|---|\n");
+    scr_printf("              |   |       |   |\n");
+    scr_printf("               \\   \\_____/   /\n");
+    scr_printf("                '.         .'\n");
+    scr_printf("                  '-=====-'\n\n");
+    scr_printf("          Pikachu and friends await...\n\n");
     for (i = 0; i < 3; ++i)
         scr_printf("%s %s\n", selection == i ? ">" : " ",
                    i == 0 ? "NEW JOURNEY" : (i == 1 ? "CONTINUE JOURNEY" : "OPTIONS"));
