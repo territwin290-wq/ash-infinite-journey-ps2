@@ -1473,6 +1473,7 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     int cam_x, cam_z, tx, tz, sx, sy, bob;
     int partner_species, partner_style, partner_gap, partner_x, partner_bob;
     int partner_r = 244, partner_g = 207, partner_b = 54;
+    int partner_nearby = 0;
     const int tile = 32;
     const int view_cols = 16;
     const int view_rows = 11;
@@ -1659,6 +1660,7 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         partner_species = party_count > 0 ? (int)party_species[0] : 1;
         partner_style = party_count > 0 ?
             pokemon_personality_style(partner_species, party_individual_id[0]) : 0;
+        partner_nearby = nearby_landmark(region, player_x, player_z) != 0;
         partner_gap = party_count > 0 && pokemon_bond[0] >= 60 ? 8 :
                       (party_count > 0 && pokemon_bond[0] < 20 ? 20 : 13);
         if (partner_style == 1) partner_gap -= 3; /* Shy partners stay close. */
@@ -1700,6 +1702,25 @@ static void draw_world_graphics(int region, int player_x, int player_z,
             q = scene_rect(q, partner_x + 5, sy + 2 - partner_bob, 3, 3, 225, 65, 88);
             q = scene_rect(q, partner_x + 9, sy + 2 - partner_bob, 3, 3, 225, 65, 88);
             q = scene_rect(q, partner_x + 6, sy + 5 - partner_bob, 5, 3, 225, 65, 88);
+        }
+        /* A nearby landmark prompts a tiny personality-specific reaction cue. */
+        if (partner_nearby && (animation_tick % 36) < 24) {
+            int cue_x = partner_x + 5;
+            int cue_y = sy - 3 - partner_bob;
+            if (partner_style == 0) {
+                q = scene_rect(q, cue_x + 2, cue_y, 3, 3, 255, 235, 120);
+                q = scene_rect(q, cue_x, cue_y + 2, 3, 3, 255, 235, 120);
+                q = scene_rect(q, cue_x + 4, cue_y + 3, 3, 3, 255, 235, 120);
+            } else if (partner_style == 1) {
+                q = scene_rect(q, cue_x + 3, cue_y + 3, 3, 3, 210, 225, 245);
+            } else if (partner_style == 2) {
+                q = scene_rect(q, cue_x + 3, cue_y, 3, 7, 255, 230, 105);
+                q = scene_rect(q, cue_x + 3, cue_y + 9, 3, 3, 255, 230, 105);
+            } else {
+                q = scene_rect(q, cue_x, cue_y + 4, 2, 2, 230, 210, 170);
+                q = scene_rect(q, cue_x + 4, cue_y + 4, 2, 2, 230, 210, 170);
+                q = scene_rect(q, cue_x + 8, cue_y + 4, 2, 2, 230, 210, 170);
+            }
         }
     } else {
         /* Battle presentation uses the same full-screen stage. */
