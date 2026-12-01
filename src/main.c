@@ -1385,15 +1385,18 @@ static void draw_live_title(int frame, int selection, int has_save, int options)
     int i;
     scr_clear();
     scr_printf("\n");
-    scr_printf(frame % 16 < 8 ? "        *       .        *\\n" : "   .         *       .       *\\n");
-    scr_printf("   .       ASH INFINITE JOURNEY       .\\n");
-    scr_printf(frame % 24 < 12 ? "      .   *   A WORLD OF FRIENDS   *\\n\\n" : "   *      .   A WORLD OF FRIENDS   .\\n\\n");
-    scr_printf("       _/\\_                 _/\\_\n");
-    scr_printf("      /    \\   .  *  .      /    \\n");
-    scr_printf("     /  .   \\             /   .  \\n");
-    scr_printf("        (  o  )     .     (  o  )\n");
-    scr_printf("         /|_|\\             /|_|\\\n");
-    scr_printf("       Pikachu explores the world...\n\n");
+    scr_printf("          .  *       P O K E M O N       *  .\n");
+    scr_printf("       =======================================\n");
+    scr_printf("              ASH: INFINITE JOURNEY\n");
+    scr_printf(frame % 24 < 12 ?
+               "          *   A WORLD OF FRIENDS   *\n\n" :
+               "       .      A WORLD OF FRIENDS      .\n\n");
+    scr_printf("          _/\\_                    _/\\_\n");
+    scr_printf("         /    \\      .  *  .      /    \\\n");
+    scr_printf("        /  .   \\                /   .   \\\n");
+    scr_printf("           (  o  )       .      (  o  )\n");
+    scr_printf("            /|_|\\                 /|_|\\\n");
+    scr_printf("        Pikachu and friends await...\n\n");
     for (i = 0; i < 3; ++i)
         scr_printf("%s %s\n", selection == i ? ">" : " ",
                    i == 0 ? "NEW JOURNEY" : (i == 1 ? "CONTINUE JOURNEY" : "OPTIONS"));
@@ -1405,7 +1408,7 @@ static void draw_live_title(int frame, int selection, int has_save, int options)
         scr_printf("Controls: D-pad move, Cross sprint / confirm, Circle interact\n");
     }
     scr_printf("\nCreated by TJ Northeast\n");
-    scr_printf("A living adventure begins with one step.\n");
+    scr_printf("PS2 FAN TEST EDITION\n");
     scr_printf("\nD-PAD: Select   CROSS: Confirm   START: Confirm");
     scr_printf("   Frame %d", frame / 8);
 }
