@@ -820,6 +820,13 @@ static char world_tile(int region, int x, int z)
     if (x == 0 || x == MAP_WIDTH - 1) return 'T';
     if ((z == 0 || z == MAP_HEIGHT - 1) && (x < 8 || x > 12)) return 'T';
 
+    /* Trail information boards are fixed landmarks, not random scenery. */
+    if ((region == REGION_PALLET && x == 22 && z == 5) ||
+        (region == REGION_ROUTE1 && x == 6 && z == 10) ||
+        (region == REGION_VIRIDIAN && x == 22 && z == 7) ||
+        (region == REGION_ROUTE2 && x == 22 && z == 9) ||
+        (region == REGION_FOREST && x == 10 && z == 11)) return 'I';
+
     /* Deterministic outer-area scenery keeps the expanded maps from feeling empty. */
     if ((x >= 21 || z >= 11) && ((x * 13 + z * 7 + region * 5) % 19 == 0))
         return 'T';
@@ -928,8 +935,8 @@ static int is_blocked(int region, int x, int z)
 {
     char tile = world_tile(region, x, z);
     return tile == 'C' || tile == 'P' || tile == 'H' || tile == 'N' ||
-           tile == 'M' || tile == 'G' || tile == 'B' || tile == 'T' || tile == '~' ||
-           town_npc_at(region, x, z) >= 0;
+           tile == 'M' || tile == 'G' || tile == 'B' || tile == 'I' ||
+           tile == 'T' || tile == '~' || town_npc_at(region, x, z) >= 0;
 }
 
 static const char *nearby_landmark(int region, int player_x, int player_z)
@@ -948,12 +955,15 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
                 (player_x > nx ? player_x - nx : nx - player_x) + (player_z > nz ? player_z - nz : nz - player_z) == 1)
                 return i == 0 ? "A local friend" : "D gardener"; }
     } else if (region == REGION_ROUTE1) {
+        if (abs(player_x - 6) + abs(player_z - 10) == 1) return "Route 1 sign";
         if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
             (player_z == 5 && (player_x == 9 || player_x == 11))) return "Route Trainer";
     } else if (region == REGION_ROUTE2) {
+        if (abs(player_x - 22) + abs(player_z - 9) == 1) return "Route 2 sign";
         if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
             (player_z == 5 && (player_x == 9 || player_x == 11))) return "Route 2 Trainer";
     } else if (region == REGION_VIRIDIAN) {
+        if (abs(player_x - 22) + abs(player_z - 7) == 1) return "City sign";
         if ((player_x == 5 && (player_z == 2 || player_z == 4)) ||
             (player_z == 3 && (player_x == 4 || player_x == 6))) return "Nurse Center";
         if ((player_x == 15 && (player_z == 2 || player_z == 4)) ||
@@ -966,6 +976,10 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
             if (town_npc_position(region, i, &nx, &nz) &&
                 abs(player_x - nx) + abs(player_z - nz) == 1)
                 return i == 0 ? "V city resident" : (i == 1 ? "S shopper" : "W traveller"); }
+    } else if (region == REGION_PALLET) {
+        if (abs(player_x - 22) + abs(player_z - 5) == 1) return "Pallet sign";
+    } else if (region == REGION_FOREST) {
+        if (abs(player_x - 10) + abs(player_z - 11) == 1) return "Forest sign";
     }
     return 0;
 }
@@ -990,6 +1004,16 @@ static const char *interact_with_landmark(int region, int player_x, int player_z
         return "Viridian Poke Mart. Supplies and capture capsules are sold here.";
     if (landmark[0] == 'G')
         return "Viridian Gym. Its doors are not yet open in this story chapter.";
+    if (landmark[0] == 'P' && landmark[1] == 'a')
+        return "Pallet Town: home of Ash and the start of the Kanto journey. Follow the north road to Route 1.";
+    if (landmark[0] == 'R' && landmark[5] == '1')
+        return "Route 1: explore the tall grass, meet local trainers, and follow the north road toward Viridian City.";
+    if (landmark[0] == 'C' && landmark[1] == 'i')
+        return "Viridian City: rest at the Pokemon Center, shop for supplies, and take the north road toward Route 2 and the forest.";
+    if (landmark[0] == 'R' && landmark[5] == '2')
+        return "Route 2: train your team and follow the northern trail toward Viridian Forest.";
+    if (landmark[0] == 'F')
+        return "Viridian Forest: a shaded maze of tall grass. Watch for bug Pokemon and keep an eye out for rare encounters.";
     if (landmark[0] == 'A')
         return "A Pallet neighbour smiles: \"Professor Oak says the world is full of wonders. Keep your partner close!\"";
     if (landmark[0] == 'D')
@@ -1486,8 +1510,14 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 q = scene_rect(q, sx + 1, sy + 4, 30, 18, 25, 103, 46);
                 q = scene_rect(q, sx + 7, sy + 1, 18, 8, 42, 132, 57);
                 q = scene_rect(q, sx + 8, sy + 6, 5, 4, 74, 158, 73);
+            } else if (t == 'I') {
+                /* Wooden trail sign with a bright direction board. */
+                q = scene_rect(q, sx + 14, sy + 16, 4, 15, 105, 70, 42);
+                q = scene_rect(q, sx + 4, sy + 6, 24, 13, 121, 78, 39);
+                q = scene_rect(q, sx + 6, sy + 8, 20, 9, 218, 190, 132);
+                q = scene_rect(q, sx + 9, sy + 10, 14, 2, 83, 104, 64);
             } else if (t == 'C' || t == 'P' || t == 'N' ||
-                       t == 'M' || t == 'G' || t == 'H' || t == 'B') {
+                       t == 'M' || t == 'G' || t == 'H' || t == 'B')
                 int rr = (t == 'N') ? 205 : ((t == 'C') ? 150 : 175);
                 int gg = (t == 'N') ? 75 : ((t == 'C') ? 65 : 92);
                 int bb = (t == 'N') ? 85 : ((t == 'C') ? 68 : 73);
