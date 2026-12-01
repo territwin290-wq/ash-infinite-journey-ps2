@@ -2808,8 +2808,9 @@ int main(void)
                         in_battle = 1;
                         wild_poisoned = 0;
                         if (region == REGION_FOREST) {
-                            int encounter_roll = battle_victories + battle_escapes + party_count;
-                            /* Pikachu is a rare forest sighting; bug Pokemon remain the usual finds. */
+                            int encounter_roll = battle_victories * 3 + battle_escapes * 5 +
+                                party_count + player_x * 7 + player_z * 11;
+                            /* The patch of grass and the trainer's route through it influence sightings. */
                             wild_species_id = ((encounter_roll + 1) % 9 == 0) ? 1 :
                                 4 + (encounter_roll % 4);
                         } else if (region == REGION_ROUTE2) {
@@ -2828,9 +2829,10 @@ int main(void)
                 }
 
                 if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && square_pressed && world_tile(region, player_x, player_z) == 'g') {
-                    int encounter_roll = battle_victories + battle_escapes + party_count;
+                    int encounter_roll = battle_victories * 3 + battle_escapes * 5 +
+                        party_count + player_x * 7 + player_z * 11;
                     if (region == REGION_FOREST)
-                        /* Keep the same rare-Pikachu odds in the talk-to-wild interaction. */
+                        /* Match the grass encounter table, including the rare Pikachu sighting. */
                         wild_species_id = ((encounter_roll + 1) % 9 == 0) ? 1 : 4 + (encounter_roll % 4);
                     else if (region == REGION_ROUTE2)
                         wild_species_id = 2 + (encounter_roll % 4);
