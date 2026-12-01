@@ -1465,10 +1465,15 @@ int main(void)
         "Adventure save loaded. Achievement archive is separate." :
         "New journey or no valid adventure save found.";
 
-    scr_printf("BOOT CHECK 10: BOND DATA READ\\nBOOT CHECK 11: CONTROLLER INIT\\n");
+    scr_printf("BOOT CHECK 10: BOND DATA READ\\nBOOT CHECK 11: BEFORE PAD INIT\\n");
+    DelayThread(500000);
     padInit(0);
-    padPortOpen(0, 0, padBuf);
-    scr_printf("BOOT CHECK 12: CONTROLLER READY\\n");
+    scr_printf("BOOT CHECK 11A: PAD INIT RETURNED\\n");
+    DelayThread(500000);
+    scr_printf("BOOT CHECK 11B: BEFORE PORT OPEN\\n");
+    DelayThread(500000);
+    int pad_open_result = padPortOpen(0, 0, padBuf);
+    scr_printf("BOOT CHECK 12: PORT OPEN RETURNED %d\\n", pad_open_result);
     DelayThread(1000000);
 
     /* Use the PS2SDK debug text renderer directly for this boot test.
