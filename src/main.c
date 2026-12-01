@@ -1418,27 +1418,36 @@ int main(void)
     /* Initialize the proven text display before loading game data. */
     init_scr();
     scr_clear();
+    scr_printf("ASH: INFINITE JOURNEY\\nBOOT CHECK 1: DISPLAY READY\\n");
+    DelayThread(500000);
 
+    scr_printf("BOOT CHECK 2: LOADING SAVE DATA\\n");
     save_available = load_game(&helped_villager, &declined_villager,
                                 &village_trust, &lucy_relationship, &brock_comedy_count,
                                 &friendship_memory, &battle_victories,
                                 &battle_escapes);
+    scr_printf("BOOT CHECK 3: GAME SAVE READ\\n");
     achievement_save_available = load_achievements(&achievement_mask);
+    scr_printf("BOOT CHECK 4: ACHIEVEMENTS READ\\n");
     if (!load_trainer_progress(&route1_trainer_wins, &route2_trainer_wins))
         save_trainer_progress(0, 0);
+    scr_printf("BOOT CHECK 5: TRAINER DATA READ\\n");
     if (!load_dex(&dex_model, &dex_seen, &dex_caught)) {
         dex_model = DEX_MODEL_KANTO;
         dex_seen = 1u;
         dex_caught = 1u; /* Ash's starter Pikachu is already registered. */
         save_dex(dex_model, dex_seen, dex_caught);
     }
+    scr_printf("BOOT CHECK 6: POKEDEX READ\\n");
     if (!load_world(&region, &player_x, &player_z))
         save_world(region, player_x, player_z);
+    scr_printf("BOOT CHECK 7: WORLD DATA READ\\n");
     if (!load_shop(&money, &potions, &antidotes, &food_packs, &hygiene_kits, &home_crates, &berries, &herbs, &fiber, &wood, &mushrooms, &ore)) {
         money = 3000;
         potions = antidotes = food_packs = hygiene_kits = home_crates = 0;
         save_shop(money, potions, antidotes, food_packs, hygiene_kits, home_crates, berries, herbs, fiber, wood, mushrooms, ore);
     }
+    scr_printf("BOOT CHECK 8: SHOP DATA READ\\n");
     if (!load_party(&party_count, party_species, party_individual_id, &next_individual_id, &capture_balls)) {
         party_count = 1;
         party_species[0] = 1; /* Pikachu joins the first journey. */
@@ -1446,6 +1455,7 @@ int main(void)
         capture_balls = 5;
         save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
     }
+    scr_printf("BOOT CHECK 9: PARTY DATA READ\\n");
     if (!load_bonds(party_individual_id, party_species, pokemon_bond, pokemon_memory, wild_trust))
         save_bonds(party_individual_id, pokemon_bond, pokemon_memory, wild_trust);
     friendship_achievement = (achievement_mask & ACH_FRIENDSHIP) ? 1 : 0;
@@ -1455,8 +1465,11 @@ int main(void)
         "Adventure save loaded. Achievement archive is separate." :
         "New journey or no valid adventure save found.";
 
+    scr_printf("BOOT CHECK 10: BOND DATA READ\\nBOOT CHECK 11: CONTROLLER INIT\\n");
     padInit(0);
     padPortOpen(0, 0, padBuf);
+    scr_printf("BOOT CHECK 12: CONTROLLER READY\\n");
+    DelayThread(1000000);
 
     /* Use the PS2SDK debug text renderer directly for this boot test.
        The native GS diagnostic is temporarily bypassed to isolate the
