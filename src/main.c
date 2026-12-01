@@ -1108,15 +1108,22 @@ static const char *pokemon_mood(unsigned int bond, unsigned int trust)
 
 static void draw_conversation(int target, int selection, int memories, int trust, int snacks, unsigned int lead, unsigned int individual_id, unsigned int bond, unsigned int wild_trust, const char *temperament, const char *response)
 {
+{
     scr_clear();
     if (target == 2) {
         scr_printf("A WILD %s IS WATCHING YOU\n==============================\n", pokemon_name((int)lead));
         scr_printf("%s Stay calm and speak gently\n", selection==0?">":" ");
         scr_printf("%s Offer a berry (%d)\n", selection==1?">":" ",snacks);
         scr_printf("%s Observe its behaviour\n", selection==2?">":" ");
-        scr_printf("%s Give it space and leave\n", selection==3?">":" ");
-        scr_printf("\nTemperament: %s\nMood: %s\n", temperament, pokemon_mood(0,wild_trust));
-        scr_printf("Trust: %u / 100\n", wild_trust);
+        if (wild_trust >= 60)
+            scr_printf("%s Invite it to join your team\\n", selection==3?">":" ");
+        else
+            scr_printf("%s Give it space and leave\\n", selection==3?">":" ");
+        scr_printf("\\nTemperament: %s\\nMood: %s\\n", temperament, pokemon_mood(0,wild_trust));
+        scr_printf("Trust: [");
+        for (meter = 0; meter < 10; ++meter)
+            scr_printf("%s", wild_trust >= (unsigned int)((meter + 1) * 10) ? "##" : "..");
+        scr_printf("] %u / 100\\n", wild_trust);
     } else if (target == 1) {
         scr_printf("TALK WITH %s\n==============================\n", pokemon_name((int)lead));
         scr_printf("%s Say something kind\n", selection==0?">":" ");
