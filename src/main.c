@@ -1257,14 +1257,18 @@ static void draw_quantum_graphics_show(void)
     dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data, q - packet->data, 0, 0);
     draw_wait_finish();
 
-    for (;;) {
-        dma_wait_fast();
-        q = packet->data;
-        q = draw_clear(q, 0, 0, 0, frame.width, frame.height, 20, 55, 155);
-        q = draw_finish(q);
-        dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data, q - packet->data, 0, 0);
-        draw_wait_finish();
-        graph_wait_vsync();
+    /* Hold the confirmed diagnostic color briefly, then hand control back to the game UI. */
+    {
+        int frame_count;
+        for (frame_count = 0; frame_count < 120; ++frame_count) {
+            dma_wait_fast();
+            q = packet->data;
+            q = draw_clear(q, 0, 0, 0, frame.width, frame.height, 20, 55, 155);
+            q = draw_finish(q);
+            dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data, q - packet->data, 0, 0);
+            draw_wait_finish();
+            graph_wait_vsync();
+        }
     }
 }
 
