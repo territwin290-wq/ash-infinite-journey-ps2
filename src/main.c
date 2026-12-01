@@ -885,6 +885,9 @@ static char world_tile(int region, int x, int z)
 }
 
 static unsigned int npc_clock = 0;
+static int npc_player_x = -1;
+static int npc_player_z = -1;
+static int npc_player_region = -1;
 
 /* Shared patrol positions: drawing, collision and interaction all use these. */
 static int town_npc_position(int region, int index, int *x, int *z)
@@ -899,10 +902,19 @@ static int town_npc_position(int region, int index, int *x, int *z)
         {{19,5},{19,6},{18,6},{18,5}}
     };
     unsigned int phase = (npc_clock / 90u + (unsigned int)index) % 4u;
+    unsigned int prior_phase = (phase + 3u) % 4u;
     if (region == REGION_PALLET && index >= 0 && index < 2) {
+        if (region == npc_player_region &&
+            pallet[index][phase][0] == npc_player_x &&
+            pallet[index][phase][1] == npc_player_z)
+            phase = prior_phase;
         *x = pallet[index][phase][0]; *z = pallet[index][phase][1]; return 1;
     }
     if (region == REGION_VIRIDIAN && index >= 0 && index < 3) {
+        if (region == npc_player_region &&
+            viridian[index][phase][0] == npc_player_x &&
+            viridian[index][phase][1] == npc_player_z)
+            phase = prior_phase;
         *x = viridian[index][phase][0]; *z = viridian[index][phase][1]; return 1;
     }
     return 0;
@@ -2230,6 +2242,11 @@ int main(void)
             struct padButtonStatus buttons;
 
             connected = 1;
+            /* Residents stop before stepping onto Ash's tile. Keep the
+               same player coordinates for rendering, collision and dialogue. */
+            npc_player_x = player_x;
+            npc_player_z = player_z;
+            npc_player_region = region;
             /* Freeze resident patrol phases while a conversation is open. */
             if (!conversation_screen) npc_clock++;
             if (padRead(0, 0, &buttons) > 0) {
