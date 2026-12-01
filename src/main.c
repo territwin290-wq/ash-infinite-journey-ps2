@@ -14,6 +14,7 @@
 
 #include <fcntl.h>
 #include <unistd.h>
+#include <stdlib.h>
 
 #define MAP_WIDTH  31
 #define MAP_HEIGHT 17
