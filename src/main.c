@@ -1402,8 +1402,37 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         q = scene_rect(q, 326, 132, 140, 8, 65, 65, 65);
         q = scene_rect(q, 326, 132, (float)(140 * clamp(wild_hp,0,15) / 15), 8,
                        218, 83, 74);
-        q = scene_rect(q, 88, 235, 72, 72, 242, 202, 48);
-        q = scene_rect(q, 368, 92, 64, 64, 186, 132, 89);
+        /* Creature silhouettes use species palettes until full sprite sheets arrive. */
+        {
+            int p = party_count > 0 ? (int)party_species[0] : 25;
+            int pr = 242, pg = 202, pb = 48;
+            int wr = 186, wg = 132, wb = 89;
+            if (p == 1 || p == 2 || p == 3) { pr = 70; pg = 166; pb = 91; }
+            else if (p == 4 || p == 5 || p == 6) { pr = 231; pg = 105; pb = 54; }
+            else if (p == 7 || p == 8 || p == 9) { pr = 75; pg = 151; pb = 211; }
+            if (wild_species_id == 1 || wild_species_id == 2 || wild_species_id == 3) { wr = 70; wg = 166; wb = 91; }
+            else if (wild_species_id == 4 || wild_species_id == 5 || wild_species_id == 6) { wr = 231; wg = 105; wb = 54; }
+            else if (wild_species_id == 7 || wild_species_id == 8 || wild_species_id == 9) { wr = 75; wg = 151; wb = 211; }
+            else if (wild_species_id == 25) { wr = 244; wg = 207; wb = 54; }
+            /* Player-side partner: body, head, ears, feet and tail/leaf detail. */
+            q = scene_rect(q, 94, 273, 60, 28, pr, pg, pb);
+            q = scene_rect(q, 108, 248, 34, 32, pr, pg, pb);
+            q = scene_rect(q, 108, 239, 10, 18, pr, pg, pb);
+            q = scene_rect(q, 132, 239, 10, 18, pr, pg, pb);
+            q = scene_rect(q, 101, 294, 13, 15, pr, pg, pb);
+            q = scene_rect(q, 137, 294, 13, 15, pr, pg, pb);
+            q = scene_rect(q, 119, 260, 4, 4, 28, 35, 42);
+            q = scene_rect(q, 135, 260, 4, 4, 28, 35, 42);
+            /* Opponent-side wild partner with a different silhouette and palette. */
+            q = scene_rect(q, 364, 131, 70, 31, wr, wg, wb);
+            q = scene_rect(q, 380, 105, 42, 35, wr, wg, wb);
+            q = scene_rect(q, 378, 96, 12, 19, wr, wg, wb);
+            q = scene_rect(q, 411, 96, 12, 19, wr, wg, wb);
+            q = scene_rect(q, 372, 153, 15, 14, wr, wg, wb);
+            q = scene_rect(q, 416, 153, 15, 14, wr, wg, wb);
+            q = scene_rect(q, 389, 118, 4, 4, 28, 35, 42);
+            q = scene_rect(q, 410, 118, 4, 4, 28, 35, 42);
+        }
     }
 
     /* Compact visual HUD, leaving the exploration viewport unobstructed. */
