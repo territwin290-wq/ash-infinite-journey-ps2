@@ -1558,7 +1558,7 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     q = scene_rect(q, 356, 397, sprinting ? 62 : 30, 6,
                    sprinting ? 239 : 150, sprinting ? 190 : 175, 73);
     q = scene_rect(q, 356, 413, connected ? 42 : 12, 5,
-                   connected ? 86 : 180, connected ? 202 : 90);
+                   connected ? 86 : 180, connected ? 202 : 90, connected ? 124 : 90);
 
     /* Keep the 3D world visible during conversations; draw a clear dialogue panel. */
     if (conversation_open) {
