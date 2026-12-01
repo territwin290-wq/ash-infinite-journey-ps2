@@ -1516,7 +1516,7 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 q = scene_rect(q, sx + 6, sy + 8, 20, 9, 218, 190, 132);
                 q = scene_rect(q, sx + 9, sy + 10, 14, 2, 83, 104, 64);
             } else if (t == 'C' || t == 'P' || t == 'N' ||
-                       t == 'M' || t == 'G' || t == 'H' || t == 'B')
+                       t == 'M' || t == 'G' || t == 'H' || t == 'B') {
                 int rr = (t == 'N') ? 205 : ((t == 'C') ? 150 : 175);
                 int gg = (t == 'N') ? 75 : ((t == 'C') ? 65 : 92);
                 int bb = (t == 'N') ? 85 : ((t == 'C') ? 68 : 73);
