@@ -2020,7 +2020,8 @@ int main(void)
             struct padButtonStatus buttons;
 
             connected = 1;
-            npc_clock++;
+            /* Freeze resident patrol phases while a conversation is open. */
+            if (!conversation_screen) npc_clock++;
             if (padRead(0, 0, &buttons) > 0) {
                 unsigned short pressed = buttons.btns;
                 int step = 1;
@@ -2058,7 +2059,8 @@ int main(void)
                         dex_selection = (dex_selection + 1) % 7;
                     }
                 } else if (conversation_screen) {
-                    if (triangle_pressed || !(pressed & PAD_TRIANGLE)) {
+                    /* Close only on a fresh Triangle press, never merely on release. */
+                    if (triangle_pressed) {
                         conversation_screen = 0;
                         message = "You finish the conversation. They may remember your words.";
                     } else if (square_pressed) {
