@@ -874,11 +874,44 @@ static char world_tile(int region, int x, int z)
     return '.';
 }
 
+static unsigned int npc_clock = 0;
+
+/* Shared patrol positions: drawing, collision and interaction all use these. */
+static int town_npc_position(int region, int index, int *x, int *z)
+{
+    static const int pallet[2][4][2] = {
+        {{7,5},{8,5},{8,6},{7,6}},
+        {{13,7},{14,7},{14,8},{13,8}}
+    };
+    static const int viridian[3][4][2] = {
+        {{8,5},{8,6},{9,6},{9,5}},
+        {{12,7},{13,7},{13,8},{12,8}},
+        {{19,5},{19,6},{18,6},{18,5}}
+    };
+    unsigned int phase = (npc_clock / 90u + (unsigned int)index) % 4u;
+    if (region == REGION_PALLET && index >= 0 && index < 2) {
+        *x = pallet[index][phase][0]; *z = pallet[index][phase][1]; return 1;
+    }
+    if (region == REGION_VIRIDIAN && index >= 0 && index < 3) {
+        *x = viridian[index][phase][0]; *z = viridian[index][phase][1]; return 1;
+    }
+    return 0;
+}
+
+static int town_npc_at(int region, int x, int z)
+{
+    int i, nx, nz, count = region == REGION_PALLET ? 2 : (region == REGION_VIRIDIAN ? 3 : 0);
+    for (i = 0; i < count; ++i)
+        if (town_npc_position(region, i, &nx, &nz) && nx == x && nz == z) return i;
+    return -1;
+}
+
 static int is_blocked(int region, int x, int z)
 {
     char tile = world_tile(region, x, z);
     return tile == 'C' || tile == 'P' || tile == 'H' || tile == 'N' ||
-           tile == 'M' || tile == 'G' || tile == 'B' || tile == 'T' || tile == '~';
+           tile == 'M' || tile == 'G' || tile == 'B' || tile == 'T' || tile == '~' ||
+           town_npc_at(region, x, z) >= 0;
 }
 
 static const char *nearby_landmark(int region, int player_x, int player_z)
@@ -892,11 +925,10 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
             (player_z == 2 && (player_x == 15 || player_x == 17))) return "Nurse Center";
         if ((player_x == 4 && (player_z == 3 || player_z == 5)) ||
             (player_z == 4 && (player_x == 3 || player_x == 5))) return "House";
-        if ((player_x == 7 && player_z == 4) ||
-            (player_x == 7 && player_z == 6) ||
-            (player_z == 5 && (player_x == 6 || player_x == 8))) return "A local friend";
-        if ((player_x == 13 && (player_z == 6 || player_z == 8)) ||
-            (player_z == 7 && (player_x == 12 || player_x == 14))) return "D gardener";
+        { int i, nx, nz; for (i = 0; i < 2; ++i)
+            if (town_npc_position(region, i, &nx, &nz) &&
+                abs(player_x - nx) + abs(player_z - nz) == 1)
+                return i == 0 ? "A local friend" : "D gardener"; }
     } else if (region == REGION_ROUTE1) {
         if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
             (player_z == 5 && (player_x == 9 || player_x == 11))) return "Route Trainer";
@@ -912,12 +944,10 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
             (player_z == 8 && (player_x == 14 || player_x == 16))) return "Gym";
         if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
             (player_z == 5 && (player_x == 9 || player_x == 11))) return "City Plaza";
-        if ((player_x == 8 && (player_z == 4 || player_z == 6)) ||
-            (player_z == 5 && (player_x == 7 || player_x == 9))) return "V city resident";
-        if ((player_x == 12 && (player_z == 6 || player_z == 8)) ||
-            (player_z == 7 && (player_x == 11 || player_x == 13))) return "S shopper";
-        if ((player_x == 20 && (player_z == 4 || player_z == 6)) ||
-            (player_z == 5 && (player_x == 19 || player_x == 21))) return "W traveller";
+        { int i, nx, nz; for (i = 0; i < 3; ++i)
+            if (town_npc_position(region, i, &nx, &nz) &&
+                abs(player_x - nx) + abs(player_z - nz) == 1)
+                return i == 0 ? "V city resident" : (i == 1 ? "S shopper" : "W traveller"); }
     }
     return 0;
 }
@@ -1385,23 +1415,15 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         }
     }
 
-    /* Town residents give Pallet and Viridian a little life. These are
-       stationary prototype NPCs; dialogue and schedules remain gameplay work. */
+    /* Town residents patrol short safe routes; interaction uses the same positions. */
     if (!in_battle) {
-        int npc_x[3], npc_z[3], npc_count = 0, ni;
-        if (region == REGION_PALLET) {
-            npc_x[0] = 7; npc_z[0] = 5;
-            npc_x[1] = 13; npc_z[1] = 7;
-            npc_count = 2;
-        } else if (region == REGION_VIRIDIAN) {
-            npc_x[0] = 8; npc_z[0] = 5;
-            npc_x[1] = 12; npc_z[1] = 7;
-            npc_x[2] = 20; npc_z[2] = 5;
-            npc_count = 3;
-        }
+        int ni, npc_count = region == REGION_PALLET ? 2 : (region == REGION_VIRIDIAN ? 3 : 0);
         for (ni = 0; ni < npc_count; ++ni) {
-            int nx = npc_x[ni] - cam_x;
-            int nz = npc_z[ni] - cam_z;
+            int world_npc_x, world_npc_z;
+            int nx, nz;
+            if (!town_npc_position(region, ni, &world_npc_x, &world_npc_z)) continue;
+            nx = world_npc_x - cam_x;
+            nz = world_npc_z - cam_z;
             if (nx >= 0 && nx < view_cols && nz >= 0 && nz < view_rows) {
                 int px = nx * tile;
                 int py = nz * tile;
@@ -1965,6 +1987,7 @@ int main(void)
             struct padButtonStatus buttons;
 
             connected = 1;
+            npc_clock++;
             if (padRead(0, 0, &buttons) > 0) {
                 unsigned short pressed = buttons.btns;
                 int step = 1;
