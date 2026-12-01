@@ -210,18 +210,21 @@ static int load_bonds(const unsigned int individual_id[PARTY_CAPACITY], const un
     return 1;
 }
 
-static const char *pokemon_temperament(int species)
+static const char *pokemon_temperament(int species, unsigned int individual_id)
 {
-    switch (species) {
-    case 1: return "Bold and loyal";
-    case 2: return "Alert and curious";
-    case 3: return "Energetic and wary";
-    case 4: return "Gentle and cautious";
-    case 5: return "Nervous but brave";
-    case 6: return "Quiet and patient";
-    case 7: return "Reserved and steady";
-    default: return "Still learning";
-    }
+    /* Stable individual IDs give members of the same species distinct traits. */
+    static const char *styles[4] = {"Playful", "Shy", "Bold", "Stubborn"};
+    static const char *traits[8] = {"curious", "gentle", "energetic", "cautious",
+        "cheerful", "independent", "affectionate", "determined"};
+    static char description[40];
+    const char *style = styles[(individual_id + (unsigned int)(species * 3)) % 4];
+    const char *trait = traits[(individual_id * 3u + (unsigned int)species) % 8];
+    int i = 0;
+    while (*style && i < 18) description[i++] = *style++;
+    description[i++] = ' ';
+    while (*trait && i < 39) description[i++] = *trait++;
+    description[i] = '\0';
+    return description;
 }
 
 static int save_achievements(unsigned int unlocked_mask)
@@ -764,7 +767,9 @@ static void draw_achievement_archive(unsigned int mask, int save_ok, int comedy_
     scr_printf("\nL2 or TRIANGLE: Return to adventure\n");
 }
 
-static void draw_party_screen(int count, const unsigned int species[PARTY_CAPACITY], int selected, int balls)
+static void draw_party_screen(int count, const unsigned int species[PARTY_CAPACITY],
+                              const unsigned int individual_id[PARTY_CAPACITY],
+                              int selected, int balls)
 {
     int i;
     scr_clear();
@@ -772,8 +777,10 @@ static void draw_party_screen(int count, const unsigned int species[PARTY_CAPACI
     scr_printf("========================================\n\n");
     scr_printf("Choose a Pokemon to place in the lead slot.\n");
     for (i = 0; i < count; ++i) {
-        scr_printf("%s %d. %-12s  %s\n", i == selected ? ">" : " ", i + 1,
+        scr_printf("%s %d. %-10s %s\n", i == selected ? ">" : " ", i + 1,
                    pokemon_name((int)species[i]), i == 0 ? "[LEAD]" : "");
+        scr_printf("    Personality: %s\n",
+                   pokemon_temperament((int)species[i], individual_id[i]));
     }
     scr_printf("\nCapture capsules: %d\n", balls);
     scr_printf("\nSQUARE: Select next | CIRCLE: Make lead | TRIANGLE: Close\n");
@@ -3002,7 +3009,7 @@ int main(void)
         } else if (dex_screen) {
             draw_pokedex(dex_model, dex_seen, dex_caught, dex_selection);
         } else if (party_screen) {
-            draw_party_screen(party_count, party_species, party_selection, capture_balls);
+            draw_party_screen(party_count, party_species, party_individual_id, party_selection, capture_balls);
         } else if (achievement_room) {
             draw_achievement_room(achievement_mask, room_selection, brock_comedy_count);
         } else if (achievement_screen) {
