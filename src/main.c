@@ -15,8 +15,8 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-#define MAP_WIDTH  21
-#define MAP_HEIGHT 11
+#define MAP_WIDTH  31
+#define MAP_HEIGHT 17
 #define PLAYER_START_X 10
 #define PLAYER_START_Z 8
 
@@ -814,6 +814,17 @@ static int clamp(int value, int minimum, int maximum)
 /* Fixed landmarks and scenery for the first village blockout. */
 static char world_tile(int region, int x, int z)
 {
+    /* Larger Kanto field maps with clear north/south road gates. */
+    if (x < 0 || x >= MAP_WIDTH || z < 0 || z >= MAP_HEIGHT) return 'T';
+    if (x == 0 || x == MAP_WIDTH - 1) return 'T';
+    if ((z == 0 || z == MAP_HEIGHT - 1) && (x < 8 || x > 12)) return 'T';
+
+    /* Deterministic outer-area scenery keeps the expanded maps from feeling empty. */
+    if ((x >= 21 || z >= 11) && ((x * 13 + z * 7 + region * 5) % 19 == 0))
+        return 'T';
+    if ((x >= 21 || z >= 11) && ((x * 5 + z * 11 + region * 3) % 13 == 0))
+        return 'g';
+
     if (region == REGION_PALLET) {
         if (x == 10 && z == 2) return 'C';
         if (x == 10 && z == 5) return 'P';
@@ -828,7 +839,7 @@ static char world_tile(int region, int x, int z)
     }
     if (region == REGION_ROUTE1) {
         if (x == 10 && z == 5) return 'B';
-        if (x == 0 || x == 20) return 'T';
+        if (x == 0 || x == MAP_WIDTH - 1) return 'T';
         if ((x >= 3 && x <= 6 && z >= 3 && z <= 8) ||
             (x >= 14 && x <= 17 && z >= 2 && z <= 7)) return 'g';
         if ((x == 8 || x == 12) && z >= 1 && z <= 9) return 'T';
@@ -847,13 +858,13 @@ static char world_tile(int region, int x, int z)
     }
     if (region == REGION_ROUTE2) {
         if (x == 10 && z == 5) return 'B';
-        if (x == 0 || x == 20 || ((x == 7 || x == 13) && z >= 1 && z <= 9)) return 'T';
+        if (x == 0 || x == MAP_WIDTH - 1 || ((x == 7 || x == 13) && z >= 1 && z <= 9)) return 'T';
         if ((x >= 2 && x <= 5 && z >= 2 && z <= 7) ||
             (x >= 15 && x <= 18 && z >= 3 && z <= 8)) return 'g';
         return '.';
     }
     if (region == REGION_FOREST) {
-        if (x == 0 || x == 20 || (z == 0 && (x < 8 || x > 12))) return 'T';
+        if (x == 0 || x == MAP_WIDTH - 1 || (z == 0 && (x < 8 || x > 12))) return 'T';
         if ((x >= 2 && x <= 6 && z >= 1 && z <= 8) ||
             (x >= 14 && x <= 18 && z >= 2 && z <= 9)) return 'g';
         if ((x == 8 || x == 12) && z >= 2 && z <= 8) return 'T';
