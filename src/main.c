@@ -1296,10 +1296,83 @@ static qword_t *scene_rect(qword_t *q, float x, float y, float w, float h,
     return draw_rect_filled(q, 0, &rect);
 }
 
+static unsigned int scene_glyph(char c)
+{
+    switch (c) {
+    case 'A': return (2<<12)|(5<<9)|(7<<6)|(5<<3)|5;
+    case 'B': return (6<<12)|(5<<9)|(6<<6)|(5<<3)|6;
+    case 'C': return (3<<12)|(4<<9)|(4<<6)|(4<<3)|3;
+    case 'D': return (6<<12)|(5<<9)|(5<<6)|(5<<3)|6;
+    case 'E': return (7<<12)|(4<<9)|(6<<6)|(4<<3)|7;
+    case 'F': return (7<<12)|(4<<9)|(6<<6)|(4<<3)|4;
+    case 'G': return (3<<12)|(4<<9)|(5<<6)|(5<<3)|3;
+    case 'H': return (5<<12)|(5<<9)|(7<<6)|(5<<3)|5;
+    case 'I': return (7<<12)|(2<<9)|(2<<6)|(2<<3)|7;
+    case 'J': return (1<<12)|(1<<9)|(1<<6)|(5<<3)|2;
+    case 'K': return (5<<12)|(5<<9)|(6<<6)|(5<<3)|5;
+    case 'L': return (4<<12)|(4<<9)|(4<<6)|(4<<3)|7;
+    case 'M': return (5<<12)|(7<<9)|(7<<6)|(5<<3)|5;
+    case 'N': return (5<<12)|(7<<9)|(7<<6)|(7<<3)|5;
+    case 'O': return (2<<12)|(5<<9)|(5<<6)|(5<<3)|2;
+    case 'P': return (6<<12)|(5<<9)|(6<<6)|(4<<3)|4;
+    case 'Q': return (2<<12)|(5<<9)|(5<<6)|(7<<3)|3;
+    case 'R': return (6<<12)|(5<<9)|(6<<6)|(5<<3)|5;
+    case 'S': return (3<<12)|(4<<9)|(2<<6)|(1<<3)|6;
+    case 'T': return (7<<12)|(2<<9)|(2<<6)|(2<<3)|2;
+    case 'U': return (5<<12)|(5<<9)|(5<<6)|(5<<3)|7;
+    case 'V': return (5<<12)|(5<<9)|(5<<6)|(5<<3)|2;
+    case 'W': return (5<<12)|(5<<9)|(7<<6)|(7<<3)|5;
+    case 'X': return (5<<12)|(5<<9)|(2<<6)|(5<<3)|5;
+    case 'Y': return (5<<12)|(5<<9)|(2<<6)|(2<<3)|2;
+    case 'Z': return (7<<12)|(1<<9)|(2<<6)|(4<<3)|7;
+    case '0': return (7<<12)|(5<<9)|(5<<6)|(5<<3)|7;
+    case '1': return (2<<12)|(6<<9)|(2<<6)|(2<<3)|7;
+    case '2': return (6<<12)|(1<<9)|(2<<6)|(4<<3)|7;
+    case '3': return (6<<12)|(1<<9)|(3<<6)|(1<<3)|6;
+    case '4': return (5<<12)|(5<<9)|(7<<6)|(1<<3)|1;
+    case '5': return (7<<12)|(4<<9)|(6<<6)|(1<<3)|6;
+    case '6': return (3<<12)|(4<<9)|(7<<6)|(5<<3)|7;
+    case '7': return (7<<12)|(1<<9)|(2<<6)|(2<<3)|2;
+    case '8': return (7<<12)|(5<<9)|(7<<6)|(5<<3)|7;
+    case '9': return (7<<12)|(5<<9)|(7<<6)|(1<<3)|6;
+    case ':': return (0<<12)|(2<<9)|(0<<6)|(2<<3)|0;
+    case '/': return (1<<12)|(1<<9)|(2<<6)|(4<<3)|4;
+    case '?': return (6<<12)|(1<<9)|(2<<6)|(0<<3)|2;
+    case '!': return (2<<12)|(2<<9)|(2<<6)|(0<<3)|2;
+    case '-': return (0<<12)|(0<<9)|(7<<6)|(0<<3)|0;
+    default: return 0;
+    }
+}
+
+static qword_t *scene_text(qword_t *q, int x, int y, const char *text,
+                           int scale, int r, int g, int b)
+{
+    int n;
+    for (n = 0; text[n] && n < 42; ++n) {
+        unsigned int glyph = scene_glyph(text[n]);
+        int row, col;
+        for (row = 0; row < 5; ++row) {
+            int run = -1;
+            unsigned int bits = (glyph >> ((4 - row) * 3)) & 7u;
+            for (col = 0; col <= 3; ++col) {
+                int on = col < 3 && (bits & (4u >> col));
+                if (on && run < 0) run = col;
+                if ((!on || col == 3) && run >= 0) {
+                    q = scene_rect(q, x + n * 8 + run * scale,
+                                   y + row * scale, (col - run) * scale,
+                                   scale, r, g, b);
+                    run = -1;
+                }
+            }
+        }
+    }
+    return q;
+}
+
 static void draw_world_graphics(int region, int player_x, int player_z,
                                 int connected, int sprinting, int in_battle,
                                 int player_hp, int wild_hp, int wild_species_id,
-                                int party_count, int conversation_open, int conversation_selection,
+                                int party_count, int conversation_open, int conversation_selection, int conversation_target,
                                 const unsigned int party_species[PARTY_CAPACITY])
 {
     static framebuffer_t frame;
@@ -1563,16 +1636,42 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     /* Keep the 3D world visible during conversations; draw a clear dialogue panel. */
     if (conversation_open) {
         int row;
+        const char *heading;
+        const char *choices[4];
+        if (conversation_target == 1) {
+            heading = "PARTNER CHAT";
+            choices[0] = "PRAISE YOUR PARTNER";
+            choices[1] = "CHECK ITS MOOD";
+            choices[2] = "PLAN TRAINING";
+            choices[3] = "SAY THANKS";
+        } else if (conversation_target == 2) {
+            heading = "WILD POKEMON";
+            choices[0] = "SPEAK GENTLY";
+            choices[1] = "OFFER A BERRY";
+            choices[2] = "GIVE IT SPACE";
+            choices[3] = "BACK AWAY";
+        } else {
+            heading = "TALK TO RESIDENT";
+            choices[0] = "ASK ABOUT TOWN";
+            choices[1] = "SHARE A STORY";
+            choices[2] = "OFFER HELP";
+            choices[3] = "SAY GOODBYE";
+        }
         q = scene_rect(q, 12, 266, 488, 94, 25, 35, 54);
         q = scene_rect(q, 16, 270, 480, 86, 55, 75, 94);
-        q = scene_rect(q, 24, 278, 464, 4, 232, 205, 125);
+        q = scene_rect(q, 24, 278, 464, 2, 232, 205, 125);
+        q = scene_text(q, 28, 281, heading, 2, 255, 235, 170);
         for (row = 0; row < 4; ++row) {
-            int yy = 290 + row * 14;
-            q = scene_rect(q, 32, yy, 420, 8, 72, 92, 108);
+            int yy = 292 + row * 15;
             if (row == conversation_selection)
-                q = scene_rect(q, 28, yy - 2, 428, 12, 218, 174, 91);
+                q = scene_rect(q, 24, yy - 2, 450, 12, 117, 91, 55);
+            q = scene_text(q, 32, yy, choices[row], 2,
+                           row == conversation_selection ? 255 : 225,
+                           row == conversation_selection ? 250 : 235,
+                           row == conversation_selection ? 220 : 210);
         }
-        q = scene_rect(q, 24, 348, 464, 3, 232, 205, 125);
+        q = scene_rect(q, 24, 353, 464, 2, 232, 205, 125);
+        q = scene_text(q, 28, 358, "SQUARE: NEXT  CROSS: CHOOSE", 1, 235, 235, 235);
     }
 
     q = draw_finish(q);
@@ -2684,7 +2783,7 @@ int main(void)
         if (conversation_screen) {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
-                                party_count, 1, conversation_selection, party_species);
+                                party_count, 1, conversation_selection, conversation_target, party_species);
         } else if (craft_screen) {
             scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\n==============================\n\n");
             scr_printf("%s Potion: 2 herbs + 1 berry\n",craft_selection==0?">":" ");
@@ -2710,7 +2809,7 @@ int main(void)
         } else {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
-                                party_count, 0, 0, party_species);
+                                party_count, 0, 0, 0, party_species);
         }
         DelayThread(16000);
     }
