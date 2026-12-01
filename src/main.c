@@ -2278,16 +2278,47 @@ int main(void)
                         conversation_selection = (conversation_selection + 1) % 4;
                     } else if (cross_pressed) {
                         if (conversation_target == 2) {
-                            if (conversation_selection == 0) { if (wild_trust[wild_species_id] < 100) wild_trust[wild_species_id] += 2; save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust); message = "You keep your voice soft. The wild Pokemon relaxes slightly."; }
-                            else if (conversation_selection == 1 && berries > 0) {
+                            if (conversation_selection == 0) {
+                                if (wild_trust[wild_species_id] < 100) wild_trust[wild_species_id] += 2;
+                                save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
+                                if (wild_trust[wild_species_id] >= 20)
+                                    message = wild_species_id == 1 ? "Pikachu's cheeks spark softly. It gives a curious little cry." :
+                                        (wild_species_id == 2 ? "Pidgey chirps back and lowers its wings. It is getting used to you." :
+                                        (wild_species_id == 3 ? "Rattata twitches its whiskers, then takes one cautious step closer." :
+                                        (wild_species_id == 4 ? "Caterpie sways its feelers and inches forward." :
+                                        (wild_species_id == 5 ? "Weedle relaxes its stance, though its sharp horn stays raised." :
+                                        (wild_species_id == 6 ? "Metapod remains still, but its shell no longer trembles." :
+                                        "Kakuna stays guarded, yet seems less frightened.")))));
+                                else
+                                    message = wild_species_id == 1 ? "Pikachu watches your hands, its cheeks giving a tiny spark." :
+                                        (wild_species_id == 2 ? "Pidgey flutters back, studying you from a safe distance." :
+                                        (wild_species_id == 3 ? "Rattata freezes, whiskers twitching as it judges your intentions." :
+                                        (wild_species_id == 4 ? "Caterpie curls slightly and watches you with its big eyes." :
+                                        (wild_species_id == 5 ? "Weedle keeps its horn pointed toward you. Give it room." :
+                                        (wild_species_id == 6 ? "Metapod stays motionless, waiting to see what you do." :
+                                        "Kakuna remains still and guarded."))))));
+                            } else if (conversation_selection == 1 && berries > 0) {
                                 berries--;
                                 if (wild_trust[wild_species_id] < 100) wild_trust[wild_species_id] += 10;
                                 if (wild_trust[wild_species_id] > 100) wild_trust[wild_species_id] = 100;
                                 save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
-                                save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
-                                message = "You place a berry on the ground and step back. The wild Pokemon cautiously approaches to investigate.";
+                                save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,wood,mushrooms,ore);
+                                message = wild_species_id == 1 ? "Pikachu sniffs the berry, then nibbles it. Its cheeks glow warmly." :
+                                    (wild_species_id == 2 ? "Pidgey pecks at the berry and gives a pleased chirp." :
+                                    (wild_species_id == 3 ? "Rattata darts forward, grabs the berry and scampers back." :
+                                    (wild_species_id == 4 ? "Caterpie slowly approaches and happily munches the berry." :
+                                    (wild_species_id == 5 ? "Weedle carefully noses the berry before taking a bite." :
+                                    (wild_species_id == 6 ? "Metapod barely moves, but accepts the berry beside its shell." :
+                                    "Kakuna remains still. The berry rests safely beside it.")))));
                             } else if (conversation_selection == 1) message = "You have no berries to offer. It is best not to crowd the wild Pokemon.";
-                            else if (conversation_selection == 2) message = "You notice its ears, posture and movements. It seems alert, but not ready to come closer.";
+                            else if (conversation_selection == 2)
+                                message = wild_species_id == 1 ? "Its ears are upright and its cheeks flicker. It is curious, but cautious." :
+                                    (wild_species_id == 2 ? "Its wings are half-open. It looks ready to flutter away." :
+                                    (wild_species_id == 3 ? "Its whiskers twitch rapidly. It is alert and ready to dart." :
+                                    (wild_species_id == 4 ? "Its feelers sway gently. It seems curious about the leaves nearby." :
+                                    (wild_species_id == 5 ? "Its horn points forward. Keep a respectful distance." :
+                                    (wild_species_id == 6 ? "Its shell is firm and still. It is difficult to read its mood." :
+                                    "Its shell is steady. It seems patient, but very reserved.")))));
                             else { conversation_screen = 0; message = "You quietly leave the wild Pokemon in peace. It watches you disappear into the grass."; }
                         } else if (conversation_target == 1) {
                             if (conversation_selection == 0) {
