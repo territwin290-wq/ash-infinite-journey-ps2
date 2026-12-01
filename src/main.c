@@ -1292,17 +1292,34 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                                190, 174, 126);
 
             if (t == 'T') {
+                /* Layered tree canopy, trunk and a small sunlit highlight. */
                 q = scene_rect(q, sx + 10, sy + 19, 12, 13, 105, 70, 42);
-                q = scene_rect(q, sx + 3, sy + 2, 26, 23, 23, 91, 43);
-                q = scene_rect(q, sx + 8, sy + 0, 16, 9, 35, 117, 51);
+                q = scene_rect(q, sx + 3, sy + 8, 26, 19, 18, 78, 37);
+                q = scene_rect(q, sx + 1, sy + 4, 30, 18, 25, 103, 46);
+                q = scene_rect(q, sx + 7, sy + 1, 18, 8, 42, 132, 57);
+                q = scene_rect(q, sx + 8, sy + 6, 5, 4, 74, 158, 73);
             } else if (t == 'C' || t == 'P' || t == 'N' ||
                        t == 'M' || t == 'G' || t == 'H' || t == 'B') {
                 int rr = (t == 'N') ? 205 : ((t == 'C') ? 150 : 175);
                 int gg = (t == 'N') ? 75 : ((t == 'C') ? 65 : 92);
                 int bb = (t == 'N') ? 85 : ((t == 'C') ? 68 : 73);
-                q = scene_rect(q, sx + 3, sy + 8, 26, 22, 222, 202, 163);
-                q = scene_rect(q, sx + 1, sy + 3, 30, 10, rr, gg, bb);
-                q = scene_rect(q, sx + 12, sy + 18, 8, 12, 92, 62, 43);
+                /* Foundation, walls, roof fascia and a brighter roof ridge. */
+                q = scene_rect(q, sx + 2, sy + 27, 28, 5, 94, 82, 61);
+                q = scene_rect(q, sx + 3, sy + 10, 26, 20, 222, 202, 163);
+                q = scene_rect(q, sx + 1, sy + 5, 30, 10, rr, gg, bb);
+                q = scene_rect(q, sx + 5, sy + 3, 22, 3,
+                               rr > 180 ? 232 : rr + 35,
+                               gg > 180 ? 150 : gg + 35,
+                               bb > 180 ? 150 : bb + 35);
+                /* Front windows and a visible entrance. */
+                q = scene_rect(q, sx + 5, sy + 15, 6, 6, 100, 190, 211);
+                q = scene_rect(q, sx + 21, sy + 15, 6, 6, 100, 190, 211);
+                q = scene_rect(q, sx + 13, sy + 21, 7, 9, 92, 62, 43);
+                q = scene_rect(q, sx + 14, sy + 24, 2, 2, 231, 194, 93);
+            } else if (t == 'g' && ((cam_x + tx) * 7 + (cam_z + tz) * 11) % 9 == 0) {
+                /* Tiny grass tufts break up the flat green ground. */
+                q = scene_rect(q, sx + 7, sy + 9, 2, 5, 91, 173, 82);
+                q = scene_rect(q, sx + 12, sy + 13, 2, 4, 91, 173, 82);
             }
         }
     }
