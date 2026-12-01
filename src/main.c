@@ -1415,6 +1415,19 @@ int main(void)
     unsigned short previous_buttons = 0xFFFF;
     const char *message = "Welcome to the village. Explore and meet its landmarks.";
 
+    /* Minimal boot isolation test: no save I/O, pad polling, logo, or game loop. */
+    init_scr();
+    scr_clear();
+    scr_printf("\n\n");
+    scr_printf("ASH: INFINITE JOURNEY\\n");
+    scr_printf("PS2 DISPLAY BOOT TEST\\n");
+    scr_printf("QUANTUM ANGEL INFINITY\\n");
+    scr_printf("If this text is visible, the PS2 text renderer works.\\n");
+    for (;;) {
+        DelayThread(100000);
+    }
+
+
     save_available = load_game(&helped_villager, &declined_villager,
                                 &village_trust, &lucy_relationship, &brock_comedy_count,
                                 &friendship_memory, &battle_victories,
