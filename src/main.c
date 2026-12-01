@@ -1546,6 +1546,11 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 q = scene_rect(q, sx + 1, sy + 4, 30, 18, 25, 103, 46);
                 q = scene_rect(q, sx + 7, sy + 1, 18, 8, 42, 132, 57);
                 q = scene_rect(q, sx + 8, sy + 6, 5, 4, 74, 158, 73);
+                /* A tiny alternating canopy glint gives the treetops a wind-swept feel. */
+                if (((animation_tick / 14) + cam_x + tx + cam_z + tz) % 2 == 0)
+                    q = scene_rect(q, sx + 19, sy + 5, 5, 3, 87, 174, 84);
+                else
+                    q = scene_rect(q, sx + 5, sy + 10, 4, 3, 65, 148, 72);
             } else if (t == 'I') {
                 /* Wooden trail sign with a bright direction board. */
                 q = scene_rect(q, sx + 14, sy + 16, 4, 15, 105, 70, 42);
@@ -1575,9 +1580,14 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 int wz = cam_z + tz;
                 /* Grass tufts and occasional tiny wild-Pokemon silhouettes. */
                 if ((wx * 7 + wz * 11) % 9 == 0) {
-                    q = scene_rect(q, sx + 7, sy + 9, 2, 5, 91, 173, 82);
-                    q = scene_rect(q, sx + 12, sy + 13, 2, 4, 91, 173, 82);
+                    int sway = ((animation_tick / 9) + wx + wz) % 2;
+                    q = scene_rect(q, sx + 7 + sway, sy + 9, 2, 5, 91, 173, 82);
+                    q = scene_rect(q, sx + 12 - sway, sy + 13, 2, 4, 91, 173, 82);
                 }
+                /* Occasional moving pollen glints make forest clearings feel less static. */
+                if (region == REGION_FOREST &&
+                    ((wx * 13 + wz * 7 + animation_tick / 5) % 41 == 0))
+                    q = scene_rect(q, sx + 22, sy + 7, 2, 2, 245, 226, 139);
                 if ((wx * 3 + wz * 5 + region) % 17 == 0) {
                     int tint = (wx + wz) % 2;
                     q = scene_rect(q, sx + 9, sy + 17, 13, 10,
