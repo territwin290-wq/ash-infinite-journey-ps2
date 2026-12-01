@@ -2,7 +2,7 @@ name: PS2 Homebrew Build
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, quantum-angel-boot ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -14,17 +14,19 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Build PS2 ELF
+      - name: Build game and standalone QUANTUM ANGEL boot ELF
         run: |
           docker run --rm \
             -v "${{ github.workspace }}:/src" \
             -w /src \
             ghcr.io/ps2dev/ps2dev:latest \
-            sh -lc 'export PS2DEV=/usr/local/ps2dev; export PS2SDK=$PS2DEV/ps2sdk; export GSKIT=$PS2DEV/gsKit; export PATH="$PATH:$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin"; apk add --no-cache make; echo "PS2DEV=$PS2DEV"; command -v mips64r5900el-ps2-elf-gcc; mips64r5900el-ps2-elf-gcc --version; make clean; make; test -s ash-infinite-journey.elf'
+            sh -lc 'export PS2DEV=/usr/local/ps2dev; export PS2SDK=$PS2DEV/ps2sdk; export GSKIT=$PS2DEV/gsKit; export PATH="$PATH:$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin"; apk add --no-cache make; echo "PS2DEV=$PS2DEV"; command -v mips64r5900el-ps2-elf-gcc; mips64r5900el-ps2-elf-gcc --version; make clean; make; test -s ash-infinite-journey.elf; cd boot; make clean; make; test -s quantum-angel-boot.elf'
 
-      - name: Upload ELF
+      - name: Upload PS2 ELF files
         uses: actions/upload-artifact@v4
         with:
-          name: ash-infinite-journey-ps2-elf
-          path: ash-infinite-journey.elf
+          name: quantum-angel-and-ash-infinite-journey-ps2-elfs
+          path: |
+            ash-infinite-journey.elf
+            boot/quantum-angel-boot.elf
           if-no-files-found: error
