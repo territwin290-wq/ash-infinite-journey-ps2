@@ -1159,7 +1159,7 @@ static void draw_world(int region, int player_x, int player_z, int connected,
     scr_printf("+---------------------+\n\n");
     scr_printf("Trainer position: X=%d Z=%d\n", player_x, player_z);
     scr_printf("Controller: %s\n", connected ? "DualShock 2 detected" : "Waiting for controller");
-    scr_printf("D-pad: move | CROSS: sprint | CIRCLE: interact / capture in battle\n");
+    scr_printf("D-pad: move | R2: toggle walk/run | CIRCLE: interact / capture\n");
     scr_printf("L1: Party | L2: Achievement archive | R2: Kanto Pokedex\n");
     scr_printf("SELECT: Ash/Pikachu | START: Brock comedy | R1: Lucy scene\n");
     scr_printf("Achievements: Bond %s | Brock %s | Lucy %s\n",
@@ -1506,7 +1506,7 @@ static void draw_live_title(int frame, int selection, int has_save, int options)
     if (options) {
         scr_printf("\nOPTIONS PREVIEW\n");
         scr_printf("Sound: planned | Display: PS2 text prototype\n");
-        scr_printf("Controls: D-pad move, Cross sprint / confirm, Circle interact\n");
+        scr_printf("Controls: D-pad move, R2 walk/run toggle, Cross confirm, Circle interact\n");
     }
     scr_printf("\nCreated by TJ Northeast\n");
     scr_printf("PS2 FAN TEST EDITION\n");
@@ -1582,6 +1582,8 @@ int main(void)
     unsigned int party_individual_id[PARTY_CAPACITY] = {0,0,0,0,0,0};
     unsigned int next_individual_id = 1;
     unsigned short previous_buttons = 0xFFFF;
+    int sprint_toggle = 0;
+    int movement_clock = 0;
     const char *message = "Welcome to the village. Explore and meet its landmarks.";
 
     /* Initialize the proven text display before loading game data. */
@@ -1762,7 +1764,7 @@ int main(void)
 
     for (;;) {
         int state = padGetState(0, 0);
-        int sprinting = 0;
+        int sprinting = sprint_toggle;
 
         if (state == PAD_STATE_FINDCTP1) {
             padSetMainMode(0, 0, PAD_MMODE_DUALSHOCK, PAD_MMODE_LOCK);
@@ -1772,7 +1774,8 @@ int main(void)
             connected = 1;
             if (padRead(0, 0, &buttons) > 0) {
                 unsigned short pressed = buttons.btns;
-                int step = (pressed & PAD_CROSS) ? 2 : 1;
+                int step = 1;
+                int move_ready = 0;
                 int next_x = player_x;
                 int next_z = player_z;
                 int changed_region = 0;
@@ -1787,7 +1790,16 @@ int main(void)
                 int r2_pressed = !(pressed & PAD_R2) && (previous_buttons & PAD_R2);
                 int cross_pressed = !(pressed & PAD_CROSS) && (previous_buttons & PAD_CROSS);
 
-                sprinting = (pressed & PAD_CROSS) ? 1 : 0;
+                if (r2_pressed) {
+                    sprint_toggle = !sprint_toggle;
+                    message = sprint_toggle ? "Run mode enabled. Press R2 again to return to walking." : "Walk mode enabled. Your pace is now relaxed.";
+                }
+                sprinting = sprint_toggle;
+                movement_clock++;
+                if (movement_clock >= (sprint_toggle ? 6 : 12)) {
+                    movement_clock = 0;
+                    move_ready = 1;
+                }
 
                 if (dex_screen) {
                     if (triangle_pressed || r2_pressed) {
@@ -2191,10 +2203,10 @@ int main(void)
                             "You safely retreated. The choice is remembered." :
                             "You safely retreated, but the save failed.";
                     }
-                } else if (!(pressed & PAD_LEFT)) next_x -= step;
-                else if (!(pressed & PAD_RIGHT)) next_x += step;
-                else if (!(pressed & PAD_UP)) next_z -= step;
-                else if (!(pressed & PAD_DOWN)) next_z += step;
+                } else if (move_ready && !(pressed & PAD_LEFT)) next_x -= step;
+                else if (move_ready && !(pressed & PAD_RIGHT)) next_x += step;
+                else if (move_ready && !(pressed & PAD_UP)) next_z -= step;
+                else if (move_ready && !(pressed & PAD_DOWN)) next_z += step;
 
                 if (next_z < 0 && next_x >= 8 && next_x <= 12 && region < REGION_FOREST) {
                     region++;
