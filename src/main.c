@@ -1415,18 +1415,9 @@ int main(void)
     unsigned short previous_buttons = 0xFFFF;
     const char *message = "Welcome to the village. Explore and meet its landmarks.";
 
-    /* Minimal boot isolation test: no save I/O, pad polling, logo, or game loop. */
+    /* Initialize the proven text display before loading game data. */
     init_scr();
     scr_clear();
-    scr_printf("\n\n");
-    scr_printf("ASH: INFINITE JOURNEY\\n");
-    scr_printf("PS2 DISPLAY BOOT TEST\\n");
-    scr_printf("QUANTUM ANGEL INFINITY\\n");
-    scr_printf("If this text is visible, the PS2 text renderer works.\\n");
-    for (;;) {
-        DelayThread(100000);
-    }
-
 
     save_available = load_game(&helped_villager, &declined_villager,
                                 &village_trust, &lucy_relationship, &brock_comedy_count,
@@ -1470,14 +1461,13 @@ int main(void)
     /* Use the PS2SDK debug text renderer directly for this boot test.
        The native GS diagnostic is temporarily bypassed to isolate the
        transition that was leaving the display black. */
-    init_scr();
     scr_clear();
     scr_printf("\n\n\n");
-    scr_printf("             QUANTUM ANGEL\\n");
-    scr_printf("                   INFINITY\\n\\n");
-    scr_printf("       INFINITE WORLDS. ONE SYSTEM.\\n");
-    scr_printf("          A TJ NORTHEAST CREATION\\n");
-    scr_printf("             PS2 TEST EDITION\\n");
+    scr_printf("             QUANTUM ANGEL\n");
+    scr_printf("                   INFINITY\n\n");
+    scr_printf("       INFINITE WORLDS. ONE SYSTEM.\n");
+    scr_printf("          A TJ NORTHEAST CREATION\n");
+    scr_printf("             PS2 TEST EDITION\n");
     DelayThread(1500000);
     scr_clear();
 
