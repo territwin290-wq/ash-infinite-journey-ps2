@@ -1519,16 +1519,21 @@ int main(void)
     padInit(0);
     padPortOpen(0, 0, padBuf);
 
-    /* Diagnostic checkpoint: prove the ELF reached the game before GS graphics setup. */
+    /* PS2SDK's debug screen must initialize the GS and DMA before scr_printf. */
+    init_scr();
+    DelayThread(500000);
+    /* Diagnostic checkpoint: this message should appear before the logo renderer runs. */
     scr_clear();
-    scr_printf("\\n\\nASH INFINITE JOURNEY\\n");
-    scr_printf("PS2 TEST BUILD - STARTUP CHECK\\n");
-    scr_printf("If this text appears, the ELF has launched.\\n");
-    scr_printf("Next: QUANTUM ANGEL graphics test...\\n");
+    scr_printf("\n\nASH INFINITE JOURNEY\n");
+    scr_printf("PS2 TEST BUILD - STARTUP CHECK\n");
+    scr_printf("If this text appears, the ELF has launched.\n");
+    scr_printf("Next: QUANTUM ANGEL graphics test...\n");
     DelayThread(1500000);
 
     /* Render the QUANTUM ANGEL graphical PS2 brand ident before the story. */
     draw_quantum_graphics_show();
+    /* The vector renderer changes GS state; restore the debug screen before text UI. */
+    init_scr();
     scr_clear();
     scr_printf("\\n\\n\\n");
     scr_printf("             QUANTUM ANGEL\\n");
