@@ -1227,46 +1227,42 @@ static void draw_quantum_graphics_show(void)
     zbuffer_t z;
     packet_t *packet;
     qword_t *q;
-    int f;
 
-    /* Minimal ARMSX2 diagnostic: a visible blue field and bright geometric marks. */
-    frame.width = 640;
-    frame.height = (graph_get_region() == GRAPH_MODE_PAL) ? 512 : 448;
+    /* Reproduce the minimal PS2SDK graph sample with a single solid-color clear. */
+    frame.width = 512;
+    frame.height = 512;
     frame.mask = 0;
     frame.psm = GS_PSM_32;
-    frame.address = graph_vram_allocate(frame.width,frame.height,frame.psm,GRAPH_ALIGN_PAGE);
-    z.enable = 0; z.address = 0; z.mask = 0; z.zsm = 0;
-    if (frame.address < 0) return;
-    packet = packet_init(128,PACKET_NORMAL);
-    if (!packet) { graph_vram_free(frame.address); return; }
+    frame.address = graph_vram_allocate(frame.width, frame.height, frame.psm, GRAPH_ALIGN_PAGE);
+    if (frame.address < 0)
+        SleepThread();
 
-    dma_channel_initialize(DMA_CHANNEL_GIF,NULL,0);
+    z.enable = 0;
+    z.address = 0;
+    z.mask = 0;
+    z.zsm = 0;
+
+    packet = packet_init(50, PACKET_NORMAL);
+    if (!packet)
+        SleepThread();
+
+    dma_channel_initialize(DMA_CHANNEL_GIF, NULL, 0);
     dma_channel_fast_waits(DMA_CHANNEL_GIF);
-    graph_initialize(frame.address,frame.width,frame.height,frame.psm,0,0);
+
+    graph_initialize(frame.address, frame.width, frame.height, frame.psm, 0, 0);
 
     q = packet->data;
-    q = draw_setup_environment(q,0,&frame,&z);
-    /* GS primitive coordinates are centered around 2048,2048.
-       Match the PS2SDK sample by shifting the origin to the screen corner. */
-    q = draw_primitive_xyoffset(q,0,2048-(frame.width/2),2048-(frame.height/2));
+    q = draw_setup_environment(q, 0, &frame, &z);
     q = draw_finish(q);
-    dma_channel_send_normal(DMA_CHANNEL_GIF,packet->data,q-packet->data,0,0);
+    dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data, q - packet->data, 0, 0);
     draw_wait_finish();
 
-    /* Diagnostic-only build: hold the test image indefinitely. */
     for (;;) {
         dma_wait_fast();
         q = packet->data;
-        q = draw_clear(q,0,0,0,640,(float)frame.height,20,55,155);
-        q = logo_line(q,70,70,570,70,255,255,255);
-        q = logo_line(q,570,70,570,378,255,255,255);
-        q = logo_line(q,570,378,70,378,255,255,255);
-        q = logo_line(q,70,378,70,70,255,255,255);
-        q = logo_line(q,230,160,410,288,255,220,80);
-        q = logo_line(q,410,160,230,288,255,220,80);
-        q = logo_line(q,320,110,320,330,100,255,210);
+        q = draw_clear(q, 0, 0, 0, frame.width, frame.height, 20, 55, 155);
         q = draw_finish(q);
-        dma_channel_send_normal(DMA_CHANNEL_GIF,packet->data,q-packet->data,0,0);
+        dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data, q - packet->data, 0, 0);
         draw_wait_finish();
         graph_wait_vsync();
     }
@@ -1415,9 +1411,7 @@ int main(void)
     unsigned short previous_buttons = 0xFFFF;
     const char *message = "Welcome to the village. Explore and meet its landmarks.";
 
-    /* Diagnostic-only build: test GS output before any save/menu code. */
-    padInit(0);
-    padPortOpen(0, 0, padBuf);
+    /* Standalone graphics diagnostic: no pad, save, or game startup code. */
     draw_quantum_graphics_show();
     return 0;
 
