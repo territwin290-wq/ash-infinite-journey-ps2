@@ -1739,7 +1739,7 @@ static void draw_world_graphics(int region, int player_x, int player_z,
             choices[0] = "SPEAK GENTLY";
             choices[1] = "OFFER A BERRY";
             choices[2] = "GIVE IT SPACE";
-            choices[3] = "BACK AWAY";
+            choices[3] = "INVITE / BACK AWAY";
         } else {
             heading = "TALK TO RESIDENT";
             choices[0] = "ASK ABOUT TOWN";
@@ -2351,6 +2351,30 @@ int main(void)
                                 case 5: message = "Its horn points forward. Keep a respectful distance."; break;
                                 case 6: message = "Its shell is firm and still. It is difficult to read its mood."; break;
                                 default: message = "Its shell is steady. It seems patient, but very reserved."; break;
+                                }
+                            } else if (conversation_selection == 3 && wild_trust[wild_species_id] >= 60) {
+                                if (party_count >= PARTY_CAPACITY) {
+                                    message = "The Pokemon seems ready to travel with you, but your party is full. Make room and return.";
+                                } else {
+                                    unsigned int joining_species = (unsigned int)wild_species_id;
+                                    party_species[party_count] = joining_species;
+                                    party_individual_id[party_count] = next_individual_id++;
+                                    pokemon_bond[party_count] = wild_trust[wild_species_id] / 2;
+                                    pokemon_memory[party_count] = 1u;
+                                    party_count++;
+                                    wild_trust[wild_species_id] = 0;
+                                    dex_seen |= 1u << (joining_species - 1);
+                                    dex_caught |= 1u << (joining_species - 1);
+                                    save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
+                                    save_dex(dex_model,dex_seen,dex_caught);
+                                    save_party(party_count,party_species,party_individual_id,next_individual_id,capture_balls);
+                                    conversation_screen = 0;
+                                    conversation_selection = 0;
+                                    conversation_target = 0;
+                                    message = "The wild Pokemon steps forward and chooses to travel with you. A new bond begins!";
+                                    save_available = save_game(helped_villager,declined_villager,
+                                        village_trust,lucy_relationship,brock_comedy_count,
+                                        friendship_memory,battle_victories,battle_escapes);
                                 }
                             } else {
                                 conversation_screen = 0;
