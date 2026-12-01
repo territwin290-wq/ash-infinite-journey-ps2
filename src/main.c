@@ -227,6 +227,11 @@ static const char *pokemon_temperament(int species, unsigned int individual_id)
     return description;
 }
 
+static int pokemon_personality_style(int species, unsigned int individual_id)
+{
+    return (int)((individual_id + (unsigned int)(species * 3)) % 4);
+}
+
 static int save_achievements(unsigned int unlocked_mask)
 {
     AchievementSave data;
@@ -2389,11 +2394,26 @@ int main(void)
                             }
                         } else if (conversation_target == 1) {
                             if (conversation_selection == 0) {
-                                if ((int)party_species[0] == 1) message = friendship_memory ? "Pikachu gives a bright, confident cry and rubs against your leg." : "Pikachu tilts its head, then answers with a curious cheerful cry.";
-                                else if ((int)party_species[0] == 2) message = "Pidgey chirps and flutters its wings, eager to feel the breeze.";
-                                else if ((int)party_species[0] == 3) message = "Rattata twitches its whiskers and gives an energetic squeak.";
-                                else message = "Your Pokemon responds with a small sound and an affectionate gesture.";
-                            } else if (conversation_selection == 1) message = player_hp < pokemon_max_hp((int)party_species[0]) ? "Your partner looks worn out. A rest at the Pokemon Center may help." : "Your partner seems cheerful and ready to explore.";
+                                switch (pokemon_personality_style((int)party_species[0], party_individual_id[0])) {
+                                case 0: message = "Your playful partner bounces happily, eager for another adventure together."; break;
+                                case 1: message = "Your shy partner gives a tiny reply, then edges closer to your side."; break;
+                                case 2: message = "Your bold partner stands tall and answers with a confident cry."; break;
+                                default: message = "Your stubborn partner folds its arms, then gives you an affectionate little nod."; break;
+                                }
+                                if ((int)party_species[0] == 1 && friendship_memory)
+                                    message = "Pikachu gives a bright, confident cry and rubs against your leg.";
+                            } else if (conversation_selection == 1) {
+                                if (player_hp < pokemon_max_hp((int)party_species[0]))
+                                    message = "Your partner looks worn out. A rest at the Pokemon Center may help.";
+                                else {
+                                    switch (pokemon_personality_style((int)party_species[0], party_individual_id[0])) {
+                                    case 0: message = "Your partner is full of energy and wants to keep exploring.";
+                                    case 1: message = "Your partner feels safe nearby, but prefers a quiet moment.";
+                                    case 2: message = "Your partner is confident and ready to face a challenge.";
+                                    default: message = "Your partner is determined, though it may need convincing to change plans.";
+                                    }
+                                }
+                            }
                             else if (conversation_selection == 2 && food_packs > 0) {
                                 food_packs--;
                                 pokemon_memory[0] |= 64u;
