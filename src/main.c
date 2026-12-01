@@ -1253,7 +1253,7 @@ static void draw_quantum_graphics_show(void)
     for (f=0; f<180; ++f) {
         dma_wait_fast();
         q = packet->data;
-        q = draw_clear(q,0,0,640,(float)frame.height,20,55,155);
+        q = draw_clear(q,0,0,0,640,(float)frame.height,20,55,155);
         q = logo_line(q,70,70,570,70,255,255,255);
         q = logo_line(q,570,70,570,378,255,255,255);
         q = logo_line(q,570,378,70,378,255,255,255);
