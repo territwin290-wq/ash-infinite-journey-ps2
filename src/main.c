@@ -594,7 +594,7 @@ static void draw_pokedex(int model, unsigned int seen, unsigned int caught, int 
         scr_printf("\nENTRY #%03d: DATA NOT YET RECORDED\n", dex_number(selected_species));
         scr_printf("Encounter this Pokemon to reveal its Kanto entry.\n");
     }
-    scr_printf("\nSQUARE: Next entry | TRIANGLE or R2: Close\n");
+    scr_printf("\nSQUARE: Next entry | TRIANGLE or L3: Close\n");
     scr_printf("Future regional upgrades add data without erasing old records.\n");
     (void)model;
 }
@@ -1240,7 +1240,7 @@ static void draw_world(int region, int player_x, int player_z, int connected,
     scr_printf("Trainer position: X=%d Z=%d\n", player_x, player_z);
     scr_printf("Controller: %s\n", connected ? "DualShock 2 detected" : "Waiting for controller");
     scr_printf("D-pad: move | R2: toggle walk/run | CIRCLE: interact / capture\n");
-    scr_printf("L1: Party | L2: Achievement archive | R2: Kanto Pokedex\n");
+    scr_printf("L1: Party | L2: Achievement archive | L3: Kanto Pokedex\n");
     scr_printf("SELECT: Ash/Pikachu | START: Brock comedy | R1: Lucy scene\n");
     scr_printf("Achievements: Bond %s | Brock %s | Lucy %s\n",
                friendship_achievement ? "earned" : "locked",
@@ -1927,7 +1927,7 @@ static void draw_live_title(int frame, int selection, int has_save, int options)
     if (options) {
         scr_printf("\nOPTIONS PREVIEW\n");
         scr_printf("Sound: planned | Display: PS2 text prototype\n");
-        scr_printf("Controls: D-pad move, R2 walk/run toggle, Cross confirm, Circle interact\n");
+        scr_printf("Controls: D-pad move, R2 walk/run, L3 Pokedex, Cross confirm, Circle interact\n");
     }
     scr_printf("\nCreated by TJ Northeast\n");
     scr_printf("PS2 FAN TEST EDITION\n");
@@ -1970,7 +1970,6 @@ int main(void)
     int shop_screen = 0;
     int shop_selection = 0;
     int conversation_screen = 0, conversation_target = 0, conversation_selection = 0;
-    int conversation_exit_armed = 0;
     unsigned int pokemon_bond[PARTY_CAPACITY] = {0,0,0,0,0,0};
     unsigned int pokemon_memory[PARTY_CAPACITY] = {0,0,0,0,0,0};
     unsigned int wild_trust[8] = {0,0,0,0,0,0,0,0};
@@ -2203,6 +2202,7 @@ int main(void)
                 int l2_pressed = !(pressed & PAD_L2) && (previous_buttons & PAD_L2);
                 int l1_pressed = !(pressed & PAD_L1) && (previous_buttons & PAD_L1);
                 int r2_pressed = !(pressed & PAD_R2) && (previous_buttons & PAD_R2);
+                int l3_pressed = !(pressed & PAD_L3) && (previous_buttons & PAD_L3);
                 int cross_pressed = !(pressed & PAD_CROSS) && (previous_buttons & PAD_CROSS);
 
                 if (r2_pressed) {
@@ -2217,28 +2217,16 @@ int main(void)
                 }
 
                 if (dex_screen) {
-                    if (triangle_pressed || r2_pressed) {
+                    if (triangle_pressed || l3_pressed) {
                         dex_screen = 0;
                         message = "Kanto Pokedex closed. Regional records remain saved.";
                     } else if (square_pressed) {
                         dex_selection = (dex_selection + 1) % 7;
                     }
                 } else if (conversation_screen) {
-                    /*
-                     * Wait for every exit key to be released after opening.
-                     * Then accept a held button state, not just a press edge.
-                     * This is more tolerant of emulator/controller timing.
-                     */
-                    if (!conversation_exit_armed) {
-                        if ((pressed & PAD_TRIANGLE) && (pressed & PAD_CIRCLE) &&
-                            (pressed & PAD_START) && (pressed & PAD_L1) &&
-                            (pressed & PAD_R1))
-                            conversation_exit_armed = 1;
-                    } else if (!(pressed & PAD_TRIANGLE) || !(pressed & PAD_CIRCLE) ||
-                               !(pressed & PAD_START) || !(pressed & PAD_L1) ||
-                               !(pressed & PAD_R1)) {
+                    /* Triangle, Circle or Start always provides a reliable way out. */
+                    if (triangle_pressed || circle_pressed || start_pressed) {
                         conversation_screen = 0;
-                        conversation_exit_armed = 0;
                         message = "You finish the conversation. They may remember your words.";
                     } else if (square_pressed) {
                         conversation_selection = (conversation_selection + 1) % 4;
@@ -2280,7 +2268,10 @@ int main(void)
                             if (conversation_selection == 0) message = "The resident smiles and returns your greeting.";
                             else if (conversation_selection == 1) message = region == REGION_VIRIDIAN ? "Viridian City has a Center, Mart, Gym, plaza and northern road." : "This is a quiet part of the Kanto countryside.";
                             else if (conversation_selection == 2) message = battle_victories > 0 ? "Word of your battles is spreading. Keep treating Pokemon well." : "Every trainer starts somewhere. Explore carefully and rest your Pokemon.";
-                            else message = village_trust > 0 ? "The community appreciates your help. Check back to see what changes." : "People around here could use a hand. Look for small ways to help.";
+                            else {
+                                conversation_screen = 0;
+                                message = "You say goodbye. The resident waves as you head back onto the road.";
+                            }
                         }
                     }
                 } else if (craft_screen) {
@@ -2669,7 +2660,6 @@ int main(void)
                 /* PS2 pad bits are active-low: a new press changes 1 to 0. */
                 if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && triangle_pressed) {
                     conversation_screen = 1;
-                    conversation_exit_armed = 0;
                     conversation_target = 1;
                     conversation_selection = 0;
                     message = "You turn to your lead Pokemon and begin a quiet conversation.";
@@ -2680,7 +2670,7 @@ int main(void)
                     party_selection = 0;
                 }
 
-                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && r2_pressed) {
+                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && l3_pressed) {
                     dex_screen = 1;
                     dex_selection = 0;
                 }
@@ -2700,7 +2690,6 @@ int main(void)
                     int resident = town_npc_adjacent(region, player_x, player_z);
                     if (resident >= 0) {
                         conversation_screen = 1;
-                        conversation_exit_armed = 0;
                         conversation_target = 0;
                         conversation_selection = 0;
                         message = town_npc_dialogue(region, resident);
@@ -2711,11 +2700,11 @@ int main(void)
                                 "The neighbour remembers you. They ask once more if you can help." :
                                 "A neighbour needs help carrying supplies. Will you help?";
                         } else {
-                            conversation_screen = 1; conversation_exit_armed = 0; conversation_target = 0; conversation_selection = 0;
+                            conversation_screen = 1; conversation_target = 0; conversation_selection = 0;
                             message = "The neighbour welcomes you back. What would you like to talk about?";
                         }
                     } else if (region == REGION_VIRIDIAN && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'P') {
-                        conversation_screen = 1; conversation_exit_armed = 0; conversation_target = 0; conversation_selection = 0;
+                        conversation_screen = 1; conversation_target = 0; conversation_selection = 0;
                         message = "You approach a local resident. Choose a topic and start talking.";
                     } else if (region == REGION_PALLET && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'H') {
                         achievement_room = 1;
@@ -2796,7 +2785,6 @@ int main(void)
                     else
                         wild_species_id = 2 + (encounter_roll % 2);
                     conversation_screen = 1;
-                    conversation_exit_armed = 0;
                     conversation_target = 2;
                     conversation_selection = 0;
                     message = "You spot a wild Pokemon. Stay calm and let it choose whether to approach.";
