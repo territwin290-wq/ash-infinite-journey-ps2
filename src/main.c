@@ -43,6 +43,9 @@ static char padBuf[256] __attribute__((aligned(64)));
 #define BOND_FILE "mc0:/AIJ_BOND.DAT"
 #define BOND_MAGIC 0x41494231
 #define BOND_VERSION 2
+#define TRAINER_FILE "mc0:/AIJ_TRAINERS.DAT"
+#define TRAINER_MAGIC 0x41495431
+#define TRAINER_VERSION 1
 #define REGION_PALLET 0
 #define REGION_ROUTE1 1
 #define REGION_VIRIDIAN 2
@@ -131,6 +134,13 @@ typedef struct {
     unsigned int seen_mask;
     unsigned int caught_mask;
 } DexSave;
+
+typedef struct {
+    unsigned int magic;
+    unsigned int version;
+    unsigned int route1_wins;
+    unsigned int route2_wins;
+} TrainerSave;
 
 static int save_bonds(const unsigned int individual_id[PARTY_CAPACITY], const unsigned int bond[PARTY_CAPACITY], const unsigned int flags[PARTY_CAPACITY], const unsigned int wild_trust[8])
 {
@@ -694,6 +704,36 @@ static int load_game(int *helped, int *declined, int *trust,
     return 1;
 }
 
+
+static int save_trainer_progress(unsigned int route1_wins, unsigned int route2_wins)
+{
+    TrainerSave data;
+    int fd, written;
+    data.magic = TRAINER_MAGIC;
+    data.version = TRAINER_VERSION;
+    data.route1_wins = route1_wins > 999 ? 999 : route1_wins;
+    data.route2_wins = route2_wins > 999 ? 999 : route2_wins;
+    fd = open(TRAINER_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (fd < 0) return 0;
+    written = write(fd, &data, sizeof(data));
+    close(fd);
+    return written == (int)sizeof(data);
+}
+
+static int load_trainer_progress(unsigned int *route1_wins, unsigned int *route2_wins)
+{
+    TrainerSave data;
+    int fd = open(TRAINER_FILE, O_RDONLY), received;
+    if (fd < 0) return 0;
+    received = read(fd, &data, sizeof(data));
+    close(fd);
+    if (received != (int)sizeof(data) || data.magic != TRAINER_MAGIC ||
+        data.version != TRAINER_VERSION || data.route1_wins > 999 ||
+        data.route2_wins > 999) return 0;
+    *route1_wins = data.route1_wins;
+    *route2_wins = data.route2_wins;
+    return 1;
+}
 
 static void draw_achievement_archive(unsigned int mask, int save_ok, int comedy_count)
 {
@@ -1378,6 +1418,8 @@ int main(void)
     int connected = 0;
     int in_battle = 0;
     int trainer_battle = 0;
+    int trainer_id = 0;
+    unsigned int route1_trainer_wins = 0, route2_trainer_wins = 0;
     int battle_clock = 0, enemy_clock = 0, dodge_ticks = 0;
     int wild_poisoned = 0;
     int strategy_mode = 0, strategy_bonus = 0, shield_ready = 0, scare_ready = 0;
@@ -1443,6 +1485,8 @@ int main(void)
                                 &friendship_memory, &battle_victories,
                                 &battle_escapes);
     achievement_save_available = load_achievements(&achievement_mask);
+    if (!load_trainer_progress(&route1_trainer_wins, &route2_trainer_wins))
+        save_trainer_progress(0, 0);
     if (!load_dex(&dex_model, &dex_seen, &dex_caught)) {
         dex_model = DEX_MODEL_KANTO;
         dex_seen = 1u;
@@ -1939,9 +1983,20 @@ int main(void)
                             save_available = save_game(helped_villager, declined_villager,
                                 village_trust, lucy_relationship, brock_comedy_count,
                                 friendship_memory, battle_victories, battle_escapes);
-                            message = trainer_battle ? "Trainer defeated! Your first route challenge is complete." :
-                                (save_available ? "Victory remembered and saved. The village may hear about it." :
-                                "Victory remembered this session; memory-card save failed.");
+                            if (trainer_battle) {
+                                if (trainer_id == 1) {
+                                    route1_trainer_wins = clamp((int)route1_trainer_wins + 1, 0, 999);
+                                    save_trainer_progress(route1_trainer_wins, route2_trainer_wins);
+                                    message = "The Route 1 bird-catcher applauds. Great battle! Let us train again someday.";
+                                } else {
+                                    route2_trainer_wins = clamp((int)route2_trainer_wins + 1, 0, 999);
+                                    save_trainer_progress(route1_trainer_wins, route2_trainer_wins);
+                                    message = "The Route 2 youngster laughs. You got me! Next time, I will be faster!";
+                                }
+                            } else {
+                                message = save_available ? "Victory remembered and saved. The village may hear about it." :
+                                    "Victory remembered this session; memory-card save failed.";
+                            }
                             trainer_battle = 0;
                         } else {
                             message = "Your Pokémon attacks! Keep moving and prepare for the opponent's next move.";
@@ -1979,10 +2034,21 @@ int main(void)
                             save_available = save_game(helped_villager, declined_villager,
                                 village_trust, lucy_relationship, brock_comedy_count,
                                 friendship_memory, battle_victories, battle_escapes);
-                            message = trainer_battle ? "Trainer defeated! Your route challenge is complete." :
-                                (save_available ?
-                                (active_species == 1 ? "Thunder Shock wins the battle! Victory saved." : "Quick Attack wins the battle! Victory saved.") :
-                                "The battle is won, but the memory-card save failed.");
+                            if (trainer_battle) {
+                                if (trainer_id == 1) {
+                                    route1_trainer_wins = clamp((int)route1_trainer_wins + 1, 0, 999);
+                                    save_trainer_progress(route1_trainer_wins, route2_trainer_wins);
+                                    message = "The Route 1 bird-catcher applauds. Great battle! Let us train again someday.";
+                                } else {
+                                    route2_trainer_wins = clamp((int)route2_trainer_wins + 1, 0, 999);
+                                    save_trainer_progress(route1_trainer_wins, route2_trainer_wins);
+                                    message = "The Route 2 youngster laughs. You got me! Next time, I will be faster!";
+                                }
+                            } else {
+                                message = save_available ?
+                                    (active_species == 1 ? "Thunder Shock wins the battle! Victory saved." : "Quick Attack wins the battle! Victory saved.") :
+                                    "The battle is won, but the memory-card save failed.";
+                            }
                             trainer_battle = 0;
                         } else {
                             message = active_species == 1 ?
@@ -2086,15 +2152,24 @@ int main(void)
                             message = "Your lead Pokemon needs care before another battle. Visit a Pokemon Center.";
                         } else {
                         trainer_battle = 1;
+                        trainer_id = (region == REGION_ROUTE2) ? 2 : 1;
                         in_battle = 1;
                         wild_poisoned = 0;
-                        wild_species_id = (region == REGION_ROUTE2) ? 3 : 2;
+                        if (trainer_id == 1)
+                            wild_species_id = route1_trainer_wins == 0 ? 2 : (route1_trainer_wins == 1 ? 4 : 2);
+                        else
+                            wild_species_id = route2_trainer_wins == 0 ? 3 : (route2_trainer_wins == 1 ? 5 : 3);
                         wild_hp = pokemon_max_hp(wild_species_id);
                         dex_seen |= 1u << (wild_species_id - 1);
                         save_dex(dex_model, dex_seen, dex_caught);
-                        message = (region == REGION_ROUTE2) ?
-                            "A Route 2 youngster challenges Ash! Their Rattata darts forward." :
-                            "A Route 1 trainer challenges Ash! Their Pidgey takes the field.";
+                        if (trainer_id == 1)
+                            message = route1_trainer_wins == 0 ?
+                                "Route 1: The eager bird-catcher smiles. Let us see how you handle my Pidgey!" :
+                                (route1_trainer_wins == 1 ? "Route 1 rematch! I trained a forest partner for you!" : "The Route 1 trainer waves. Ready for another friendly challenge?");
+                        else
+                            message = route2_trainer_wins == 0 ?
+                                "Route 2: My Rattata is quick! Try to keep up!" :
+                                (route2_trainer_wins == 1 ? "Route 2 rematch! I learned from last time. My Weedle is ready!" : "The Route 2 youngster laughs. One more race to the finish?");
                         }
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'N') {
                         player_hp = pokemon_max_hp((int)party_species[0]);
