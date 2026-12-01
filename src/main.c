@@ -826,6 +826,7 @@ static char world_tile(int region, int x, int z)
         (region == REGION_VIRIDIAN && x == 22 && z == 7) ||
         (region == REGION_ROUTE2 && x == 22 && z == 9) ||
         (region == REGION_FOREST && x == 10 && z == 11)) return 'I';
+    if (region == REGION_FOREST && x == 22 && z == 6) return 'u';
 
     /* Deterministic outer-area scenery keeps the expanded maps from feeling empty. */
     if ((x >= 21 || z >= 11) && ((x * 13 + z * 7 + region * 5) % 19 == 0))
@@ -978,6 +979,7 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
                 abs(player_x - nx) + abs(player_z - nz) == 1)
                 return i == 0 ? "V city resident" : (i == 1 ? "S shopper" : "W traveller"); }
     } else if (region == REGION_FOREST) {
+        if (abs(player_x - 22) + abs(player_z - 6) == 1) return "Mushroom patch";
         if (abs(player_x - 10) + abs(player_z - 11) == 1) return "Forest sign";
     }
     return 0;
@@ -1011,6 +1013,8 @@ static const char *interact_with_landmark(int region, int player_x, int player_z
         return "Viridian City: rest at the Pokemon Center, shop for supplies, and take the north road toward Route 2 and the forest.";
     if (landmark[0] == 'R' && landmark[6] == '2')
         return "Route 2: train your team and follow the northern trail toward Viridian Forest.";
+    if (landmark[0] == 'U')
+        return "A damp patch of forest floor is dotted with edible mushrooms. Press CIRCLE to gather some.";
     if (landmark[0] == 'F')
         return "Viridian Forest: a shaded maze of tall grass. Watch for bug Pokemon and keep an eye out for rare encounters.";
     if (landmark[0] == 'A')
@@ -1263,8 +1267,8 @@ static void draw_world(int region, int player_x, int player_z, int connected,
     scr_printf("Trainer position: X=%d Z=%d\n", player_x, player_z);
     scr_printf("Controller: %s\n", connected ? "DualShock 2 detected" : "Waiting for controller");
     scr_printf("D-pad: move | R2: toggle walk/run | CIRCLE: interact / capture\n");
-    scr_printf("L1: Party | L2: Achievement archive | L3: Kanto Pokedex\n");
-    scr_printf("SELECT: Ash/Pikachu | START: Brock comedy | R1: Lucy scene\n");
+    scr_printf("L1: Party | L2: Lucy story | L3: Kanto Pokedex\n");
+    scr_printf("SELECT: Ash/Pikachu | START: Brock comedy | R1: Battle strategy\n");
     scr_printf("Achievements: Bond %s | Brock %s | Lucy %s\n",
                friendship_achievement ? "earned" : "locked",
                brock_achievement ? "earned" : "locked",
@@ -2776,6 +2780,10 @@ int main(void)
                         message = "Welcome to Viridian Poke Mart. Browse the shelves and choose your supplies.";
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'G') {
                         message = "The Viridian Gym is part of the later Kanto challenge. Its doors remain closed for now.";
+                    } else if (region == REGION_FOREST && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'M') {
+                        mushrooms = clamp(mushrooms + 2, 0, 999);
+                        save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
+                        message = "You gather two forest mushrooms. They have been added to your saved crafting supplies.";
                     } else if (world_tile(region, player_x, player_z) == 'g') {
                         if (player_hp <= 0) {
                             message = "Your lead Pokemon is exhausted. Visit a Pokemon Center before entering tall grass again.";
