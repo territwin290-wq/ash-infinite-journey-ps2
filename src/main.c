@@ -1375,6 +1375,31 @@ static qword_t *scene_text(qword_t *q, int x, int y, const char *text,
     return q;
 }
 
+static qword_t *scene_wrapped_text(qword_t *q, int x, int y, const char *text,
+                                   int scale, int r, int g, int b)
+{
+    char line[43];
+    int pos = 0;
+    int row;
+    if (!text) return q;
+    for (row = 0; row < 2 && text[pos]; ++row) {
+        int count = 0;
+        int last_space = -1;
+        int i;
+        while (text[pos + count] && count < 27) {
+            line[count] = text[pos + count];
+            if (line[count] == ' ') last_space = count;
+            ++count;
+        }
+        if (text[pos + count] && last_space > 0) count = last_space;
+        line[count] = '\\0';
+        q = scene_text(q, x, y + row * 15, line, scale, r, g, b);
+        pos += count;
+        while (text[pos] == ' ') ++pos;
+    }
+    return q;
+}
+
 static void draw_world_graphics(int region, int player_x, int player_z,
                                 int connected, int sprinting, int in_battle,
                                 int player_hp, int wild_hp, int wild_species_id,
@@ -1664,23 +1689,24 @@ static void draw_world_graphics(int region, int player_x, int player_z,
             choices[2] = "OFFER HELP";
             choices[3] = "SAY GOODBYE";
         }
-        q = scene_rect(q, 12, 242, 488, 118, 25, 35, 54);
-        q = scene_rect(q, 16, 246, 480, 110, 55, 75, 94);
-        q = scene_rect(q, 24, 254, 464, 2, 232, 205, 125);
-        q = scene_text(q, 28, 257, heading, 2, 255, 235, 170);
-        q = scene_text(q, 28, 272, conversation_message ? conversation_message : "", 1,
-                       245, 245, 235);
+        q = scene_rect(q, 12, 232, 488, 158, 18, 27, 44);
+        q = scene_rect(q, 16, 236, 480, 150, 66, 88, 108);
+        q = scene_rect(q, 24, 244, 464, 2, 255, 215, 132);
+        q = scene_text(q, 28, 248, heading, 2, 255, 244, 190);
+        q = scene_wrapped_text(q, 28, 265,
+                               conversation_message ? conversation_message : "",
+                               2, 255, 255, 248);
         for (row = 0; row < 4; ++row) {
-            int yy = 285 + row * 15;
+            int yy = 309 + row * 14;
             if (row == conversation_selection)
-                q = scene_rect(q, 24, yy - 2, 450, 12, 117, 91, 55);
+                q = scene_rect(q, 24, yy - 2, 450, 12, 125, 91, 48);
             q = scene_text(q, 32, yy, choices[row], 2,
-                           row == conversation_selection ? 255 : 225,
-                           row == conversation_selection ? 250 : 235,
-                           row == conversation_selection ? 220 : 210);
+                           row == conversation_selection ? 255 : 245,
+                           row == conversation_selection ? 255 : 248,
+                           row == conversation_selection ? 235 : 230);
         }
-        q = scene_rect(q, 24, 347, 464, 2, 232, 205, 125);
-        q = scene_text(q, 28, 351, "SQUARE: NEXT  CROSS: CHOOSE", 1, 235, 235, 235);
+        q = scene_rect(q, 24, 370, 464, 2, 255, 215, 132);
+        q = scene_text(q, 28, 374, "SQUARE: NEXT  CROSS: CHOOSE", 1, 255, 255, 255);
     }
 
     q = draw_finish(q);
