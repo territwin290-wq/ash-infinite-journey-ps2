@@ -907,6 +907,23 @@ static int town_npc_at(int region, int x, int z)
     return -1;
 }
 
+static int town_npc_adjacent(int region, int x, int z)
+{
+    int i, nx, nz, count = region == REGION_PALLET ? 2 : (region == REGION_VIRIDIAN ? 3 : 0);
+    for (i = 0; i < count; ++i)
+        if (town_npc_position(region, i, &nx, &nz) && abs(x - nx) + abs(z - nz) == 1) return i;
+    return -1;
+}
+
+static const char *town_npc_dialogue(int region, int index)
+{
+    if (region == REGION_PALLET)
+        return index == 0 ? "A Pallet neighbour smiles: Professor Oak says the world is full of wonders. Keep your partner close!" : "The gardener offers fresh berries. Pokemon love a thoughtful trainer!";
+    if (index == 0) return "A Viridian resident says: The forest path can be confusing. Watch for the signs and take your time.";
+    if (index == 1) return "A shopper checks their bag: I never travel without potions and a few extra Poke Balls.";
+    return "A traveller waves: I came from the next town. Every route has a story waiting on it.";
+}
+
 static int is_blocked(int region, int x, int z)
 {
     char tile = world_tile(region, x, z);
@@ -2485,7 +2502,10 @@ int main(void)
                 }
 
                 if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
-                    if (region == REGION_PALLET && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'P') {
+                    int resident = town_npc_adjacent(region, player_x, player_z);
+                    if (resident >= 0) {
+                        message = town_npc_dialogue(region, resident);
+                    } else if (region == REGION_PALLET && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'P') {
                         if (!helped_villager) {
                             pending_choice = 1;
                             message = declined_villager ?
