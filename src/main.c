@@ -1351,7 +1351,7 @@ static qword_t *scene_text(qword_t *q, int x, int y, const char *text,
                            int scale, int r, int g, int b)
 {
     int n;
-    for (n = 0; text[n] && n < 42; ++n) {
+    for (n = 0; text[n] && n < 58; ++n) {
         char ch = text[n];
         unsigned int glyph;
         int row, col;
@@ -1376,26 +1376,26 @@ static qword_t *scene_text(qword_t *q, int x, int y, const char *text,
 }
 
 static qword_t *scene_wrapped_text(qword_t *q, int x, int y, const char *text,
-                                   int scale, int r, int g, int b)
+                                   int scale, int r, int g, int b, int reveal_chars)
 {
-    char line[43];
+    char line[59];
     int pos = 0;
     int row;
     if (!text) return q;
-    for (row = 0; row < 2 && text[pos]; ++row) {
+    for (row = 0; row < 2 && text[pos] && reveal_chars > 0; ++row) {
         int count = 0;
         int last_space = -1;
-        int i;
-        while (text[pos + count] && count < 27) {
+        while (text[pos + count] && count < 54 && count < reveal_chars) {
             line[count] = text[pos + count];
             if (line[count] == ' ') last_space = count;
             ++count;
         }
         if (text[pos + count] && last_space > 0) count = last_space;
-        line[count] = '\\0';
-        q = scene_text(q, x, y + row * 15, line, scale, r, g, b);
+        line[count] = '\0';
+        q = scene_text(q, x, y + row * 14, line, scale, r, g, b);
         pos += count;
-        while (text[pos] == ' ') ++pos;
+        reveal_chars -= count;
+        while (text[pos] == ' ') { ++pos; --reveal_chars; }
     }
     return q;
 }
@@ -1689,24 +1689,54 @@ static void draw_world_graphics(int region, int player_x, int player_z,
             choices[2] = "OFFER HELP";
             choices[3] = "SAY GOODBYE";
         }
-        q = scene_rect(q, 12, 232, 488, 158, 18, 27, 44);
-        q = scene_rect(q, 16, 236, 480, 150, 66, 88, 108);
-        q = scene_rect(q, 24, 244, 464, 2, 255, 215, 132);
-        q = scene_text(q, 28, 248, heading, 2, 255, 244, 190);
-        q = scene_wrapped_text(q, 28, 265,
-                               conversation_message ? conversation_message : "",
-                               2, 255, 255, 248);
-        for (row = 0; row < 4; ++row) {
-            int yy = 309 + row * 14;
-            if (row == conversation_selection)
-                q = scene_rect(q, 24, yy - 2, 450, 12, 125, 91, 48);
-            q = scene_text(q, 32, yy, choices[row], 2,
-                           row == conversation_selection ? 255 : 245,
-                           row == conversation_selection ? 255 : 248,
-                           row == conversation_selection ? 235 : 230);
+        {
+            const char *speaker = conversation_target == 1 ?
+                ((party_species[0] == 1) ? "PIKACHU" : "YOUR PARTNER") :
+                (conversation_target == 2 ? "WILD POKEMON" : "KANTO RESIDENT");
+            int message_length = 0;
+            int visible_chars;
+            while (conversation_message && conversation_message[message_length] &&
+                   message_length < 108) message_length++;
+            visible_chars = (animation_tick / 2);
+            if (visible_chars > message_length) visible_chars = message_length;
+
+            /* Ocarina-era inspired dialogue window: deep blue face, gold frame,
+               inset highlight and a small speaker nameplate. */
+            q = scene_rect(q, 10, 230, 492, 164, 8, 12, 24);
+            q = scene_rect(q, 14, 234, 484, 156, 190, 145, 65);
+            q = scene_rect(q, 18, 238, 476, 148, 238, 207, 126);
+            q = scene_rect(q, 22, 242, 468, 140, 22, 34, 62);
+            q = scene_rect(q, 26, 246, 460, 2, 255, 232, 177);
+            q = scene_rect(q, 26, 376, 460, 2, 115, 83, 40);
+            /* Gold corner accents. */
+            q = scene_rect(q, 22, 242, 10, 4, 255, 231, 169);
+            q = scene_rect(q, 480, 242, 10, 4, 255, 231, 169);
+            q = scene_rect(q, 22, 378, 10, 4, 255, 231, 169);
+            q = scene_rect(q, 480, 378, 10, 4, 255, 231, 169);
+
+            q = scene_rect(q, 30, 247, 154, 15, 75, 59, 42);
+            q = scene_text(q, 36, 250, speaker, 2, 255, 230, 166);
+            q = scene_wrapped_text(q, 34, 268,
+                                   conversation_message ? conversation_message : "",
+                                   2, 255, 250, 225, visible_chars);
+
+            for (row = 0; row < 4; ++row) {
+                int yy = 309 + row * 14;
+                if (row == conversation_selection) {
+                    q = scene_rect(q, 30, yy - 2, 452, 13, 82, 67, 49);
+                    q = scene_rect(q, 32, yy - 1, 2, 11, 255, 220, 135);
+                }
+                q = scene_text(q, 40, yy, choices[row], 2,
+                               row == conversation_selection ? 255 : 224,
+                               row == conversation_selection ? 246 : 229,
+                               row == conversation_selection ? 205 : 190);
+            }
+            if (visible_chars >= message_length && (animation_tick / 18) % 2 == 0) {
+                q = scene_text(q, 464, 367, "v", 2, 255, 225, 145);
+            }
+            q = scene_text(q, 32, 367, "SQUARE: NEXT  CROSS: CHOOSE", 1,
+                           226, 222, 205);
         }
-        q = scene_rect(q, 24, 370, 464, 2, 255, 215, 132);
-        q = scene_text(q, 28, 374, "SQUARE: NEXT  CROSS: CHOOSE", 1, 255, 255, 255);
     }
 
     q = draw_finish(q);
