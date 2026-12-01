@@ -892,6 +892,11 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
             (player_z == 2 && (player_x == 15 || player_x == 17))) return "Nurse Center";
         if ((player_x == 4 && (player_z == 3 || player_z == 5)) ||
             (player_z == 4 && (player_x == 3 || player_x == 5))) return "House";
+        if ((player_x == 7 && player_z == 4) ||
+            (player_x == 7 && player_z == 6) ||
+            (player_z == 5 && (player_x == 6 || player_x == 8))) return "A local friend";
+        if ((player_x == 13 && (player_z == 6 || player_z == 8)) ||
+            (player_z == 7 && (player_x == 12 || player_x == 14))) return "D gardener";
     } else if (region == REGION_ROUTE1) {
         if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
             (player_z == 5 && (player_x == 9 || player_x == 11))) return "Route Trainer";
@@ -907,6 +912,12 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
             (player_z == 8 && (player_x == 14 || player_x == 16))) return "Gym";
         if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
             (player_z == 5 && (player_x == 9 || player_x == 11))) return "City Plaza";
+        if ((player_x == 8 && (player_z == 4 || player_z == 6)) ||
+            (player_z == 5 && (player_x == 7 || player_x == 9))) return "V city resident";
+        if ((player_x == 12 && (player_z == 6 || player_z == 8)) ||
+            (player_z == 7 && (player_x == 11 || player_x == 13))) return "S shopper";
+        if ((player_x == 20 && (player_z == 4 || player_z == 6)) ||
+            (player_z == 5 && (player_x == 19 || player_x == 21))) return "W traveller";
     }
     return 0;
 }
@@ -931,6 +942,16 @@ static const char *interact_with_landmark(int region, int player_x, int player_z
         return "Viridian Poke Mart. Supplies and capture capsules are sold here.";
     if (landmark[0] == 'G')
         return "Viridian Gym. Its doors are not yet open in this story chapter.";
+    if (landmark[0] == 'A')
+        return "A Pallet neighbour smiles: \"Professor Oak says the world is full of wonders. Keep your partner close!\"";
+    if (landmark[0] == 'D')
+        return "The gardener offers a handful of fresh berries. \"Pokemon love a thoughtful trainer.\"";
+    if (landmark[0] == 'V')
+        return "A Viridian resident says: \"The forest path can be confusing. Watch for the signs and take your time.\"";
+    if (landmark[0] == 'S')
+        return "A shopper checks their bag: \"I never travel without potions and a few extra Poke Balls.\"";
+    if (landmark[0] == 'W')
+        return "A traveller waves: \"I came from the next town. Every route has a story waiting on it.\"";
     if (landmark[0] == 'R')
         return "A young trainer is practising with a Pidgey beside Route 1. Press CIRCLE to challenge them.";
     return "A little village home. Someone may be inside.";
