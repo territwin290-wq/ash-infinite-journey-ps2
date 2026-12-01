@@ -1205,6 +1205,173 @@ static color_t logo_color(int r, int g, int b)
     return c;
 }
 
+
+static qword_t *scene_rect(qword_t *q, float x, float y, float w, float h,
+                           int r, int g, int b)
+{
+    rect_t rect;
+    rect.v0.x = x; rect.v0.y = y; rect.v0.z = 0;
+    rect.v1.x = x + w; rect.v1.y = y + h; rect.v1.z = 0;
+    rect.color = logo_color(r, g, b);
+    return draw_rect_filled(q, 0, &rect);
+}
+
+static void draw_world_graphics(int region, int player_x, int player_z,
+                                int connected, int sprinting, int in_battle,
+                                int player_hp, int wild_hp, int wild_species_id,
+                                int party_count,
+                                const unsigned int party_species[PARTY_CAPACITY])
+{
+    static framebuffer_t frame;
+    static zbuffer_t z;
+    static packet_t *packet = NULL;
+    static int initialized = 0;
+    qword_t *q;
+    int cam_x, cam_z, tx, tz, sx, sy;
+    const int tile = 32;
+    const int view_cols = 16;
+    const int view_rows = 11;
+
+    if (!initialized) {
+        frame.width = 512;
+        frame.height = 448;
+        frame.mask = 0;
+        frame.psm = GS_PSM_32;
+        frame.address = graph_vram_allocate(frame.width, frame.height,
+                                            frame.psm, GRAPH_ALIGN_PAGE);
+        if (frame.address < 0) {
+            scr_clear();
+            scr_printf("GRAPHICS INITIALIZATION FAILED\n");
+            scr_printf("Returning to the safe text display.\n");
+            return;
+        }
+        z.enable = 0;
+        z.address = 0;
+        z.mask = 0;
+        z.zsm = 0;
+        packet = packet_init(2048, PACKET_NORMAL);
+        if (!packet) {
+            scr_clear();
+            scr_printf("GRAPHICS PACKET ALLOCATION FAILED\n");
+            return;
+        }
+        dma_channel_initialize(DMA_CHANNEL_GIF, NULL, 0);
+        dma_channel_fast_waits(DMA_CHANNEL_GIF);
+        graph_initialize(frame.address, frame.width, frame.height,
+                         frame.psm, 0, 0);
+        initialized = 1;
+    }
+
+    cam_x = clamp(player_x - view_cols / 2, 0, MAP_WIDTH - view_cols);
+    cam_z = clamp(player_z - view_rows / 2, 0, MAP_HEIGHT - view_rows);
+
+    q = packet->data;
+    q = draw_setup_environment(q, 0, &frame, &z);
+    q = draw_clear(q, 0, 0, 0, 512, 448, 77, 151, 76);
+
+    /* Full-screen scrolling Kanto blockout: each map tile is now 32 pixels. */
+    for (tz = 0; tz < view_rows; ++tz) {
+        for (tx = 0; tx < view_cols; ++tx) {
+            char t = world_tile(region, cam_x + tx, cam_z + tz);
+            sx = tx * tile;
+            sy = tz * tile;
+            if (t == 'g')
+                q = scene_rect(q, sx, sy, tile, tile, 48, 137, 58);
+            else if (t == '~')
+                q = scene_rect(q, sx, sy, tile, tile, 48, 137, 194);
+            else if (t == 'T')
+                q = scene_rect(q, sx, sy, tile, tile, 35, 112, 49);
+            else
+                q = scene_rect(q, sx, sy, tile, tile, 93, 166, 83);
+
+            /* The central Kanto road and village paths. */
+            if ((cam_x + tx >= 8 && cam_x + tx <= 12) ||
+                (region == REGION_PALLET && cam_z + tz == 5) ||
+                (region == REGION_VIRIDIAN && cam_z + tz == 5))
+                q = scene_rect(q, sx + 5, sy + 5, tile - 10, tile - 10,
+                               190, 174, 126);
+
+            if (t == 'T') {
+                q = scene_rect(q, sx + 10, sy + 19, 12, 13, 105, 70, 42);
+                q = scene_rect(q, sx + 3, sy + 2, 26, 23, 23, 91, 43);
+                q = scene_rect(q, sx + 8, sy + 0, 16, 9, 35, 117, 51);
+            } else if (t == 'C' || t == 'P' || t == 'N' ||
+                       t == 'M' || t == 'G' || t == 'H' || t == 'B') {
+                int rr = (t == 'N') ? 205 : ((t == 'C') ? 150 : 175);
+                int gg = (t == 'N') ? 75 : ((t == 'C') ? 65 : 92);
+                int bb = (t == 'N') ? 85 : ((t == 'C') ? 68 : 73);
+                q = scene_rect(q, sx + 3, sy + 8, 26, 22, 222, 202, 163);
+                q = scene_rect(q, sx + 1, sy + 3, 30, 10, rr, gg, bb);
+                q = scene_rect(q, sx + 12, sy + 18, 8, 12, 92, 62, 43);
+            }
+        }
+    }
+
+    /* Camera keeps the trainer near the centre while the map scrolls. */
+    sx = (player_x - cam_x) * tile;
+    sy = (player_z - cam_z) * tile;
+    if (!in_battle) {
+        /* Simple readable trainer sprite: cap, face, jacket and trousers. */
+        q = scene_rect(q, sx + 7, sy + 1, 18, 6, 190, 42, 42);
+        q = scene_rect(q, sx + 10, sy + 7, 12, 8, 238, 184, 139);
+        q = scene_rect(q, sx + 7, sy + 15, 18, 9, 45, 89, 174);
+        q = scene_rect(q, sx + 8, sy + 24, 6, 7, 45, 48, 63);
+        q = scene_rect(q, sx + 18, sy + 24, 6, 7, 45, 48, 63);
+        /* Pikachu follows as a small yellow partner marker. */
+        q = scene_rect(q, sx - 10, sy + 14, 10, 11, 244, 207, 54);
+        q = scene_rect(q, sx - 8, sy + 8, 3, 7, 244, 207, 54);
+        q = scene_rect(q, sx - 3, sy + 8, 3, 7, 244, 207, 54);
+    } else {
+        /* Battle presentation uses the same full-screen stage. */
+        q = scene_rect(q, 18, 18, 180, 54, 34, 48, 68);
+        q = scene_rect(q, 314, 116, 180, 54, 34, 48, 68);
+        q = scene_rect(q, 30, 34, 140, 8, 65, 65, 65);
+        q = scene_rect(q, 30, 34, (float)(140 * clamp(player_hp,0,15) / 15), 8,
+                       77, 208, 103);
+        q = scene_rect(q, 326, 132, 140, 8, 65, 65, 65);
+        q = scene_rect(q, 326, 132, (float)(140 * clamp(wild_hp,0,15) / 15), 8,
+                       218, 83, 74);
+        q = scene_rect(q, 88, 235, 72, 72, 242, 202, 48);
+        q = scene_rect(q, 368, 92, 64, 64, 186, 132, 89);
+    }
+
+    /* Compact visual HUD, leaving the exploration viewport unobstructed. */
+    q = scene_rect(q, 0, 352, 512, 96, 20, 35, 57);
+    q = scene_rect(q, 12, 364, 488, 2, 99, 176, 201);
+    q = scene_rect(q, 14, 378, 44, 44, 48, 65, 91);
+    q = scene_rect(q, 68, 378, 44, 44, 48, 65, 91);
+    q = scene_rect(q, 122, 378, 44, 44, 48, 65, 91);
+    q = scene_rect(q, 176, 378, 44, 44, 48, 65, 91);
+    q = scene_rect(q, 230, 378, 44, 44, 48, 65, 91);
+    q = scene_rect(q, 284, 378, 44, 44, 48, 65, 91);
+    if (party_count > 0)
+        q = scene_rect(q, 25, 389, 22, 22, 242, 202, 48);
+    if (party_count > 1)
+        q = scene_rect(q, 79, 389, 22, 22, 190, 190, 190);
+    if (party_count > 2)
+        q = scene_rect(q, 133, 389, 22, 22, 174, 112, 72);
+    if (party_count > 3)
+        q = scene_rect(q, 187, 389, 22, 22, 75, 160, 83);
+    if (party_count > 4)
+        q = scene_rect(q, 241, 389, 22, 22, 220, 120, 58);
+    if (party_count > 5)
+        q = scene_rect(q, 295, 389, 22, 22, 95, 142, 208);
+    q = scene_rect(q, 356, 379, 136, 8, 62, 69, 78);
+    q = scene_rect(q, 356, 379,
+                   (float)(136 * clamp(player_hp,0,15) / 15), 8,
+                   75, 205, 105);
+    q = scene_rect(q, 356, 397, sprinting ? 62 : 30, 6,
+                   sprinting ? 239 : 150, sprinting ? 190 : 175, 73);
+    q = scene_rect(q, 356, 413, connected ? 42 : 12, 5,
+                   connected ? 86 : 180, connected ? 202 : 90, connected ? 124 : 90);
+
+    q = draw_finish(q);
+    dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data,
+                            q - packet->data, 0, 0);
+    draw_wait_finish();
+    graph_wait_vsync();
+}
+
 static qword_t *logo_line(qword_t *q, float x0, float y0, float x1, float y1,
                           int r, int g, int b)
 {
@@ -2254,9 +2421,9 @@ int main(void)
         } else if (scene_active) {
             draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, battle_victories);
         } else {
-            draw_world(region, player_x, player_z, connected, sprinting, in_battle, trainer_battle,
-                       player_hp, wild_hp, wild_species_id, party_count, party_species, capture_balls,
-                       pending_choice, helped_villager, declined_villager, village_trust, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, friendship_memory, save_available, battle_victories, battle_escapes, message);
+            draw_world_graphics(region, player_x, player_z, connected, sprinting,
+                                in_battle, player_hp, wild_hp, wild_species_id,
+                                party_count, party_species);
         }
         DelayThread(16000);
     }
