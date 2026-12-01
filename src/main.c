@@ -2421,7 +2421,14 @@ int main(void)
                                 save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
                                 message = ((int)party_species[0] == 1) ? "Pikachu happily nibbles the berry-flavoured snack and gives a pleased cry." : "Your partner accepts the snack and enjoys sharing a quiet moment with you.";
                             } else if (conversation_selection == 2) message = "You have no travel snacks. Visit a shop or craft a meal.";
-                            else message = "You practise a simple command together. Your partner watches closely and tries to follow.";
+                            else {
+                                switch (pokemon_personality_style((int)party_species[0], party_individual_id[0])) {
+                                case 0: message = "Your playful partner eagerly practises, then spins around as if asking for another turn."; break;
+                                case 1: message = "Your shy partner hesitates, watches your example, then quietly copies the command."; break;
+                                case 2: message = "Your bold partner springs into action and proudly completes the training exercise."; break;
+                                default: message = "Your stubborn partner pauses, gives you a sideways look, then performs the command its own way."; break;
+                                }
+                            }
                             if (pokemon_bond[0] < 100) pokemon_bond[0] += (conversation_selection == 2 ? 4u : 2u);
                             if (pokemon_bond[0] > 100) pokemon_bond[0] = 100;
                             pokemon_memory[0] |= (1u << conversation_selection);
