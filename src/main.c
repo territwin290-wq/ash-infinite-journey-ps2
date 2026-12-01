@@ -2759,6 +2759,11 @@ int main(void)
                 if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(region, next_x, next_z)) {
                     player_x = next_x;
                     player_z = next_z;
+                    /* Refresh resident avoidance immediately so the same frame's
+                       renderer cannot place an NPC on Ash's newly occupied tile. */
+                    npc_player_x = player_x;
+                    npc_player_z = player_z;
+                    npc_player_region = region;
                     /* Persist checkpoints on area changes, not every held movement frame. */
                     if (changed_region) {
                         if (save_world(region, player_x, player_z))
