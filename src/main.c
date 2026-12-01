@@ -979,7 +979,7 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
                 abs(player_x - nx) + abs(player_z - nz) == 1)
                 return i == 0 ? "V city resident" : (i == 1 ? "S shopper" : "W traveller"); }
     } else if (region == REGION_FOREST) {
-        if (abs(player_x - 22) + abs(player_z - 6) == 1) return "Mushroom patch";
+        if (abs(player_x - 22) + abs(player_z - 6) == 1) return "Understory patch";
         if (abs(player_x - 10) + abs(player_z - 11) == 1) return "Forest sign";
     }
     return 0;
@@ -2780,7 +2780,7 @@ int main(void)
                         message = "Welcome to Viridian Poke Mart. Browse the shelves and choose your supplies.";
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'G') {
                         message = "The Viridian Gym is part of the later Kanto challenge. Its doors remain closed for now.";
-                    } else if (region == REGION_FOREST && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'M') {
+                    } else if (region == REGION_FOREST && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'U') {
                         mushrooms = clamp(mushrooms + 2, 0, 999);
                         save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
                         message = "You gather two forest mushrooms. They have been added to your saved crafting supplies.";
