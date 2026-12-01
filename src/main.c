@@ -2,6 +2,8 @@
 #include <kernel.h>
 #include <delaythread.h>
 #include <libpad.h>
+#include <sifrpc.h>
+#include <loadfile.h>
 #include <tamtypes.h>
 #include <gs_psm.h>
 #include <dma.h>
@@ -1174,7 +1176,7 @@ static void draw_world(int region, int player_x, int player_z, int connected,
         int active_species = (int)party_species[0];
         scr_printf("%s: %s (%d/%d HP)\n", trainer_battle ? "Trainer challenge" : "Wild encounter", pokemon_name(wild_species_id), wild_hp, pokemon_max_hp(wild_species_id));
         scr_printf("Active: %s (%d/%d HP)\n", pokemon_name(active_species), player_hp, pokemon_max_hp(active_species));
-        scr_printf("SQUARE: %s | CROSS: %s | CIRCLE: capsule | L1: Potion/switch | TRIANGLE: flee\\n",
+        scr_printf("SQUARE: %s | CROSS: %s | CIRCLE: capsule | L1: Potion/switch | TRIANGLE: flee\n",
                    pokemon_move_name(active_species, 0), pokemon_move_name(active_species, 1));
         scr_printf("D-pad: dodge | SELECT: choose strategy | R1: issue strategy command\\n");
     }
@@ -1465,15 +1467,21 @@ int main(void)
         "Adventure save loaded. Achievement archive is separate." :
         "New journey or no valid adventure save found.";
 
-    scr_printf("BOOT CHECK 10: BOND DATA READ\\nBOOT CHECK 11: BEFORE PAD INIT\\n");
+    scr_printf("BOOT CHECK 10: BOND DATA READ\nBOOT CHECK 11: LOADING CONTROLLER DRIVERS\n");
     DelayThread(500000);
+    SifInitRpc(0);
+    SifLoadFileInit();
+    int sio2_result = SifLoadModule("rom0:SIO2MAN", 0, NULL);
+    scr_printf("BOOT CHECK 11A: SIO2MAN %d\n", sio2_result);
+    int padman_result = SifLoadModule("rom0:PADMAN", 0, NULL);
+    scr_printf("BOOT CHECK 11B: PADMAN %d\n", padman_result);
     padInit(0);
-    scr_printf("BOOT CHECK 11A: PAD INIT RETURNED\\n");
+    scr_printf("BOOT CHECK 11C: PAD INIT RETURNED\n");
     DelayThread(500000);
-    scr_printf("BOOT CHECK 11B: BEFORE PORT OPEN\\n");
+    scr_printf("BOOT CHECK 11D: BEFORE PORT OPEN\n");
     DelayThread(500000);
     int pad_open_result = padPortOpen(0, 0, padBuf);
-    scr_printf("BOOT CHECK 12: PORT OPEN RETURNED %d\\n", pad_open_result);
+    scr_printf("BOOT CHECK 12: PORT OPEN RETURNED %d\n", pad_open_result);
     DelayThread(1000000);
 
     /* Use the PS2SDK debug text renderer directly for this boot test.
