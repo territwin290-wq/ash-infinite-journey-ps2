@@ -942,6 +942,7 @@ static int is_blocked(int region, int x, int z)
 static const char *nearby_landmark(int region, int player_x, int player_z)
 {
     if (region == REGION_PALLET) {
+        if (abs(player_x - 22) + abs(player_z - 5) == 1) return "Pallet sign";
         if ((player_x == 10 && (player_z == 1 || player_z == 3)) ||
             (player_z == 2 && (player_x == 9 || player_x == 11))) return "Church";
         if ((player_x == 10 && (player_z == 4 || player_z == 6)) ||
@@ -976,8 +977,6 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
             if (town_npc_position(region, i, &nx, &nz) &&
                 abs(player_x - nx) + abs(player_z - nz) == 1)
                 return i == 0 ? "V city resident" : (i == 1 ? "S shopper" : "W traveller"); }
-    } else if (region == REGION_PALLET) {
-        if (abs(player_x - 22) + abs(player_z - 5) == 1) return "Pallet sign";
     } else if (region == REGION_FOREST) {
         if (abs(player_x - 10) + abs(player_z - 11) == 1) return "Forest sign";
     }
@@ -1006,11 +1005,11 @@ static const char *interact_with_landmark(int region, int player_x, int player_z
         return "Viridian Gym. Its doors are not yet open in this story chapter.";
     if (landmark[0] == 'P' && landmark[1] == 'a')
         return "Pallet Town: home of Ash and the start of the Kanto journey. Follow the north road to Route 1.";
-    if (landmark[0] == 'R' && landmark[5] == '1')
+    if (landmark[0] == 'R' && landmark[6] == '1')
         return "Route 1: explore the tall grass, meet local trainers, and follow the north road toward Viridian City.";
     if (landmark[0] == 'C' && landmark[1] == 'i')
         return "Viridian City: rest at the Pokemon Center, shop for supplies, and take the north road toward Route 2 and the forest.";
-    if (landmark[0] == 'R' && landmark[5] == '2')
+    if (landmark[0] == 'R' && landmark[6] == '2')
         return "Route 2: train your team and follow the northern trail toward Viridian Forest.";
     if (landmark[0] == 'F')
         return "Viridian Forest: a shaded maze of tall grass. Watch for bug Pokemon and keep an eye out for rare encounters.";
