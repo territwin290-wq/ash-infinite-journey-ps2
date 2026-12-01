@@ -1692,8 +1692,8 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         if (partner_style == 3) partner_gap += 2;  /* Stubborn partners lag a step. */
         /* Track Ash's last step, then ease the partner toward a trailing world-space
            position. World coordinates keep the follower stable as the camera scrolls. */
-        move_dx = player_x - previous_player_x;
-        move_dz = player_z - previous_player_z;
+        move_dx = previous_player_x >= 0 ? player_x - previous_player_x : 0;
+        move_dz = previous_player_z >= 0 ? player_z - previous_player_z : 0;
         if (move_dx != 0 || move_dz != 0) {
             follow_dir_x = move_dx;
             follow_dir_z = move_dz;
