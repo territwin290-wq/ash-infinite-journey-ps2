@@ -2407,10 +2407,10 @@ int main(void)
                                     message = "Your partner looks worn out. A rest at the Pokemon Center may help.";
                                 else {
                                     switch (pokemon_personality_style((int)party_species[0], party_individual_id[0])) {
-                                    case 0: message = "Your partner is full of energy and wants to keep exploring.";
-                                    case 1: message = "Your partner feels safe nearby, but prefers a quiet moment.";
-                                    case 2: message = "Your partner is confident and ready to face a challenge.";
-                                    default: message = "Your partner is determined, though it may need convincing to change plans.";
+                                    case 0: message = "Your partner is full of energy and wants to keep exploring."; break;
+                                    case 1: message = "Your partner feels safe nearby, but prefers a quiet moment."; break;
+                                    case 2: message = "Your partner is confident and ready to face a challenge."; break;
+                                    default: message = "Your partner is determined, though it may need convincing to change plans."; break;
                                     }
                                 }
                             }
