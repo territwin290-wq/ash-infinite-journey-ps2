@@ -1460,7 +1460,9 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                                 int player_hp, int wild_hp, int wild_species_id,
                                 int party_count, int conversation_open, int conversation_selection, int conversation_target,
                                 const char *conversation_message,
-                                const unsigned int party_species[PARTY_CAPACITY])
+                                const unsigned int party_species[PARTY_CAPACITY],
+                                const unsigned int party_individual_id[PARTY_CAPACITY],
+                                const unsigned int pokemon_bond[PARTY_CAPACITY])
 {
     static framebuffer_t frame;
     static zbuffer_t z;
@@ -1469,6 +1471,8 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     static int animation_tick = 0;
     qword_t *q;
     int cam_x, cam_z, tx, tz, sx, sy, bob;
+    int partner_species, partner_style, partner_gap, partner_x, partner_bob;
+    int partner_r = 244, partner_g = 207, partner_b = 54;
     const int tile = 32;
     const int view_cols = 16;
     const int view_rows = 11;
@@ -1651,17 +1655,52 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         q = scene_rect(q, sx + 7, sy + 26, 8, 5, 42, 48, 62);
         q = scene_rect(q, sx + 18, sy + 26, 8, 5, 42, 48, 62);
         q = scene_rect(q, sx + 12, sy + 20, 3, 5, 205, 54, 48);
-        /* Pikachu follows at Ash's left: ears, dark tips, cheeks and lightning tail. */
-        q = scene_rect(q, sx - 12, sy + 17, 14, 11, 244, 207, 54);
-        q = scene_rect(q, sx - 11, sy + 9, 4, 10, 244, 207, 54);
-        q = scene_rect(q, sx - 5, sy + 8, 4, 11, 244, 207, 54);
-        q = scene_rect(q, sx - 11, sy + 8, 4, 2, 45, 42, 39);
-        q = scene_rect(q, sx - 5, sy + 7, 4, 2, 45, 42, 39);
-        q = scene_rect(q, sx - 10, sy + 20, 3, 3, 210, 63, 53);
-        q = scene_rect(q, sx - 3, sy + 20, 3, 3, 210, 63, 53);
-        q = scene_rect(q, sx - 2, sy + 18, 3, 2, 45, 42, 39);
-        q = scene_rect(q, sx - 15, sy + 19, 4, 3, 244, 207, 54);
-        q = scene_rect(q, sx - 17, sy + 15, 3, 5, 244, 207, 54);
+        /* The lead partner follows at a personality- and bond-shaped distance. */
+        partner_species = party_count > 0 ? (int)party_species[0] : 1;
+        partner_style = party_count > 0 ?
+            pokemon_personality_style(partner_species, party_individual_id[0]) : 0;
+        partner_gap = party_count > 0 && pokemon_bond[0] >= 60 ? 8 :
+                      (party_count > 0 && pokemon_bond[0] < 20 ? 20 : 13);
+        if (partner_style == 1) partner_gap -= 3; /* Shy partners stay close. */
+        if (partner_style == 2) partner_gap += 5;  /* Bold partners range ahead. */
+        if (partner_style == 3) partner_gap += 2;  /* Stubborn partners lag a step. */
+        partner_x = sx - partner_gap;
+        partner_bob = (animation_tick / (partner_style == 0 ? 8 : 14)) % 3;
+        if (partner_style == 1) partner_bob = 0;
+        if (partner_species == 2 || partner_species == 3) {
+            partner_r = 150; partner_g = 116; partner_b = 78;
+        } else if (partner_species == 4 || partner_species == 5 ||
+                   partner_species == 6 || partner_species == 7) {
+            partner_r = 190; partner_g = 133; partner_b = 83;
+        } else if (partner_species == 25) {
+            partner_r = 244; partner_g = 207; partner_b = 54;
+        }
+        q = scene_rect(q, partner_x + 1, sy + 28, 15, 3, 48, 85, 48);
+        q = scene_rect(q, partner_x, sy + 17 - partner_bob, 14, 11,
+                       partner_r, partner_g, partner_b);
+        q = scene_rect(q, partner_x + 1, sy + 9 - partner_bob, 4, 9,
+                       partner_r, partner_g, partner_b);
+        q = scene_rect(q, partner_x + 8, sy + 8 - partner_bob, 4, 10,
+                       partner_r, partner_g, partner_b);
+        q = scene_rect(q, partner_x + 1, sy + 8 - partner_bob, 4, 2, 45, 42, 39);
+        q = scene_rect(q, partner_x + 8, sy + 7 - partner_bob, 4, 2, 45, 42, 39);
+        q = scene_rect(q, partner_x + 2, sy + 20 - partner_bob, 3, 3, 210, 63, 53);
+        q = scene_rect(q, partner_x + 9, sy + 20 - partner_bob, 3, 3, 210, 63, 53);
+        if (partner_species == 1 || partner_species == 25) {
+            q = scene_rect(q, partner_x + 12, sy + 18 - partner_bob, 4, 2, 45, 42, 39);
+            q = scene_rect(q, partner_x + 14, sy + 19 - partner_bob, 4, 3,
+                           partner_r, partner_g, partner_b);
+        } else {
+            q = scene_rect(q, partner_x + 12, sy + 20 - partner_bob, 4, 3,
+                           partner_r, partner_g, partner_b);
+        }
+        /* High-bond partners occasionally show a tiny heart while exploring. */
+        if (party_count > 0 && pokemon_bond[0] >= 75 &&
+            (animation_tick % 90) < 18) {
+            q = scene_rect(q, partner_x + 5, sy + 2 - partner_bob, 3, 3, 225, 65, 88);
+            q = scene_rect(q, partner_x + 9, sy + 2 - partner_bob, 3, 3, 225, 65, 88);
+            q = scene_rect(q, partner_x + 6, sy + 5 - partner_bob, 5, 3, 225, 65, 88);
+        }
     } else {
         /* Battle presentation uses the same full-screen stage. */
         q = scene_rect(q, 18, 18, 180, 54, 34, 48, 68);
@@ -3020,7 +3059,7 @@ int main(void)
         if (conversation_screen) {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
-                                party_count, 1, conversation_selection, conversation_target, message, party_species);
+                                party_count, 1, conversation_selection, conversation_target, message, party_species, party_individual_id, pokemon_bond);
         } else if (craft_screen) {
             scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\n==============================\n\n");
             scr_printf("%s Potion: 2 herbs + 1 berry\n",craft_selection==0?">":" ");
@@ -3046,7 +3085,7 @@ int main(void)
         } else {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
-                                party_count, 0, 0, 0, "", party_species);
+                                party_count, 0, 0, 0, "", party_species, party_individual_id, pokemon_bond);
         }
         DelayThread(16000);
     }
