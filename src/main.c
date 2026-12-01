@@ -1299,7 +1299,7 @@ static qword_t *scene_rect(qword_t *q, float x, float y, float w, float h,
 static void draw_world_graphics(int region, int player_x, int player_z,
                                 int connected, int sprinting, int in_battle,
                                 int player_hp, int wild_hp, int wild_species_id,
-                                int party_count,
+                                int party_count, int conversation_open, int conversation_selection,
                                 const unsigned int party_species[PARTY_CAPACITY])
 {
     static framebuffer_t frame;
@@ -1558,7 +1558,22 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     q = scene_rect(q, 356, 397, sprinting ? 62 : 30, 6,
                    sprinting ? 239 : 150, sprinting ? 190 : 175, 73);
     q = scene_rect(q, 356, 413, connected ? 42 : 12, 5,
-                   connected ? 86 : 180, connected ? 202 : 90, connected ? 124 : 90);
+                   connected ? 86 : 180, connected ? 202 : 90);
+
+    /* Keep the 3D world visible during conversations; draw a clear dialogue panel. */
+    if (conversation_open) {
+        int row;
+        q = scene_rect(q, 12, 266, 488, 94, 25, 35, 54);
+        q = scene_rect(q, 16, 270, 480, 86, 55, 75, 94);
+        q = scene_rect(q, 24, 278, 464, 4, 232, 205, 125);
+        for (row = 0; row < 4; ++row) {
+            int yy = 290 + row * 14;
+            q = scene_rect(q, 32, yy, 420, 8, 72, 92, 108);
+            if (row == conversation_selection)
+                q = scene_rect(q, 28, yy - 2, 428, 12, 218, 174, 91);
+        }
+        q = scene_rect(q, 24, 348, 464, 3, 232, 205, 125);
+    }
 
     q = draw_finish(q);
     dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data,
@@ -2043,7 +2058,7 @@ int main(void)
                         dex_selection = (dex_selection + 1) % 7;
                     }
                 } else if (conversation_screen) {
-                    if (triangle_pressed) {
+                    if (triangle_pressed || !(pressed & PAD_TRIANGLE)) {
                         conversation_screen = 0;
                         message = "You finish the conversation. They may remember your words.";
                     } else if (square_pressed) {
@@ -2504,6 +2519,9 @@ int main(void)
                 if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
                     int resident = town_npc_adjacent(region, player_x, player_z);
                     if (resident >= 0) {
+                        conversation_screen = 1;
+                        conversation_target = 0;
+                        conversation_selection = 0;
                         message = town_npc_dialogue(region, resident);
                     } else if (region == REGION_PALLET && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'P') {
                         if (!helped_villager) {
@@ -2646,7 +2664,9 @@ int main(void)
         } else { enemy_clock = 0; dodge_ticks = 0; }
 
         if (conversation_screen) {
-            draw_conversation(conversation_target,conversation_selection,conversation_target==1?(int)pokemon_memory[0]:friendship_memory,village_trust,conversation_target==2?berries:food_packs,conversation_target==2?(unsigned int)wild_species_id:party_species[0],conversation_target==2?0:party_individual_id[0],pokemon_bond[0],conversation_target==2?wild_trust[wild_species_id]:0,pokemon_temperament(conversation_target==2?wild_species_id:(int)party_species[0]),message);
+            draw_world_graphics(region, player_x, player_z, connected, sprinting,
+                                in_battle, player_hp, wild_hp, wild_species_id,
+                                party_count, 1, conversation_selection, party_species);
         } else if (craft_screen) {
             scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\n==============================\n\n");
             scr_printf("%s Potion: 2 herbs + 1 berry\n",craft_selection==0?">":" ");
@@ -2672,7 +2692,7 @@ int main(void)
         } else {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
-                                party_count, party_species);
+                                party_count, 0, 0, party_species);
         }
         DelayThread(16000);
     }
