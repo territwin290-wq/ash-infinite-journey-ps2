@@ -14,6 +14,7 @@
 
 #include <fcntl.h>
 #include <unistd.h>
+#include "quantum_boot.h"
 
 #define MAP_WIDTH  21
 #define MAP_HEIGHT 11
@@ -1588,6 +1589,7 @@ int main(void)
 
     /* Initialize the proven text display before loading game data. */
     init_scr();
+    quantum_angel_boot();
     scr_clear();
     scr_printf("ASH: INFINITE JOURNEY\\nBOOT CHECK 1: DISPLAY READY\\n");
     DelayThread(500000);
