@@ -1458,6 +1458,53 @@ static void draw_quantum_graphics_show(void)
     }
 }
 
+static void draw_quantum_boot_animation(void)
+{
+    int frame;
+    static const char *galaxy[5] = {
+        "             .       *       .",
+        "         .      .  *  .      .",
+        "      *      .  .-***-.  .      *",
+        "         .   (  *  @  *  )   .",
+        "      .      '-.***.-'      ."
+    };
+    static const char *emblem[7] = {
+        "       .       /\\       .       ",
+        "    .    .----/  \\----.    .    ",
+        "       .'  .-======-.  '.       ",
+        "  *---(  .'   .--.   '.  )---*  ",
+        "       '.  '-.____.-'  .'       ",
+        "    .    '----\\  /----'    .    ",
+        "       .       \\/       .       "
+    };
+    for (frame = 0; frame < 64; ++frame) {
+        int i;
+        scr_clear();
+        scr_printf("\\n\\n");
+        if (frame < 16) {
+            int pulse = frame % 4;
+            scr_printf("              %s\\n\\n",
+                       pulse == 0 ? "." : pulse == 1 ? "*" :
+                       pulse == 2 ? "o" : "*");
+            scr_printf("        A NEW WORLD IS FORMING\\n");
+        } else if (frame < 36) {
+            for (i = 0; i < 5; ++i)
+                scr_printf("                 %s\\n", galaxy[i]);
+            scr_printf("\\n             QUANTUM  /  ANGEL\\n");
+        } else {
+            for (i = 0; i < 7; ++i)
+                scr_printf("%s\\n", emblem[i]);
+            scr_printf("\\n          Q U A N T U M   A N G E L\\n");
+        }
+        if (frame >= 48) {
+            scr_printf("\\n                    INFINITY\\n");
+            scr_printf("          INFINITE WORLDS. ONE SYSTEM.\\n");
+            scr_printf("              PS2 TEST EDITION\\n");
+        }
+        DelayThread(50000);
+    }
+}
+
 static void draw_opening_cinematic(int step)
 {
     scr_clear();
@@ -1670,17 +1717,8 @@ int main(void)
     scr_printf("BOOT CHECK 12: PORT OPEN RETURNED %d\n", pad_open_result);
     DelayThread(1000000);
 
-    /* Use the PS2SDK debug text renderer directly for this boot test.
-       The native GS diagnostic is temporarily bypassed to isolate the
-       transition that was leaving the display black. */
-    scr_clear();
-    scr_printf("\n\n\n");
-    scr_printf("             QUANTUM ANGEL\n");
-    scr_printf("                   INFINITY\n\n");
-    scr_printf("       INFINITE WORLDS. ONE SYSTEM.\n");
-    scr_printf("          A TJ NORTHEAST CREATION\n");
-    scr_printf("             PS2 TEST EDITION\n");
-    DelayThread(1500000);
+    /* Play a safe animated identity sequence before the story opening. */
+    draw_quantum_boot_animation();
     scr_clear();
 
     /* Short, controller-advanced opening sequence. */
