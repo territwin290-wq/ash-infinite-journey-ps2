@@ -3311,7 +3311,6 @@ int main(void)
     int scene_active = 0;
     int scene_step = 0;
     int scene_type = 0;
-    int opening_step = 0;
     int title_frame = 0;
     int title_selection = 0;
     int title_options = 0;
@@ -3435,33 +3434,16 @@ int main(void)
     scr_printf("BOOT CHECK 12: PORT OPEN RETURNED %d\n", pad_open_result);
     DelayThread(1000000);
 
-    /* Play a safe animated identity sequence before the story opening. */
+    /* Play the identity sequence, then explicitly restore the PS2 text console.
+     * The GS intro leaves its own framebuffer active, so merely clearing the
+     * text buffer can leave the final "JOURNEY CONTINUES" frame on screen. */
     draw_quantum_boot_animation();
     draw_pokemon_intro_32bit();
+    init_scr();
     scr_clear();
 
-    /* Short, controller-advanced opening sequence. */
-    {
-    unsigned short opening_previous = 0xFFFF;
-    while (opening_step < 4) {
-        int state = padGetState(0, 0);
-        if (state == PAD_STATE_FINDCTP1) {
-            padSetMainMode(0, 0, PAD_MMODE_DUALSHOCK, PAD_MMODE_LOCK);
-        } else if (state == PAD_STATE_STABLE) {
-            struct padButtonStatus buttons;
-            if (padRead(0, 0, &buttons) > 0) {
-                int advance = (!(buttons.btns & PAD_CROSS) && (opening_previous & PAD_CROSS)) ||
-                              (!(buttons.btns & PAD_START) && (opening_previous & PAD_START));
-                int skip = !(buttons.btns & PAD_TRIANGLE) && (opening_previous & PAD_TRIANGLE);
-                if (skip) opening_step = 4;
-                else if (advance) opening_step++;
-                opening_previous = buttons.btns;
-            }
-        }
-        draw_opening_cinematic(opening_step < 4 ? opening_step : 3);
-        DelayThread(16000);
-    }
-    }
+    /* Go directly to the title menu after the intro. This avoids a second,
+     * controller-gated story page that can look like a frozen startup screen. */
 
     /* Animated title menu. The background shifts while the player chooses. */
     {
