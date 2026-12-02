@@ -1514,126 +1514,128 @@ static void draw_story_scene(int scene_type, int scene_step,
                               int brock_comedy_count,
                               int battle_victories)
 {
-    static const char *friendship[] = {
-        "ASH AND PIKACHU: A BOND BEGINS",
-        "Ash gives Pikachu space. Trust cannot be demanded.",
-        "Pikachu watches quietly, deciding whether to come closer.",
-        "Ash offers a hand and waits. Pikachu makes the choice.",
-        "ACHIEVEMENT UNLOCKED: A BOND BEGINS"
+    static framebuffer_t frame;
+    static zbuffer_t z;
+    static packet_t *packet = NULL;
+    static int initialized = 0;
+    static const char *opening_title[5] = {
+        "A LATE START IN PALLET TOWN", "PROFESSOR OAK'S LAB",
+        "A SHOCKING FIRST MEETING", "A DIFFERENT KIND OF PARTNERSHIP",
+        "KANTO CHAPTER 1: THE JOURNEY BEGINS"
     };
-    static const char *brock[] = {
-        "BROCK'S LATEST ROMANTIC DISASTER",
-        "Brock spots a pretty woman and prepares his grand introduction.",
-        "He launches into an enthusiastic compliment. She politely declines.",
-        "Misty grabs Brock by the ear while Ash tries not to laugh.",
-        "ACHIEVEMENT UNLOCKED: LOVE IS COMPLICATED"
+    static const char *opening_a[5] = {
+        "Ash wakes late and races toward Oak's lab.",
+        "The other starter Pokemon are already chosen.",
+        "Pikachu is lively and refuses the usual routine.",
+        "Ash chooses patience instead of forcing a bond.",
+        "The road out of Pallet Town is waiting."
     };
-    static const char *opening[] = {
-        "A LATE START IN PALLET TOWN",
-        "Ash wakes later than planned and races toward Professor Oak's laboratory.",
-        "The other starter Pokemon have already been chosen. One partner remains: Pikachu.",
-        "Pikachu refuses to stay in its Pokeball and gives Ash a shocking first greeting.",
-        "Ash decides that this journey will begin with patience, trust, and a very lively partner."
+    static const char *opening_b[5] = {
+        "Today is the day he has dreamed about.",
+        "One partner is still waiting: Pikachu.",
+        "Their first meeting is a shocking surprise.",
+        "Trust will grow through shared adventures.",
+        "Your Kanto journey is ready to begin."
     };
-    static const char *lucy_chapters[4][5] = {
-        {"A QUIET MOMENT WITH LUCY", "Brock meets Lucy after a long day at the Battle Pike.", "For once, Brock slows down and listens instead of showing off.", "Lucy appreciates the caring person beneath the theatrics.", "ACHIEVEMENT UNLOCKED: THE HEART BEHIND THE SMILE"},
-        {"A MEMORY THEY SHARE", "Brock remembers helping a tired Pokemon with Lucy.", "Lucy asks why caring for Pokemon means so much to him.", "Brock answers honestly. Lucy listens, and their trust grows.", "A SHARED MEMORY IS ADDED TO THEIR STORY"},
-        {"MORE THAN A PASSING VISIT", "Brock returns to the Battle Pike, hoping Lucy has time to talk.", "Lucy admits she has started looking forward to his visits.", "Brock promises to make time for her while travelling.", "THEIR BOND DEEPENS"},
-        {"A PROMISE TO RETURN", "Lucy and Brock look back on the adventures they have shared.", "Lucy: Wherever your journey takes you, come back and tell me.", "Brock: I will. I want you to be part of the stories still ahead.", "A PROMISE TO RETURN IS RECORDED"}
+    static const char *friend_title[5] = {
+        "ASH AND PIKACHU: A BOND BEGINS", "GIVE PIKACHU SOME SPACE",
+        "A QUIET MOMENT", "THE FIRST STEP OF TRUST",
+        "A BOND BEGINS"
     };
-    const char **lines = friendship;
-    const char *achievement = "A Bond Begins";
-    int max_step = 4;
-    int earned = friendship_achievement;
+    static const char *friend_a[5] = {
+        "A first meeting is not yet a friendship.",
+        "Ash lets Pikachu choose whether to approach.",
+        "Pikachu watches quietly from nearby.",
+        "Ash offers a hand, then waits patiently.",
+        "A shared look becomes the start of trust."
+    };
+    static const char *other_title[5] = {
+        "A STORY WITH FRIENDS", "A SURPRISING MOMENT",
+        "FRIENDS ON THE ROAD", "A MEMORY TO KEEP",
+        "STORY COMPLETE"
+    };
+    static const char *other_a[5] = {
+        "The journey brings unexpected meetings.",
+        "A new moment becomes part of the adventure.",
+        "Friends learn to understand one another.",
+        "Every journey leaves memories behind.",
+        "This moment is now part of your story."
+    };
+    const char *title;
+    const char *line1;
+    const char *line2;
+    qword_t *q;
 
-    if (scene_type == 1) {
-        lines = brock;
-        achievement = "Love Is Complicated";
-        earned = brock_achievement;
-    } else if (scene_type == 2) {
-        lines = lucy_chapters[clamp(lucy_relationship, 0, 3)];
-        achievement = "The Heart Behind the Smile";
-        earned = lucy_achievement;
-    } else if (scene_type == 3) {
-        lines = opening;
-        achievement = "Kanto Opening Chapter";
-        earned = 0;
-    }
-
-    scr_clear();
-    scr_printf("ASH INFINITE JOURNEY - STORY EVENT\n");
-    scr_printf("----------------------------------\n\n");
-    scr_printf("%s\n\n", lines[scene_step]);
-    if (scene_type == 0) {
-        if (scene_step == 0)
-            scr_printf("A first meeting is not yet a friendship.\n");
-        else if (scene_step == 1)
-            scr_printf("No grabbing, no pressure. Ash lets Pikachu choose.\n");
-        else if (scene_step == 2)
-            scr_printf("A small step closer. The silence says enough.\n");
-        else if (scene_step == 3)
-            scr_printf("A shared look becomes the beginning of trust.\n");
-        else
-            scr_printf("Scene recorded in the memory album.\n");
-    } else if (scene_type == 3) {
-        if (scene_step == 0)
-            scr_printf("PALLET TOWN - EARLY MORNING\nAsh is running late for the day he has dreamed about.\n");
-        else if (scene_step == 1)
-            scr_printf("PROFESSOR OAK'S LAB\nOak introduces Ash to the partner still waiting for a trainer.\n");
-        else if (scene_step == 2)
-            scr_printf("A SHOCKING FIRST MEETING\nPikachu is energetic, independent, and not impressed by the usual routine.\n");
-        else if (scene_step == 3)
-            scr_printf("A DIFFERENT KIND OF PARTNERSHIP\nAsh chooses to earn Pikachu's trust instead of forcing it.\n");
-        else
-            scr_printf("KANTO CHAPTER 1: THE JOURNEY BEGINS\nThe road out of Pallet Town is waiting.\n");
-    } else if (scene_type == 1) {
-        if (scene_step == 0)
-            scr_printf("Brock's heart skips a beat. His friends know what is coming.\n");
-        else if (scene_step == 1) {
-            if (battle_victories > 0)
-                scr_printf("Brock: I heard about your %d battle victories. Now watch my winning introduction!\n", battle_victories);
-            else
-                scr_printf("Brock: May I say you look absolutely wonderful today?\n");
-        }
-        else if (scene_step == 2)
-            scr_printf("Woman: That's kind, but no thank you. Brock accepts her answer.\n");
-        else if (scene_step == 3)
-            scr_printf("Misty: Come on, lovestruck! Ash: Here we go again!\n");
-        else
-            scr_printf("Brock's friends remember comedy incident #%d.\n", brock_comedy_count);
+    if (scene_type == 3) {
+        title = opening_title[clamp(scene_step, 0, 4)];
+        line1 = opening_a[clamp(scene_step, 0, 4)];
+        line2 = opening_b[clamp(scene_step, 0, 4)];
+    } else if (scene_type == 0) {
+        title = friend_title[clamp(scene_step, 0, 4)];
+        line1 = friend_a[clamp(scene_step, 0, 4)];
+        line2 = "Ash and Pikachu are learning to understand each other.";
     } else {
-        if (lucy_relationship == 0) {
-            if (scene_step == 0) scr_printf("The Battle Pike is quieter now. Lucy has time to talk.\n");
-            else if (scene_step == 1) scr_printf("Brock: I wanted to see how your day went.\n");
-            else if (scene_step == 2) scr_printf("Lucy: I like this side of you. You don't have to impress me.\n");
-            else if (scene_step == 3) scr_printf("Brock smiles, a little speechless for once.\n");
-            else scr_printf("Their first quiet conversation is remembered.\n");
-        } else if (lucy_relationship == 1) {
-            if (scene_step == 0) scr_printf("Lucy remembers their time helping a Pokemon together.\n");
-            else if (scene_step == 1) scr_printf("Brock shares why caring for Pokemon means so much to him.\n");
-            else if (scene_step == 2) scr_printf("Lucy remembers his kindness from their earlier adventure.\n");
-            else if (scene_step == 3) scr_printf("They discover another thing they have in common.\n");
-            else scr_printf("Their shared adventure becomes part of their history.\n");
-        } else if (lucy_relationship == 2) {
-            if (scene_step == 0) scr_printf("Lucy admits she has been looking forward to Brock's visits.\n");
-            else if (scene_step == 1) scr_printf("Brock listens carefully. He wants to understand her life too.\n");
-            else if (scene_step == 2) scr_printf("They talk about keeping in touch while he travels.\n");
-            else if (scene_step == 3) scr_printf("A promise is made freely, with no pressure or demands.\n");
-            else scr_printf("Their growing trust is remembered.\n");
-        } else {
-            if (scene_step == 0) scr_printf("Lucy and Brock look back on the adventures they have shared.\n");
-            else if (scene_step == 1) scr_printf("Lucy: Wherever your journey takes you, come back and tell me.\n");
-            else if (scene_step == 2) scr_printf("Brock: I will. I want you to be part of the stories still ahead.\n");
-            else if (scene_step == 3) scr_printf("They share a warm smile and enjoy the quiet moment.\n");
-            else scr_printf("The promise to return is now part of their shared history.\n");
-        }
-        scr_printf("Lucy bond chapter: %d of 4\n", lucy_relationship + 1);
+        title = other_title[clamp(scene_step, 0, 4)];
+        line1 = other_a[clamp(scene_step, 0, 4)];
+        line2 = scene_type == 1 ?
+            "Ash and Misty share another unforgettable moment." :
+            "A caring promise becomes part of their shared history.";
     }
 
-    if (scene_step == max_step && earned)
-        scr_printf("\nAchievement earned: %s\n", achievement);
-    scr_printf("\nSQUARE: Continue | TRIANGLE: Return to village\n");
-    scr_printf("Prototype scene text. Final animation, music and voices are future work.\n");
+    if (!initialized) {
+        frame.width = 512;
+        frame.height = 448;
+        frame.mask = 0;
+        frame.psm = GS_PSM_32;
+        frame.address = graph_vram_allocate(frame.width, frame.height,
+                                            frame.psm, GRAPH_ALIGN_PAGE);
+        if (frame.address < 0) return;
+        z.enable = 0;
+        z.address = 0;
+        z.mask = 0;
+        z.zsm = 0;
+        packet = packet_init(512, PACKET_NORMAL);
+        if (!packet) return;
+        dma_channel_initialize(DMA_CHANNEL_GIF, NULL, 0);
+        dma_channel_fast_waits(DMA_CHANNEL_GIF);
+        graph_initialize(frame.address, frame.width, frame.height,
+                         frame.psm, 0, 0);
+        initialized = 1;
+    }
+
+    q = packet->data;
+    q = draw_setup_environment(q, 0, &frame, &z);
+    q = scene_rect(q, 0, 0, 512, 448, 5, 12, 29);
+    q = scene_rect(q, 14, 14, 484, 420, 15, 36, 61);
+    q = scene_rect(q, 22, 22, 468, 70, 28, 69, 94);
+    q = scene_rect(q, 22, 22, 468, 3, 76, 210, 218);
+    q = scene_text(q, 38, 39, "ASH: INFINITE JOURNEY", 2, 240, 247, 255);
+    q = scene_text(q, 38, 112, title, 2, 255, 221, 139);
+    q = scene_rect(q, 30, 170, 452, 132, 8, 24, 45);
+    q = scene_text(q, 48, 198, line1, 1, 245, 248, 250);
+    q = scene_text(q, 48, 238, line2, 1, 190, 222, 232);
+    if (scene_type == 2) {
+        char relationship_text[40];
+        snprintf(relationship_text, sizeof(relationship_text),
+                 "LUCY STORY CHAPTER %d OF 4", clamp(lucy_relationship + 1, 1, 4));
+        q = scene_text(q, 38, 326, relationship_text, 1, 170, 224, 220);
+    } else if (scene_type == 1 && battle_victories > 0) {
+        q = scene_text(q, 38, 326, "BATTLE MEMORIES MAKE EVERY MEETING UNIQUE", 1, 170, 224, 220);
+    } else if (scene_type == 0 && friendship_achievement) {
+        q = scene_text(q, 38, 326, "FRIENDSHIP MEMORY RECORDED", 1, 170, 224, 220);
+    } else if (scene_type == 1 && brock_achievement) {
+        q = scene_text(q, 38, 326, "STORY MEMORY RECORDED", 1, 170, 224, 220);
+    } else if (scene_type == 2 && lucy_achievement) {
+        q = scene_text(q, 38, 326, "STORY MEMORY RECORDED", 1, 170, 224, 220);
+    }
+    q = scene_rect(q, 30, 366, 452, 48, 25, 61, 82);
+    q = scene_text(q, 48, 382, "SQUARE: CONTINUE", 1, 255, 255, 245);
+    q = scene_text(q, 260, 382, "TRIANGLE: EXIT", 1, 195, 222, 235);
+    q = draw_finish(q);
+    dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data,
+                            q - packet->data, 0, 0);
+    draw_wait_finish();
+    graph_wait_vsync();
 }
 
 static void draw_world(int region, int player_x, int player_z, int connected,
