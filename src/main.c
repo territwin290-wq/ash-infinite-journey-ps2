@@ -1825,7 +1825,8 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                                 const char *conversation_message,
                                 const unsigned int party_species[PARTY_CAPACITY],
                                 const unsigned int party_individual_id[PARTY_CAPACITY],
-                                const unsigned int pokemon_bond[PARTY_CAPACITY])
+                                const unsigned int pokemon_bond[PARTY_CAPACITY],
+                                int pause_open)
 {
     static framebuffer_t frame;
     static zbuffer_t z;
@@ -2519,6 +2520,21 @@ static void draw_world_graphics(int region, int player_x, int player_z,
             q = scene_text(q, 32, 367, "SQUARE: NEXT  CROSS: CHOOSE", 1,
                            226, 222, 205);
         }
+    }
+
+    /* Pause overlay shares the live world renderer so controller polling and
+       the normal graphics context remain active while the game is paused. */
+    if (pause_open) {
+        q = scene_rect(q, 42, 72, 428, 292, 3, 7, 18);
+        q = scene_rect(q, 48, 78, 416, 280, 18, 42, 67);
+        q = scene_rect(q, 54, 84, 404, 268, 7, 18, 38);
+        q = scene_rect(q, 54, 84, 404, 5, 72, 218, 224);
+        q = scene_rect(q, 54, 347, 404, 5, 232, 183, 96);
+        q = scene_text(q, 82, 112, "ASH INFINITE JOURNEY", 2, 235, 246, 255);
+        q = scene_text(q, 166, 158, "PAUSED", 4, 255, 221, 135);
+        q = scene_text(q, 92, 222, "CROSS OR START  RESUME", 2, 255, 255, 255);
+        q = scene_text(q, 112, 266, "TRIANGLE  RESUME", 2, 180, 226, 238);
+        q = scene_text(q, 106, 310, "L3 POKEDEX   L1 PARTY", 2, 117, 222, 216);
     }
 
     q = draw_finish(q);
@@ -3871,11 +3887,15 @@ int main(void)
         } else { enemy_clock = 0; dodge_ticks = 0; }
 
         if (pause_screen) {
-            draw_pause_menu();
+            draw_world_graphics(region, player_x, player_z, connected, sprinting,
+                                in_battle, player_hp, wild_hp, wild_species_id,
+                                party_count, 0, 0, 0, "", party_species,
+                                party_individual_id, pokemon_bond, 1);
         } else if (conversation_screen) {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
-                                party_count, 1, conversation_selection, conversation_target, message, party_species, party_individual_id, pokemon_bond);
+                                party_count, 1, conversation_selection, conversation_target,
+                                message, party_species, party_individual_id, pokemon_bond, 0);
         } else if (craft_screen) {
             scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\n==============================\n\n");
             scr_printf("%s Potion: 2 herbs + 1 berry\n",craft_selection==0?">":" ");
@@ -3901,7 +3921,7 @@ int main(void)
         } else {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
-                                party_count, 0, 0, 0, "", party_species, party_individual_id, pokemon_bond);
+                                party_count, 0, 0, 0, "", party_species, party_individual_id, pokemon_bond, 0);
         }
         DelayThread(16000);
     }
