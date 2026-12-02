@@ -4404,6 +4404,36 @@ int main(void)
                     changed_region = 1;
                     message = "You head south along the Kanto road.";
                 }
+                if (changed_region) {
+                    int found_arrival = 0;
+                    int depth, offset_index;
+                    int preferred_x = clamp(next_x, 8, 12);
+                    int offsets[5] = {0, -1, 1, -2, 2};
+                    int inward = next_region > region ? 1 : -1;
+                    for (depth = 0; depth < 3 && !found_arrival; ++depth) {
+                        int candidate_z = next_z + depth * inward;
+                        for (offset_index = 0; offset_index < 5; ++offset_index) {
+                            int candidate_x = preferred_x + offsets[offset_index];
+                            if (candidate_x < 0 || candidate_x >= MAP_WIDTH ||
+                                candidate_z < 0 || candidate_z >= MAP_HEIGHT)
+                                continue;
+                            if (!is_blocked(next_region, candidate_x, candidate_z) &&
+                                !wild_actor_at(next_region, candidate_x, candidate_z)) {
+                                next_x = candidate_x;
+                                next_z = candidate_z;
+                                found_arrival = 1;
+                                break;
+                            }
+                        }
+                    }
+                    if (!found_arrival) {
+                        changed_region = 0;
+                        next_region = region;
+                        next_x = player_x;
+                        next_z = player_z;
+                        message = "The route entrance is crowded. Try again in a moment.";
+                    }
+                }
                 next_x = clamp(next_x, 0, MAP_WIDTH - 1);
                 next_z = clamp(next_z, 0, MAP_HEIGHT - 1);
 
