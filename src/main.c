@@ -910,6 +910,7 @@ static int wild_actor_x[5][WILD_ACTORS_PER_REGION] = {
 static int wild_actor_z[5][WILD_ACTORS_PER_REGION] = {
     {8, 8}, {5, 5}, {11, 11}, {4, 4}, {4, 12}
 };
+static unsigned int wild_actor_pause_until[5][WILD_ACTORS_PER_REGION] = {{0u,0u},{0u,0u},{0u,0u},{0u,0u},{0u,0u}};
 
 static int wild_actor_species_for_region(int region, int actor)
 {
@@ -1046,6 +1047,24 @@ static void update_wild_actor(int region, int player_x, int player_z)
         if (!wild_actor_position_at(region, actor, &x, &z, &species)) continue;
         style = pokemon_personality_style(species, actor_ids[region][actor]);
         distance = abs(player_x - x) + abs(player_z - z);
+
+        /* A wild Pokemon may pause to watch the world or acknowledge its neighbour. */
+        if (wild_actor_pause_until[region][actor] > npc_clock) continue;
+        {
+            int other = 1 - actor;
+            int ox, oz, other_species;
+            if (wild_actor_position_at(region, other, &ox, &oz, &other_species) &&
+                abs(x - ox) + abs(z - oz) == 1 && style != 1 &&
+                ((npc_clock / 90u + (unsigned int)actor + (unsigned int)region) % 3u == 0u)) {
+                wild_actor_pause_until[region][actor] = npc_clock + 180u;
+                wild_actor_pause_until[region][other] = npc_clock + 180u;
+                continue;
+            }
+        }
+        if (((npc_clock / 90u) + (unsigned int)(actor * 3 + region * 5)) % 13u == 0u) {
+            wild_actor_pause_until[region][actor] = npc_clock + 90u;
+            continue;
+        }
 
         /* Bold Pokemon approach, shy Pokemon make room, playful ones sometimes
            approach, and stubborn ones keep their own wandering pace. */
@@ -1751,6 +1770,7 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 int rx = wx - cam_x, rz = wz - cam_z;
                 if (rx >= 0 && rx < view_cols && rz >= 0 && rz < view_rows) {
                     int px = rx * tile, py = rz * tile;
+                    int bob = (int)((npc_clock / 18u + (unsigned int)(actor * 2)) % 3u);
                     int body_r = 172, body_g = 154, body_b = 88;
                     if (species == 1) { body_r = 235; body_g = 196; body_b = 48; }
                     else if (species == 2) { body_r = 150; body_g = 128; body_b = 72; }
@@ -1760,12 +1780,28 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                     else if (species == 6) { body_r = 74; body_g = 153; body_b = 81; }
                     else if (species == 7) { body_r = 222; body_g = 177; body_b = 75; }
                     q = scene_rect(q, px + 7, py + 28, 19, 3, 48, 85, 48);
-                    q = scene_rect(q, px + 9, py + 15, 16, 13, body_r, body_g, body_b);
-                    q = scene_rect(q, px + 11, py + 8, 12, 10, body_r, body_g, body_b);
-                    q = scene_rect(q, px + 8, py + 4, 5, 9, body_r, body_g, body_b);
-                    q = scene_rect(q, px + 21, py + 4, 5, 9, body_r, body_g, body_b);
-                    q = scene_rect(q, px + 13, py + 11, 2, 2, 30, 35, 40);
-                    q = scene_rect(q, px + 20, py + 11, 2, 2, 30, 35, 40);
+                    q = scene_rect(q, px + 9, py + 15 - bob, 16, 13, body_r, body_g, body_b);
+                    q = scene_rect(q, px + 11, py + 8 - bob, 12, 10, body_r, body_g, body_b);
+                    q = scene_rect(q, px + 8, py + 4 - bob, 5, 9, body_r, body_g, body_b);
+                    q = scene_rect(q, px + 21, py + 4 - bob, 5, 9, body_r, body_g, body_b);
+                    q = scene_rect(q, px + 13, py + 11 - bob, 2, 2, 30, 35, 40);
+                    q = scene_rect(q, px + 20, py + 11 - bob, 2, 2, 30, 35, 40);
+                    /* Small species cues make idle poses feel less uniform. */
+                    if (species == 2) {
+                        int wing = (npc_clock / 12u + (unsigned int)actor) % 2u ? 2 : 0;
+                        q = scene_rect(q, px + 3, py + 16 - bob, 8, 4 + wing, 190, 158, 91);
+                        q = scene_rect(q, px + 23, py + 16 - bob, 8, 4 + wing, 190, 158, 91);
+                    } else if (species == 3) {
+                        q = scene_rect(q, px + 24, py + 22 - bob, 6, 2, 112, 72, 94);
+                        q = scene_rect(q, px + 28, py + 19 - bob, 3, 3, 112, 72, 94);
+                    } else if (species == 4) {
+                        q = scene_rect(q, px + 12, py + 1 - bob, 2, 5, 220, 190, 120);
+                        q = scene_rect(q, px + 20, py + 1 - bob, 2, 5, 220, 190, 120);
+                    } else if (species == 5) {
+                        q = scene_rect(q, px + 15, py + 1 - bob, 4, 6, 210, 72, 66);
+                    } else if (species == 6 || species == 7) {
+                        q = scene_rect(q, px + 13, py + 18 - bob, 8, 2, 235, 220, 155);
+                    }
                     if (species == 4)
                         q = scene_rect(q, px + 14, py + 25, 7, 3, 214, 201, 131);
                     else if (species == 5)
