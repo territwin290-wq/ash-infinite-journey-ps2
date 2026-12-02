@@ -1073,12 +1073,15 @@ static void update_wild_actor(int region, int player_x, int player_z)
             int activity = (style == 0 && activity_roll == 0u) ? 4 : 2;
             /* Forest residents sometimes investigate the nearby berry and mushroom patches. */
             if (region == REGION_FOREST &&
-                ((abs(x - 20) + abs(z - 9) <= 3) || (abs(x - 22) + abs(z - 6) <= 3)) &&
+                ((abs(x - 20) + abs(z - 9) <= 8) || (abs(x - 22) + abs(z - 6) <= 8)) &&
                 activity_roll >= 2u) activity = 3;
             wild_actor_activity[region][actor] = activity;
-            wild_actor_activity_until[region][actor] = npc_clock + (activity == 3 ? 180u : 90u);
-            wild_actor_pause_until[region][actor] = wild_actor_activity_until[region][actor];
-            continue;
+            wild_actor_activity_until[region][actor] = npc_clock + (activity == 3 ? 360u : 90u);
+            if (activity != 3) {
+                wild_actor_pause_until[region][actor] = wild_actor_activity_until[region][actor];
+                continue;
+            }
+            /* Investigators keep moving toward a gathering spot instead of freezing in place. */
         }
 
         /* Bold Pokemon approach, shy Pokemon make room, playful ones sometimes
@@ -1098,6 +1101,23 @@ static void update_wild_actor(int region, int player_x, int player_z)
         } else {
             choice = (int)((npc_clock / 90u + (unsigned int)region * 3u +
                             (unsigned int)actor * 2u) % 4u);
+        }
+
+        if (region == REGION_FOREST && wild_actor_activity[region][actor] == 3 &&
+            wild_actor_activity_until[region][actor] > npc_clock) {
+            int berry_distance = abs(x - 20) + abs(z - 9);
+            int mushroom_distance = abs(x - 22) + abs(z - 6);
+            int target_x = berry_distance <= mushroom_distance ? 20 : 22;
+            int target_z = berry_distance <= mushroom_distance ? 9 : 6;
+            int target_distance = berry_distance <= mushroom_distance ? berry_distance : mushroom_distance;
+            if (target_distance <= 1) {
+                wild_actor_pause_until[region][actor] = npc_clock + 180u;
+                continue;
+            }
+            if (abs(target_x - x) >= abs(target_z - z))
+                choice = target_x > x ? 0 : 2;
+            else
+                choice = target_z > z ? 1 : 3;
         }
 
         for (tries = 0; tries < 4; ++tries) {
