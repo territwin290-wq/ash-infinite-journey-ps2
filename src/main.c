@@ -4689,7 +4689,11 @@ int main(void)
                     message = "Your Pokémon needs rest. Visit the Pokémon Center.";
                 }
             }
-        } else { enemy_clock = 0; dodge_ticks = 0; }
+        } else {
+            enemy_clock = 0;
+            dodge_ticks = 0;
+            classic_enemy_pending = 0;
+        }
 
         if (pause_screen) {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
