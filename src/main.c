@@ -4699,7 +4699,7 @@ int main(void)
             draw_achievement_archive(achievement_mask, achievement_save_available, brock_comedy_count);
         } else if (scene_active) {
             draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, battle_victories);
-        } else if (in_battle && battle_style == 0) {
+        } else if (in_battle) {
             draw_classic_battle((int)party_species[0], player_hp,
                                 wild_species_id, wild_hp, classic_menu_selection);
         } else {
