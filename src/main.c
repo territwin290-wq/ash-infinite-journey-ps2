@@ -3521,6 +3521,18 @@ int main(void)
     }
     }
 
+    /* The title screen consumes the confirm press. Seed the gameplay edge
+       detector with the last title-screen pad state so START/CROSS cannot
+       be interpreted a second time as Pause or an overworld action. */
+    {
+        struct padButtonStatus handoff_buttons;
+        if (padGetState(0, 0) == PAD_STATE_STABLE &&
+            padRead(0, 0, &handoff_buttons) > 0)
+            previous_buttons = handoff_buttons.btns;
+        else
+            previous_buttons = 0xFFFF;
+    }
+
     for (;;) {
         int state = padGetState(0, 0);
         int sprinting = sprint_toggle;
