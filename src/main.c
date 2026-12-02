@@ -3438,6 +3438,61 @@ int main(void)
     /* Go directly to the title menu after the intro. This avoids a second,
      * controller-gated story page that can look like a frozen startup screen. */
 
+    /* Standalone title prompt, before New Journey / Continue / Options. */
+    {
+        int prompt_drawn = 0;
+        int prompt_armed = 0;
+        unsigned short prompt_previous = 0xFFFF;
+        for (;;) {
+            int state = padGetState(0, 0);
+            if (!prompt_drawn) {
+                scr_clear();
+                scr_printf("\n\n");
+                scr_printf("          P O K E M O N\n");
+                scr_printf("     ============================\n");
+                scr_printf("          ASH: INFINITE JOURNEY\n\n");
+                scr_printf("             .-=====-.\n");
+                scr_printf("           .'  _____  '.\n");
+                scr_printf("          /   /     \\   \\\n");
+                scr_printf("         |   |       |   |\n");
+                scr_printf("         |---|-------|---|\n");
+                scr_printf("         |   |       |   |\n");
+                scr_printf("          \\   \\_____/   /\n");
+                scr_printf("           '.         .'\n");
+                scr_printf("             '-=====-'\n\n");
+                scr_printf("       Pikachu and friends await...\n\n");
+                scr_printf("\n\n");
+                scr_printf("          PRESS START\n");
+                scr_printf("       CROSS: Continue\n");
+                scr_printf("\n\n");
+                scr_printf("       Created by TJ Northeast\n");
+                scr_printf("          PS2 FAN TEST EDITION\n");
+                prompt_drawn = 1;
+            }
+            if (state == PAD_STATE_FINDCTP1) {
+                padSetMainMode(0, 0, PAD_MMODE_DUALSHOCK, PAD_MMODE_LOCK);
+            } else if (state == PAD_STATE_STABLE) {
+                struct padButtonStatus buttons;
+                if (padRead(0, 0, &buttons) > 0) {
+                    const unsigned short prompt_buttons = PAD_START | PAD_CROSS;
+                    if (!prompt_armed) {
+                        if ((buttons.btns & prompt_buttons) == prompt_buttons) {
+                            prompt_armed = 1;
+                            prompt_previous = buttons.btns;
+                        }
+                    } else {
+                        int confirm =
+                            (!(buttons.btns & PAD_START) && (prompt_previous & PAD_START)) ||
+                            (!(buttons.btns & PAD_CROSS) && (prompt_previous & PAD_CROSS));
+                        prompt_previous = buttons.btns;
+                        if (confirm) break;
+                    }
+                }
+            }
+            DelayThread(16000);
+        }
+    }
+
     /* Title input is armed only after the intro's skip/confirm buttons
        have been released. This prevents the intro skip press from choosing
        the first title option automatically. */
