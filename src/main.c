@@ -4518,7 +4518,7 @@ int main(void)
                             wild_species_id = route2_trainer_wins == 0 ? 3 : (route2_trainer_wins == 1 ? 5 : 3);
                         wild_hp = pokemon_max_hp(wild_species_id);
                         dex_seen |= 1u << (wild_species_id - 1);
-                        save_dex(dex_model, dex_seen, dex_caught);
+                        /* Defer memory-card writes until outside the encounter transition. */
                         if (trainer_id == 1)
                             message = route1_trainer_wins == 0 ?
                                 "Route 1: The eager bird-catcher smiles. Let us see how you handle my Pidgey!" :
@@ -4573,7 +4573,7 @@ int main(void)
                         }
                         wild_hp = pokemon_max_hp(wild_species_id);
                         dex_seen |= 1u << (wild_species_id - 1);
-                        save_dex(dex_model, dex_seen, dex_caught);
+                        /* Do not perform synchronous memory-card I/O while opening battle. */
                         message = "A wild Pokemon appeared! SQUARE: attack, CIRCLE: capture, TRIANGLE: flee.";
                         }
                     } else {
@@ -4596,7 +4596,7 @@ int main(void)
                     wild_poisoned = 0;
                     wild_hp = pokemon_max_hp(wild_species_id);
                     dex_seen |= 1u << (wild_species_id - 1);
-                    save_dex(dex_model, dex_seen, dex_caught);
+                    /* Battle entry must stay free of synchronous memory-card writes. */
                     classic_menu_selection = 0;
                     message = "A wild Pokemon appeared! Choose FIGHT, then press SQUARE or CROSS to attack.";
                 }
