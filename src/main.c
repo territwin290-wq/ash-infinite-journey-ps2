@@ -1826,7 +1826,9 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                                 const unsigned int party_species[PARTY_CAPACITY],
                                 const unsigned int party_individual_id[PARTY_CAPACITY],
                                 const unsigned int pokemon_bond[PARTY_CAPACITY],
-                                int pause_open)
+                                int pause_open, int dex_open, int dex_selection,
+                                unsigned int dex_seen, unsigned int dex_caught,
+                                int party_open, int party_selection, int capture_balls)
 {
     static framebuffer_t frame;
     static zbuffer_t z;
@@ -2522,19 +2524,84 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         }
     }
 
-    /* Pause overlay shares the live world renderer so controller polling and
-       the normal graphics context remain active while the game is paused. */
+    /* Menu overlays stay inside the live world renderer. */
+    if (pause_open || dex_open || party_open) {
+        int panel_y = (dex_open || party_open) ? 38 : 72;
+        int panel_h = (dex_open || party_open) ? 372 : 292;
+        q = scene_rect(q, 26, panel_y, 460, panel_h, 3, 7, 18);
+        q = scene_rect(q, 32, panel_y + 6, 448, panel_h - 12, 18, 42, 67);
+        q = scene_rect(q, 38, panel_y + 12, 436, panel_h - 24, 7, 18, 38);
+        q = scene_rect(q, 38, panel_y + 12, 436, 5, 72, 218, 224);
+        q = scene_rect(q, 38, panel_y + panel_h - 17, 436, 5, 232, 183, 96);
+    }
     if (pause_open) {
-        q = scene_rect(q, 42, 72, 428, 292, 3, 7, 18);
-        q = scene_rect(q, 48, 78, 416, 280, 18, 42, 67);
-        q = scene_rect(q, 54, 84, 404, 268, 7, 18, 38);
-        q = scene_rect(q, 54, 84, 404, 5, 72, 218, 224);
-        q = scene_rect(q, 54, 347, 404, 5, 232, 183, 96);
         q = scene_text(q, 82, 112, "ASH INFINITE JOURNEY", 2, 235, 246, 255);
         q = scene_text(q, 166, 158, "PAUSED", 4, 255, 221, 135);
         q = scene_text(q, 92, 222, "CROSS OR START  RESUME", 2, 255, 255, 255);
         q = scene_text(q, 112, 266, "TRIANGLE  RESUME", 2, 180, 226, 238);
         q = scene_text(q, 106, 310, "L3 POKEDEX   L1 PARTY", 2, 117, 222, 216);
+    } else if (dex_open) {
+        static const int order[7] = {4, 6, 5, 7, 2, 3, 1};
+        int registered = 0, caught_count = 0, i;
+        char line[59];
+        int selected_species = order[dex_selection % 7];
+        q = scene_text(q, 72, 66, "KANTO REGIONAL POKEDEX", 2, 235, 246, 255);
+        q = scene_text(q, 72, 92, "FIRST JOURNEY DATA", 1, 117, 222, 216);
+        for (i = 0; i < 7; ++i) {
+            int species = order[i];
+            unsigned int bit = 1u << (species - 1);
+            const char *status = (dex_caught & bit) ? "CAUGHT" : ((dex_seen & bit) ? "SEEN" : "UNKNOWN");
+            if (dex_seen & bit) registered++;
+            if (dex_caught & bit) caught_count++;
+            if (i == dex_selection) {
+                q = scene_rect(q, 58, 116 + i * 27, 398, 23, 42, 68, 91);
+                q = scene_rect(q, 58, 116 + i * 27, 3, 23, 255, 220, 135);
+            }
+            snprintf(line, sizeof(line), "#%03d  %-10s  %s", dex_number(species),
+                     (dex_seen & bit) ? dex_name(species) : "----------", status);
+            q = scene_text(q, 72, 123 + i * 27, line, 1,
+                           i == dex_selection ? 255 : 205,
+                           i == dex_selection ? 242 : 224,
+                           i == dex_selection ? 190 : 216);
+        }
+        q = scene_text(q, 72, 321, "ENTRY DETAILS", 1, 255, 221, 135);
+        if (dex_seen & (1u << (selected_species - 1))) {
+            snprintf(line, sizeof(line), "#%03d  %s", dex_number(selected_species), dex_name(selected_species));
+            q = scene_text(q, 72, 341, line, 1, 235, 246, 255);
+            snprintf(line, sizeof(line), "TYPE: %s", dex_type(selected_species));
+            q = scene_text(q, 72, 357, line, 1, 180, 226, 238);
+        } else {
+            q = scene_text(q, 72, 341, "DATA NOT YET RECORDED", 1, 205, 224, 216);
+        }
+        snprintf(line, sizeof(line), "RECORDED %d/7   CAUGHT %d/7", registered, caught_count);
+        q = scene_text(q, 280, 92, line, 1, 255, 221, 135);
+        q = scene_text(q, 72, 384, "SQUARE NEXT ENTRY   TRIANGLE OR L3 CLOSE", 1, 220, 232, 238);
+    } else if (party_open) {
+        int i;
+        char line[59];
+        q = scene_text(q, 72, 66, "POKEMON PARTY", 2, 235, 246, 255);
+        q = scene_text(q, 72, 92, "CHOOSE A PARTNER TO LEAD THE JOURNEY", 1, 117, 222, 216);
+        if (party_count <= 0) {
+            q = scene_text(q, 92, 174, "YOUR PARTY IS EMPTY", 2, 255, 221, 135);
+            q = scene_text(q, 92, 208, "MEET AND BEFRIEND WILD POKEMON", 1, 220, 232, 238);
+        }
+        for (i = 0; i < party_count && i < PARTY_CAPACITY; ++i) {
+            if (i == party_selection) {
+                q = scene_rect(q, 58, 122 + i * 34, 398, 29, 42, 68, 91);
+                q = scene_rect(q, 58, 122 + i * 34, 3, 29, 255, 220, 135);
+            }
+            snprintf(line, sizeof(line), "%d. %-10s %s", i + 1,
+                     pokemon_name((int)party_species[i]), i == 0 ? "LEAD" : "");
+            q = scene_text(q, 72, 127 + i * 34, line, 1,
+                           i == party_selection ? 255 : 205,
+                           i == party_selection ? 242 : 224,
+                           i == party_selection ? 190 : 216);
+            snprintf(line, sizeof(line), "PERSONALITY: %s", pokemon_temperament((int)party_species[i], party_individual_id[i]));
+            q = scene_text(q, 92, 141 + i * 34, line, 1, 180, 226, 238);
+        }
+        snprintf(line, sizeof(line), "CAPSULES: %d   TEAM: %d/%d", capture_balls, party_count, PARTY_CAPACITY);
+        q = scene_text(q, 72, 342, line, 1, 255, 221, 135);
+        q = scene_text(q, 72, 384, "SQUARE NEXT   CIRCLE MAKE LEAD   TRIANGLE CLOSE", 1, 220, 232, 238);
     }
 
     q = draw_finish(q);
@@ -3890,12 +3957,12 @@ int main(void)
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
                                 party_count, 0, 0, 0, "", party_species,
-                                party_individual_id, pokemon_bond, 1);
+                                party_individual_id, pokemon_bond, 1, 0, 0, 0, 0, 0, 0, capture_balls);
         } else if (conversation_screen) {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
                                 party_count, 1, conversation_selection, conversation_target,
-                                message, party_species, party_individual_id, pokemon_bond, 0);
+                                message, party_species, party_individual_id, pokemon_bond, 0, 0, 0, 0, 0, 0, 0, capture_balls);
         } else if (craft_screen) {
             scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\n==============================\n\n");
             scr_printf("%s Potion: 2 herbs + 1 berry\n",craft_selection==0?">":" ");
@@ -3909,9 +3976,17 @@ int main(void)
         } else if (shop_screen) {
             draw_shop(shop_selection, money, capture_balls, potions, antidotes, food_packs, hygiene_kits, home_crates);
         } else if (dex_screen) {
-            draw_pokedex(dex_model, dex_seen, dex_caught, dex_selection);
+            draw_world_graphics(region, player_x, player_z, connected, sprinting,
+                                in_battle, player_hp, wild_hp, wild_species_id,
+                                party_count, 0, 0, 0, "", party_species,
+                                party_individual_id, pokemon_bond, 0,
+                                1, dex_selection, dex_seen, dex_caught, 0, 0, capture_balls);
         } else if (party_screen) {
-            draw_party_screen(party_count, party_species, party_individual_id, party_selection, capture_balls);
+            draw_world_graphics(region, player_x, player_z, connected, sprinting,
+                                in_battle, player_hp, wild_hp, wild_species_id,
+                                party_count, 0, 0, 0, "", party_species,
+                                party_individual_id, pokemon_bond, 0,
+                                0, 0, 0, 0, 1, party_selection, capture_balls);
         } else if (achievement_room) {
             draw_achievement_room(achievement_mask, room_selection, brock_comedy_count);
         } else if (achievement_screen) {
@@ -3921,7 +3996,7 @@ int main(void)
         } else {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
-                                party_count, 0, 0, 0, "", party_species, party_individual_id, pokemon_bond, 0);
+                                party_count, 0, 0, 0, "", party_species, party_individual_id, pokemon_bond, 0, 0, 0, 0, 0, 0, 0, capture_balls);
         }
         DelayThread(16000);
     }
