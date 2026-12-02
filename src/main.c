@@ -996,9 +996,46 @@ static void update_wild_actor(int region, int player_x, int player_z)
 {
     static const int dx[4] = {1, 0, -1, 0};
     static const int dz[4] = {0, 1, 0, -1};
-    int x, z, species, choice, tries;
+    /* Stable individual IDs give the roaming residents distinct temperaments. */
+    static const unsigned int actor_ids[5] = {6u, 0u, 0u, 0u, 3u};
+    int x, z, species, choice, tries, style, distance;
+    int away_x = 0, away_z = 0;
     if (npc_clock % 90u != 0u ||
         !wild_actor_position(region, &x, &z, &species)) return;
+
+    style = pokemon_personality_style(species, actor_ids[region]);
+    distance = abs(player_x - x) + abs(player_z - z);
+
+    /* Bold Pokemon approach, shy Pokemon make room, playful ones sometimes
+       approach, and stubborn ones keep their own wandering pace. */
+    if (distance <= 4 && distance > 1 && (style == 1 || style == 2 ||
+        (style == 0 && ((npc_clock / 90u) % 2u == 0u)))) {
+        if (style == 1) {
+            away_x = (x > player_x) ? 1 : ((x < player_x) ? -1 : 0);
+            away_z = (z > player_z) ? 1 : ((z < player_z) ? -1 : 0);
+        } else {
+            away_x = (x > player_x) ? -1 : ((x < player_x) ? 1 : 0);
+            away_z = (z > player_z) ? -1 : ((z < player_z) ? 1 : 0);
+        }
+        /* Try the axis with the larger separation first. */
+        choice = abs(player_x - x) >= abs(player_z - z) ?
+            (away_x > 0 ? 0 : (away_x < 0 ? 2 : (away_z > 0 ? 1 : 3))) :
+            (away_z > 0 ? 1 : (away_z < 0 ? 3 : (away_x > 0 ? 0 : 2)));
+        for (tries = 0; tries < 4; ++tries) {
+            int dir = (choice + tries) % 4;
+            int nx = x + dx[dir], nz = z + dz[dir];
+            char tile = world_tile(region, nx, nz);
+            if ((tile == '.' || tile == 'g') &&
+                !is_blocked(region, nx, nz) &&
+                !(nx == player_x && nz == player_z)) {
+                wild_actor_x[region] = nx;
+                wild_actor_z[region] = nz;
+                return;
+            }
+        }
+        return;
+    }
+
     choice = (int)((npc_clock / 90u + (unsigned int)region * 3u) % 4u);
     for (tries = 0; tries < 4; ++tries) {
         int dir = (choice + tries) % 4;
@@ -3071,7 +3108,18 @@ int main(void)
                         conversation_screen = 1;
                         conversation_target = 2;
                         conversation_selection = 0;
-                        message = "A roaming wild Pokemon notices you. Speak gently, offer a berry, or give it space.";
+                        {
+                            static const unsigned int actor_ids[5] = {6u, 0u, 0u, 0u, 3u};
+                            int style = pokemon_personality_style(actor_species, actor_ids[region]);
+                            if (style == 0)
+                                message = "A playful wild Pokemon bounces closer, curious about you. Speak gently or offer a berry.";
+                            else if (style == 1)
+                                message = "A shy wild Pokemon watches from a cautious distance. Move gently and let it choose.";
+                            else if (style == 2)
+                                message = "A bold wild Pokemon holds its ground and studies you. It seems interested in your challenge.";
+                            else
+                                message = "A stubborn wild Pokemon pauses its wandering, sizing you up in its own time.";
+                        }
                     } else if (resident >= 0) {
                         conversation_screen = 1;
                         conversation_target = 0;
