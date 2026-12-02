@@ -901,6 +901,33 @@ static int npc_player_x = -1;
 static int npc_player_z = -1;
 static int npc_player_region = -1;
 
+/* One living overworld wild Pokemon per Kanto area. Positions are world tiles. */
+static int wild_actor_x[5] = {3, 4, 18, 3, 4};
+static int wild_actor_z[5] = {8, 5, 11, 4, 4};
+static const int wild_actor_species[5] = {2, 3, 2, 5, 4};
+
+static int wild_actor_position(int region, int *x, int *z, int *species)
+{
+    if (region < REGION_PALLET || region > REGION_FOREST) return 0;
+    *x = wild_actor_x[region];
+    *z = wild_actor_z[region];
+    *species = wild_actor_species[region];
+    return 1;
+}
+
+static int wild_actor_at(int region, int x, int z)
+{
+    int ax, az, species;
+    return wild_actor_position(region, &ax, &az, &species) && ax == x && az == z;
+}
+
+static int wild_actor_adjacent(int region, int x, int z)
+{
+    int ax, az, species;
+    return wild_actor_position(region, &ax, &az, &species) &&
+        abs(x - ax) + abs(z - az) == 1;
+}
+
 /* Shared patrol positions: drawing, collision and interaction all use these. */
 static int town_npc_position(int region, int index, int *x, int *z)
 {
@@ -963,6 +990,28 @@ static int is_blocked(int region, int x, int z)
     return tile == 'C' || tile == 'P' || tile == 'H' || tile == 'N' ||
            tile == 'M' || tile == 'G' || tile == 'B' || tile == 'I' ||
            tile == 'T' || tile == '~' || tile == 'b' || town_npc_at(region, x, z) >= 0;
+}
+
+static void update_wild_actor(int region, int player_x, int player_z)
+{
+    static const int dx[4] = {1, 0, -1, 0};
+    static const int dz[4] = {0, 1, 0, -1};
+    int x, z, species, choice, tries;
+    if (npc_clock % 90u != 0u ||
+        !wild_actor_position(region, &x, &z, &species)) return;
+    choice = (int)((npc_clock / 90u + (unsigned int)region * 3u) % 4u);
+    for (tries = 0; tries < 4; ++tries) {
+        int dir = (choice + tries) % 4;
+        int nx = x + dx[dir], nz = z + dz[dir];
+        char tile = world_tile(region, nx, nz);
+        if ((tile == '.' || tile == 'g') &&
+            !is_blocked(region, nx, nz) &&
+            !(nx == player_x && nz == player_z)) {
+            wild_actor_x[region] = nx;
+            wild_actor_z[region] = nz;
+            return;
+        }
+    }
 }
 
 static const char *nearby_landmark(int region, int player_x, int player_z)
@@ -1602,17 +1651,6 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 if (region == REGION_FOREST &&
                     ((wx * 13 + wz * 7 + animation_tick / 5) % 41 == 0))
                     q = scene_rect(q, sx + 22, sy + 7, 2, 2, 245, 226, 139);
-                if ((wx * 3 + wz * 5 + region) % 17 == 0) {
-                    int tint = (wx + wz) % 2;
-                    q = scene_rect(q, sx + 9, sy + 17, 13, 10,
-                                   tint ? 224 : 164, tint ? 176 : 194, 76);
-                    q = scene_rect(q, sx + 10, sy + 12, 4, 7,
-                                   tint ? 224 : 164, tint ? 176 : 194, 76);
-                    q = scene_rect(q, sx + 17, sy + 12, 4, 7,
-                                   tint ? 224 : 164, tint ? 176 : 194, 76);
-                    q = scene_rect(q, sx + 11, sy + 20, 2, 2, 35, 42, 45);
-                    q = scene_rect(q, sx + 18, sy + 20, 2, 2, 35, 42, 45);
-                }
             }
             if (t == 'b') {
                 /* Berry bush: dark leaves with bright fruit clusters. */
@@ -1633,6 +1671,29 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 q = scene_rect(q, sx + 23, sy + 17, 4, 8, 224, 174, 128);
                 q = scene_rect(q, sx + 10, sy + 24, 6, 6, 48, 49, 58);
                 q = scene_rect(q, sx + 19, sy + 24, 6, 6, 48, 49, 58);
+            }
+        }
+    }
+
+    /* Draw the actual roaming wild Pokemon, using the same tile as collision. */
+    if (!in_battle) {
+        int wx, wz, species;
+        if (wild_actor_position(region, &wx, &wz, &species)) {
+            int rx = wx - cam_x, rz = wz - cam_z;
+            if (rx >= 0 && rx < view_cols && rz >= 0 && rz < view_rows) {
+                int px = rx * tile, py = rz * tile;
+                int body_r = species == 2 ? 150 : (species == 3 ? 156 : 172);
+                int body_g = species == 2 ? 128 : (species == 3 ? 94 : 154);
+                int body_b = species == 2 ? 72 : (species == 3 ? 62 : 88);
+                q = scene_rect(q, px + 7, py + 28, 19, 3, 48, 85, 48);
+                q = scene_rect(q, px + 9, py + 15, 16, 13, body_r, body_g, body_b);
+                q = scene_rect(q, px + 11, py + 8, 12, 10, body_r, body_g, body_b);
+                q = scene_rect(q, px + 8, py + 4, 5, 9, body_r, body_g, body_b);
+                q = scene_rect(q, px + 21, py + 4, 5, 9, body_r, body_g, body_b);
+                q = scene_rect(q, px + 13, py + 11, 2, 2, 30, 35, 40);
+                q = scene_rect(q, px + 20, py + 11, 2, 2, 30, 35, 40);
+                if (species == 4 || species == 5)
+                    q = scene_rect(q, px + 14, py + 25, 7, 3, 202, 188, 132);
             }
         }
     }
@@ -2377,7 +2438,10 @@ int main(void)
             npc_player_z = player_z;
             npc_player_region = region;
             /* Freeze resident patrol phases while a conversation is open. */
-            if (!conversation_screen) npc_clock++;
+            if (!conversation_screen) {
+                npc_clock++;
+                update_wild_actor(region, player_x, player_z);
+            }
             if (padRead(0, 0, &buttons) > 0) {
                 unsigned short pressed = buttons.btns;
                 int step = 1;
@@ -2952,7 +3016,8 @@ int main(void)
                 next_x = clamp(next_x, 0, MAP_WIDTH - 1);
                 next_z = clamp(next_z, 0, MAP_HEIGHT - 1);
 
-                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(region, next_x, next_z)) {
+                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(region, next_x, next_z) &&
+                    !wild_actor_at(region, next_x, next_z)) {
                     player_x = next_x;
                     player_z = next_z;
                     /* Refresh resident avoidance immediately so the same frame's
@@ -2997,8 +3062,17 @@ int main(void)
                 }
 
                 if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
+                    int wild_nearby = wild_actor_adjacent(region, player_x, player_z);
                     int resident = town_npc_adjacent(region, player_x, player_z);
-                    if (resident >= 0) {
+                    if (wild_nearby) {
+                        int actor_x, actor_z, actor_species;
+                        wild_actor_position(region, &actor_x, &actor_z, &actor_species);
+                        wild_species_id = actor_species;
+                        conversation_screen = 1;
+                        conversation_target = 2;
+                        conversation_selection = 0;
+                        message = "A roaming wild Pokemon notices you. Speak gently, offer a berry, or give it space.";
+                    } else if (resident >= 0) {
                         conversation_screen = 1;
                         conversation_target = 0;
                         conversation_selection = 0;
