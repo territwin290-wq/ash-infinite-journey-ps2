@@ -2819,7 +2819,7 @@ static void draw_quantum_boot_animation(void)
         initialized = 1;
     }
 
-    /* Cinematic identity sequence: star birth, aurora, winged infinity, logo. */
+    /* Cinematic identity sequence: Big Bang, branching multiverse, winged infinity, logo. */
     for (tick = 0; tick < 600; ++tick) {
         anim_tick = tick / 2;
         qword_t *q = packet->data;
@@ -2848,51 +2848,76 @@ static void draw_quantum_boot_animation(void)
             q = scene_text(q, 174, 310, "A NEW WORLD IS FORMING", 1,
                            170, 220, 245);
         } else {
-            /* Aurora geometry: a luminous square resolves into a triangle,
-               then its inner construction lines appear one by one. */
+            /* Branching multiverse: each orb represents a different outcome. */
             {
-                int build = tick < 210 ? 0 : (tick < 270 ? tick - 210 : 60);
-                int left = 166, right = 346, top = 88, bottom = 268;
-                int edge;
-                int cyan = 150 + pulse * 3;
-                if (build < 35) {
-                    int inset = build * 2;
-                    q = scene_rect(q, left, top, right-left, 4, 35, cyan, 225);
-                    q = scene_rect(q, left, bottom-4, right-left, 4, 35, cyan, 225);
-                    q = scene_rect(q, left, top, 4, bottom-top, 35, cyan, 225);
-                    q = scene_rect(q, right-4, top, 4, bottom-top, 35, cyan, 225);
-                    if (inset > 0) {
-                        q = scene_rect(q, left+inset, top+inset, right-left-2*inset, 2,
-                                       65, 145, 205);
+                static const short ux[10] = {
+                    256, 174, 338, 256, 130, 218, 294, 382, 210, 302
+                };
+                static const short uy[10] = {
+                    208, 132, 132, 300, 218, 218, 218, 218, 350, 350
+                };
+                static const short ur[10] = { 19, 25, 25, 25, 15, 15, 15, 15, 13, 13 };
+                static const unsigned char cr[10] = {
+                    170, 70, 110, 130, 70, 120, 155, 95, 120, 80
+                };
+                static const unsigned char cg[10] = {
+                    220, 155, 105, 185, 185, 115, 175, 155, 125, 190
+                };
+                static const unsigned char cb[10] = {
+                    255, 245, 235, 255, 255, 245, 255, 245, 255, 255
+                };
+                int node, row, branch;
+                int visible = phase == 1 ? 4 + (tick - 120) / 30 :
+                              (phase == 2 ? 10 : 10);
+                if (visible > 10) visible = 10;
+
+                /* Branching light paths show choices splitting into outcomes. */
+                for (branch = 1; branch < visible; ++branch) {
+                    int parent = branch < 4 ? 0 : 1 + ((branch - 4) / 2);
+                    int x0 = ux[parent], y0 = uy[parent];
+                    int x1 = ux[branch], y1 = uy[branch];
+                    int step;
+                    for (step = 0; step <= 12; ++step) {
+                        int px = x0 + (x1 - x0) * step / 12;
+                        int py = y0 + (y1 - y0) * step / 12;
+                        q = scene_rect(q, px-1, py-1, 3, 3,
+                                       65, 145 + pulse * 3, 210);
                     }
-                } else {
-                    /* Triangle edges are drawn as short luminous stair-step strokes. */
-                    for (edge = 0; edge < 45; ++edge) {
-                        int x1 = left + edge * 2;
-                        int y1 = bottom - edge * 4;
-                        int x2 = right - edge * 2;
-                        int y2 = bottom - edge * 4;
-                        if (edge < 45) {
-                            q = scene_rect(q, x1, y1, 4, 4, 38, cyan, 235);
-                            q = scene_rect(q, x2, y1, 4, 4, 38, cyan, 235);
-                        }
-                    }
-                    q = scene_rect(q, left, bottom, right-left, 4, 38, cyan, 235);
-                    /* Inner lines illuminate progressively from the base upward. */
-                    for (edge = 0; edge < 6; ++edge) {
-                        if (build >= 35 + edge * 4) {
-                            int yy = 238 - edge * 25;
-                            int half = 18 + edge * 13;
-                            q = scene_rect(q, 256-half, yy, half*2, 2,
-                                           65, 175 + edge*8, 225);
-                        }
-                    }
-                    q = scene_rect(q, 254, 105, 4, 145, 70, 180, 235);
                 }
+
+                /* Draw each universe as a tiny world inside a glowing sphere. */
+                for (node = 0; node < visible; ++node) {
+                    int radius = ur[node];
+                    int reveal = phase == 1 && node > 3 ?
+                                 (tick - 120 - (node - 3) * 30) / 2 : radius;
+                    if (reveal < 3) continue;
+                    if (reveal > radius) reveal = radius;
+                    for (row = -reveal; row <= reveal; ++row) {
+                        int half = reveal - (row < 0 ? -row : row);
+                        int yy = uy[node] + row;
+                        q = scene_rect(q, ux[node]-half, yy, half*2+1, 2,
+                                       cr[node]/3, cg[node]/3, cb[node]/3);
+                    }
+                    /* Bright planetary core and tiny star systems inside each orb. */
+                    q = scene_rect(q, ux[node]-2, uy[node]-2, 5, 5,
+                                   225, 240, 255);
+                    q = scene_rect(q, ux[node]-reveal/2, uy[node]-reveal/3,
+                                   3, 3, cr[node], cg[node], cb[node]);
+                    q = scene_rect(q, ux[node]+reveal/3, uy[node]+reveal/3,
+                                   2, 2, 245, 235, 190);
+                    q = scene_rect(q, ux[node]-reveal-2, uy[node]-reveal-2,
+                                   4, 4, cr[node], cg[node], cb[node]);
+                }
+                if (phase == 1)
+                    q = scene_text(q, 155, 390, "ONE CHOICE. MANY POSSIBLE WORLDS.", 1,
+                                   165, 220, 245);
+                else
+                    q = scene_text(q, 183, 390, "THE MULTIVERSE", 1,
+                                   185, 225, 255);
             }
         }
 
-        if (phase >= 1) {
+        if (phase >= 3) {
             int wing_inset = tick < 300 ? (300 - tick) / 5 : 0;
             int wing_y = 175 + ((anim_tick % 20 < 10) ? 0 : 1);
             /* Left and right wings unfold from the centre. */
