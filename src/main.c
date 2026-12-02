@@ -1566,6 +1566,25 @@ static void draw_story_scene(int scene_type, int scene_step,
         "Every journey leaves memories behind.",
         "This moment is now part of your story."
     };
+    static const char *spearow_title[5] = {
+        "THE ROAD TO VIRIDIAN", "A SHARP CRY FROM THE SKY",
+        "PIKACHU IS IN DANGER", "ASH WILL NOT LEAVE A FRIEND",
+        "THE FIRST TEST OF THEIR BOND"
+    };
+    static const char *spearow_a[5] = {
+        "Ash and Pikachu reach Route 1 together.",
+        "A wild Spearow dives toward the pair.",
+        "Pikachu is hurt and the flock closes in.",
+        "Ash stands between Pikachu and danger.",
+        "A powerful spark answers Ash's courage."
+    };
+    static const char *spearow_b[5] = {
+        "The path ahead leads toward Viridian City.",
+        "The angry bird will not back away.",
+        "Ash calls for Pikachu to keep going.",
+        "Their journey matters more than fear.",
+        "A friendship begins under a storm of wings."
+    };
     const char *title;
     const char *line1;
     const char *line2;
@@ -1575,6 +1594,10 @@ static void draw_story_scene(int scene_type, int scene_step,
         title = opening_title[clamp(scene_step, 0, 4)];
         line1 = opening_a[clamp(scene_step, 0, 4)];
         line2 = opening_b[clamp(scene_step, 0, 4)];
+    } else if (scene_type == 4) {
+        title = spearow_title[clamp(scene_step, 0, 4)];
+        line1 = spearow_a[clamp(scene_step, 0, 4)];
+        line2 = spearow_b[clamp(scene_step, 0, 4)];
     } else if (scene_type == 0) {
         title = friend_title[clamp(scene_step, 0, 4)];
         line1 = friend_a[clamp(scene_step, 0, 4)];
@@ -3334,6 +3357,7 @@ int main(void)
     int scene_active = 0;
     int scene_step = 0;
     int scene_type = 0;
+    int spearow_story_seen = 0;
     int title_frame = 0;
     int title_selection = 0;
     int title_options = 0;
@@ -3416,6 +3440,9 @@ int main(void)
     scr_printf("BOOT CHECK 6: POKEDEX READ\\n");
     if (!load_world(&region, &player_x, &player_z))
         save_world(region, player_x, player_z);
+    /* A saved position beyond Pallet Town means this first-entry story has
+       already been reached in an earlier session. */
+    spearow_story_seen = region >= REGION_ROUTE1;
     scr_printf("BOOT CHECK 7: WORLD DATA READ\\n");
     if (!load_shop(&money, &potions, &antidotes, &food_packs, &hygiene_kits, &home_crates, &berries, &herbs, &fiber, &wood, &mushrooms, &ore)) {
         money = 3000;
@@ -3983,6 +4010,8 @@ int main(void)
                                 battle_escapes);
                             if (scene_type == 3) {
                                 message = "Chapter 1 begins. Follow the Pallet Town road and meet your first neighbours.";
+                            } else if (scene_type == 4) {
+                                message = "Spearow has been spotted on Route 1. Stay close to Pikachu and prepare for trouble.";
                             } else {
                                 message = save_available ?
                                     "Story memory saved to the memory card." :
@@ -4258,6 +4287,12 @@ int main(void)
                             message = "Area checkpoint saved.";
                         else
                             message = "Area changed, but the memory-card checkpoint could not be written.";
+                        if (region == REGION_ROUTE1 && !spearow_story_seen) {
+                            scene_active = 1;
+                            scene_step = 0;
+                            scene_type = 4;
+                            spearow_story_seen = 1;
+                        }
                     }
                     if (world_tile(region, player_x, player_z) == 'g')
                         message = "The grass rustles around you. Press CIRCLE to investigate.";
