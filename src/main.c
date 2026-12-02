@@ -901,12 +901,17 @@ static int npc_player_x = -1;
 static int npc_player_z = -1;
 static int npc_player_region = -1;
 
-/* One living overworld wild Pokemon per Kanto area. Positions are world tiles.
-   Species rotate slowly from habitat-appropriate local populations. */
-static int wild_actor_x[5] = {3, 4, 18, 3, 4};
-static int wild_actor_z[5] = {8, 5, 11, 4, 4};
+/* Two living overworld wild Pokemon per Kanto area. Positions are world tiles.
+   Each actor has an independent identity, habitat species and temperament. */
+#define WILD_ACTORS_PER_REGION 2
+static int wild_actor_x[5][WILD_ACTORS_PER_REGION] = {
+    {3, 25}, {4, 25}, {18, 25}, {3, 26}, {4, 22}
+};
+static int wild_actor_z[5][WILD_ACTORS_PER_REGION] = {
+    {8, 8}, {5, 5}, {11, 11}, {4, 4}, {4, 12}
+};
 
-static int wild_actor_species_for_region(int region)
+static int wild_actor_species_for_region(int region, int actor)
 {
     static const int pallet_species[2] = {2, 3};
     static const int route1_species[2] = {2, 3};
@@ -915,38 +920,50 @@ static int wild_actor_species_for_region(int region)
     static const int forest_species[4] = {4, 5, 6, 7};
     unsigned int cycle = npc_clock / 10800u;
     switch (region) {
-    case REGION_PALLET: return pallet_species[cycle % 2u];
-    case REGION_ROUTE1: return route1_species[cycle % 2u];
-    case REGION_VIRIDIAN: return viridian_species[(cycle + 1u) % 2u];
-    case REGION_ROUTE2: return route2_species[cycle % 2u];
+    case REGION_PALLET: return (actor == 0 ? pallet_species[cycle % 2u] : pallet_species[(cycle + 1u) % 2u]);
+    case REGION_ROUTE1: return (actor == 0 ? route1_species[cycle % 2u] : route1_species[(cycle + 1u) % 2u]);
+    case REGION_VIRIDIAN: return (actor == 0 ? viridian_species[(cycle + 1u) % 2u] : viridian_species[cycle % 2u]);
+    case REGION_ROUTE2: return (actor == 0 ? route2_species[cycle % 2u] : route2_species[(cycle + 1u) % 2u]);
     case REGION_FOREST:
-        /* Pikachu is a rare forest visitor, not part of the ordinary rotation. */
-        if (cycle % 12u == 11u) return 1;
-        return forest_species[cycle % 4u];
+        /* The second forest resident has a rare Pikachu visitor cycle. */
+        if (actor == 1 && cycle % 12u == 11u) return 1;
+        return forest_species[(cycle + (unsigned int)actor) % 4u];
     default: return 2;
     }
 }
 
+static int wild_actor_position_at(int region, int actor, int *x, int *z, int *species)
+{
+    if (region < REGION_PALLET || region > REGION_FOREST ||
+        actor < 0 || actor >= WILD_ACTORS_PER_REGION) return 0;
+    *x = wild_actor_x[region][actor];
+    *z = wild_actor_z[region][actor];
+    *species = wild_actor_species_for_region(region, actor);
+    return 1;
+}
+
+/* Compatibility helper for systems that refer to the first resident. */
 static int wild_actor_position(int region, int *x, int *z, int *species)
 {
-    if (region < REGION_PALLET || region > REGION_FOREST) return 0;
-    *x = wild_actor_x[region];
-    *z = wild_actor_z[region];
-    *species = wild_actor_species_for_region(region);
-    return 1;
+    return wild_actor_position_at(region, 0, x, z, species);
 }
 
 static int wild_actor_at(int region, int x, int z)
 {
-    int ax, az, species;
-    return wild_actor_position(region, &ax, &az, &species) && ax == x && az == z;
+    int actor, ax, az, species;
+    for (actor = 0; actor < WILD_ACTORS_PER_REGION; ++actor)
+        if (wild_actor_position_at(region, actor, &ax, &az, &species) && ax == x && az == z) return 1;
+    return 0;
 }
 
+/* Returns the index of the adjacent wild resident, or -1 if none is close. */
 static int wild_actor_adjacent(int region, int x, int z)
 {
-    int ax, az, species;
-    return wild_actor_position(region, &ax, &az, &species) &&
-        abs(x - ax) + abs(z - az) == 1;
+    int actor, ax, az, species;
+    for (actor = 0; actor < WILD_ACTORS_PER_REGION; ++actor)
+        if (wild_actor_position_at(region, actor, &ax, &az, &species) &&
+            abs(x - ax) + abs(z - az) == 1) return actor;
+    return -1;
 }
 
 /* Shared patrol positions: drawing, collision and interaction all use these. */
@@ -1017,61 +1034,53 @@ static void update_wild_actor(int region, int player_x, int player_z)
 {
     static const int dx[4] = {1, 0, -1, 0};
     static const int dz[4] = {0, 1, 0, -1};
-    /* Stable individual IDs give the roaming residents distinct temperaments. */
-    static const unsigned int actor_ids[5] = {6u, 0u, 0u, 0u, 3u};
-    int x, z, species, choice, tries, style, distance;
-    int away_x = 0, away_z = 0;
-    if (npc_clock % 90u != 0u ||
-        !wild_actor_position(region, &x, &z, &species)) return;
+    static const unsigned int actor_ids[5][WILD_ACTORS_PER_REGION] = {
+        {6u, 9u}, {0u, 5u}, {0u, 7u}, {0u, 2u}, {3u, 8u}
+    };
+    int actor;
+    if (npc_clock % 90u != 0u || region < REGION_PALLET || region > REGION_FOREST) return;
 
-    style = pokemon_personality_style(species, actor_ids[region]);
-    distance = abs(player_x - x) + abs(player_z - z);
+    for (actor = 0; actor < WILD_ACTORS_PER_REGION; ++actor) {
+        int x, z, species, choice, tries, style, distance;
+        int away_x = 0, away_z = 0;
+        if (!wild_actor_position_at(region, actor, &x, &z, &species)) continue;
+        style = pokemon_personality_style(species, actor_ids[region][actor]);
+        distance = abs(player_x - x) + abs(player_z - z);
 
-    /* Bold Pokemon approach, shy Pokemon make room, playful ones sometimes
-       approach, and stubborn ones keep their own wandering pace. */
-    if (distance <= 4 && distance > 1 && (style == 1 || style == 2 ||
-        (style == 0 && ((npc_clock / 90u) % 2u == 0u)))) {
-        if (style == 1) {
-            away_x = (x > player_x) ? 1 : ((x < player_x) ? -1 : 0);
-            away_z = (z > player_z) ? 1 : ((z < player_z) ? -1 : 0);
+        /* Bold Pokemon approach, shy Pokemon make room, playful ones sometimes
+           approach, and stubborn ones keep their own wandering pace. */
+        if (distance <= 4 && distance > 1 && (style == 1 || style == 2 ||
+            (style == 0 && ((npc_clock / 90u + (unsigned int)actor) % 2u == 0u)))) {
+            if (style == 1) {
+                away_x = (x > player_x) ? 1 : ((x < player_x) ? -1 : 0);
+                away_z = (z > player_z) ? 1 : ((z < player_z) ? -1 : 0);
+            } else {
+                away_x = (x > player_x) ? -1 : ((x < player_x) ? 1 : 0);
+                away_z = (z > player_z) ? -1 : ((z < player_z) ? 1 : 0);
+            }
+            choice = abs(player_x - x) >= abs(player_z - z) ?
+                (away_x > 0 ? 0 : (away_x < 0 ? 2 : (away_z > 0 ? 1 : 3))) :
+                (away_z > 0 ? 1 : (away_z < 0 ? 3 : (away_x > 0 ? 0 : 2)));
         } else {
-            away_x = (x > player_x) ? -1 : ((x < player_x) ? 1 : 0);
-            away_z = (z > player_z) ? -1 : ((z < player_z) ? 1 : 0);
+            choice = (int)((npc_clock / 90u + (unsigned int)region * 3u +
+                            (unsigned int)actor * 2u) % 4u);
         }
-        /* Try the axis with the larger separation first. */
-        choice = abs(player_x - x) >= abs(player_z - z) ?
-            (away_x > 0 ? 0 : (away_x < 0 ? 2 : (away_z > 0 ? 1 : 3))) :
-            (away_z > 0 ? 1 : (away_z < 0 ? 3 : (away_x > 0 ? 0 : 2)));
+
         for (tries = 0; tries < 4; ++tries) {
             int dir = (choice + tries) % 4;
             int nx = x + dx[dir], nz = z + dz[dir];
             char tile = world_tile(region, nx, nz);
             if ((tile == '.' || tile == 'g') &&
                 !is_blocked(region, nx, nz) &&
-                !(nx == player_x && nz == player_z)) {
-                wild_actor_x[region] = nx;
-                wild_actor_z[region] = nz;
-                return;
+                !(nx == player_x && nz == player_z) &&
+                !wild_actor_at(region, nx, nz)) {
+                wild_actor_x[region][actor] = nx;
+                wild_actor_z[region][actor] = nz;
+                break;
             }
-        }
-        return;
-    }
-
-    choice = (int)((npc_clock / 90u + (unsigned int)region * 3u) % 4u);
-    for (tries = 0; tries < 4; ++tries) {
-        int dir = (choice + tries) % 4;
-        int nx = x + dx[dir], nz = z + dz[dir];
-        char tile = world_tile(region, nx, nz);
-        if ((tile == '.' || tile == 'g') &&
-            !is_blocked(region, nx, nz) &&
-            !(nx == player_x && nz == player_z)) {
-            wild_actor_x[region] = nx;
-            wild_actor_z[region] = nz;
-            return;
         }
     }
 }
-
 static const char *nearby_landmark(int region, int player_x, int player_z)
 {
     if (region == REGION_PALLET) {
@@ -1733,25 +1742,32 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         }
     }
 
-    /* Draw the actual roaming wild Pokemon, using the same tile as collision. */
+    /* Draw every roaming wild Pokemon at the same world tile used by collision. */
     if (!in_battle) {
-        int wx, wz, species;
-        if (wild_actor_position(region, &wx, &wz, &species)) {
-            int rx = wx - cam_x, rz = wz - cam_z;
-            if (rx >= 0 && rx < view_cols && rz >= 0 && rz < view_rows) {
-                int px = rx * tile, py = rz * tile;
-                int body_r = species == 2 ? 150 : (species == 3 ? 156 : 172);
-                int body_g = species == 2 ? 128 : (species == 3 ? 94 : 154);
-                int body_b = species == 2 ? 72 : (species == 3 ? 62 : 88);
-                q = scene_rect(q, px + 7, py + 28, 19, 3, 48, 85, 48);
-                q = scene_rect(q, px + 9, py + 15, 16, 13, body_r, body_g, body_b);
-                q = scene_rect(q, px + 11, py + 8, 12, 10, body_r, body_g, body_b);
-                q = scene_rect(q, px + 8, py + 4, 5, 9, body_r, body_g, body_b);
-                q = scene_rect(q, px + 21, py + 4, 5, 9, body_r, body_g, body_b);
-                q = scene_rect(q, px + 13, py + 11, 2, 2, 30, 35, 40);
-                q = scene_rect(q, px + 20, py + 11, 2, 2, 30, 35, 40);
-                if (species == 4 || species == 5)
-                    q = scene_rect(q, px + 14, py + 25, 7, 3, 202, 188, 132);
+        int actor;
+        for (actor = 0; actor < WILD_ACTORS_PER_REGION; ++actor) {
+            int wx, wz, species;
+            if (wild_actor_position_at(region, actor, &wx, &wz, &species)) {
+                int rx = wx - cam_x, rz = wz - cam_z;
+                if (rx >= 0 && rx < view_cols && rz >= 0 && rz < view_rows) {
+                    int px = rx * tile, py = rz * tile;
+                    int body_r = species == 1 ? 235 : (species == 2 ? 150 : (species == 3 ? 156 : 172));
+                    int body_g = species == 1 ? 196 : (species == 2 ? 128 : (species == 3 ? 94 : 154));
+                    int body_b = species == 1 ? 48 : (species == 2 ? 72 : (species == 3 ? 62 : 88));
+                    q = scene_rect(q, px + 7, py + 28, 19, 3, 48, 85, 48);
+                    q = scene_rect(q, px + 9, py + 15, 16, 13, body_r, body_g, body_b);
+                    q = scene_rect(q, px + 11, py + 8, 12, 10, body_r, body_g, body_b);
+                    q = scene_rect(q, px + 8, py + 4, 5, 9, body_r, body_g, body_b);
+                    q = scene_rect(q, px + 21, py + 4, 5, 9, body_r, body_g, body_b);
+                    q = scene_rect(q, px + 13, py + 11, 2, 2, 30, 35, 40);
+                    q = scene_rect(q, px + 20, py + 11, 2, 2, 30, 35, 40);
+                    if (species == 4 || species == 5)
+                        q = scene_rect(q, px + 14, py + 25, 7, 3, 202, 188, 132);
+                    if (species == 1) {
+                        q = scene_rect(q, px + 5, py + 15, 5, 4, 244, 207, 54);
+                        q = scene_rect(q, px + 25, py + 15, 5, 4, 244, 207, 54);
+                    }
+                }
             }
         }
     }
@@ -3122,16 +3138,18 @@ int main(void)
                 if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
                     int wild_nearby = wild_actor_adjacent(region, player_x, player_z);
                     int resident = town_npc_adjacent(region, player_x, player_z);
-                    if (wild_nearby) {
+                    if (wild_nearby >= 0) {
                         int actor_x, actor_z, actor_species;
-                        wild_actor_position(region, &actor_x, &actor_z, &actor_species);
+                        static const unsigned int actor_ids[5][WILD_ACTORS_PER_REGION] = {
+                            {6u, 9u}, {0u, 5u}, {0u, 7u}, {0u, 2u}, {3u, 8u}
+                        };
+                        wild_actor_position_at(region, wild_nearby, &actor_x, &actor_z, &actor_species);
                         wild_species_id = actor_species;
                         conversation_screen = 1;
                         conversation_target = 2;
                         conversation_selection = 0;
                         {
-                            static const unsigned int actor_ids[5] = {6u, 0u, 0u, 0u, 3u};
-                            int style = pokemon_personality_style(actor_species, actor_ids[region]);
+                            int style = pokemon_personality_style(actor_species, actor_ids[region][wild_nearby]);
                             if (style == 0)
                                 message = "A playful wild Pokemon bounces closer, curious about you. Speak gently or offer a berry.";
                             else if (style == 1)
