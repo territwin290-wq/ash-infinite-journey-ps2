@@ -3015,18 +3015,13 @@ static void draw_opening_cinematic(int step)
 static void draw_live_title(int frame, int selection, int has_save, int options)
 {
     int i;
-    const char *spark = (frame % 20 < 5) ? " *       .       * " :
-                        (frame % 20 < 10) ? " .   *       .   * " :
-                        (frame % 20 < 15) ? " *   .   *   .     " : " .       *       . ";
+    (void)frame;
     scr_clear();
     scr_printf("\n");
-    scr_printf("       %s\n", spark);
     scr_printf("             P O K E M O N\n");
     scr_printf("       =================================\n");
     scr_printf("             ASH: INFINITE JOURNEY\n");
-    scr_printf(frame % 24 < 12 ?
-               "          *   A WORLD OF FRIENDS   *\n\n" :
-               "       .      A WORLD OF FRIENDS      .\n\n");
+    scr_printf("             A WORLD OF FRIENDS\n\n");
     scr_printf("                  .-=====-.\n");
     scr_printf("                .'  _____  '.\n");
     scr_printf("               /   /     \\   \\\n");
@@ -3050,9 +3045,7 @@ static void draw_live_title(int frame, int selection, int has_save, int options)
     scr_printf("\nCreated by TJ Northeast\n");
     scr_printf("PS2 FAN TEST EDITION\n");
     scr_printf("\nD-PAD: Select   CROSS: Confirm   START: Confirm");
-    scr_printf("   Frame %d", frame / 8);
 }
-
 static void draw_pause_menu(void)
 {
     static framebuffer_t frame;
@@ -3448,6 +3441,7 @@ int main(void)
     /* Animated title menu. The background shifts while the player chooses. */
     {
     unsigned short title_previous = 0xFFFF;
+    int title_dirty = 1;
     for (;;) {
         int state = padGetState(0, 0);
         int confirm = 0;
@@ -3456,20 +3450,28 @@ int main(void)
         } else if (state == PAD_STATE_STABLE) {
             struct padButtonStatus buttons;
             if (padRead(0, 0, &buttons) > 0) {
-                if (!(buttons.btns & PAD_UP) && (title_previous & PAD_UP))
+                if (!(buttons.btns & PAD_UP) && (title_previous & PAD_UP)) {
                     title_selection = (title_selection + 2) % 3;
-                if (!(buttons.btns & PAD_DOWN) && (title_previous & PAD_DOWN))
+                    title_dirty = 1;
+                }
+                if (!(buttons.btns & PAD_DOWN) && (title_previous & PAD_DOWN)) {
                     title_selection = (title_selection + 1) % 3;
+                    title_dirty = 1;
+                }
                 if ((!(buttons.btns & PAD_CROSS) && (title_previous & PAD_CROSS)) ||
                     (!(buttons.btns & PAD_START) && (title_previous & PAD_START)))
                     confirm = 1;
                 title_previous = buttons.btns;
             }
         }
-        draw_live_title(title_frame++, title_selection, save_available, title_options);
+        if (title_dirty) {
+            draw_live_title(title_frame, title_selection, save_available, title_options);
+            title_dirty = 0;
+        }
         if (confirm) {
             if (title_selection == 2) {
                 title_options = !title_options;
+                title_dirty = 1;
             } else if (title_selection == 1 && save_available) {
                 message = "Welcome back! Your saved journey continues.";
                 break;
@@ -3512,6 +3514,7 @@ int main(void)
                 break;
             } else if (title_selection == 1 && !save_available) {
                 message = "There is no saved journey yet. Choose New Journey to begin.";
+                title_dirty = 1;
             }
         }
         DelayThread(16000);
