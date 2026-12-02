@@ -3430,6 +3430,7 @@ int main(void)
     int title_options = 0;
     int battle_style = 0; /* 0 = Aurora Classic 2D, 1 = 3D battle prototype */
     int classic_menu_selection = 0;
+    int classic_enemy_pending = 0;
     int friendship_achievement = 0;
     int brock_achievement = 0;
     int lucy_achievement = 0;
@@ -4121,6 +4122,11 @@ int main(void)
                             "You declined, but the memory-card save failed.";
                     }
                 } else if (in_battle) {
+                    if (battle_style == 0 &&
+                        ((classic_menu_selection == 0 && (square_pressed || cross_pressed)) ||
+                         (classic_menu_selection == 1 && l1_pressed) ||
+                         (classic_menu_selection == 2 && (circle_pressed || l1_pressed))))
+                        classic_enemy_pending = 1;
                     if (battle_style == 0 && (!(pressed & PAD_UP) && (previous_buttons & PAD_UP))) {
                         classic_menu_selection = (classic_menu_selection + 3) % 4;
                         message = "Aurora Classic: choose your battle command.";
@@ -4578,8 +4584,15 @@ int main(void)
 
         if (in_battle) {
             battle_clock++;
-            if (dodge_ticks > 0) dodge_ticks--;
-            enemy_clock++;
+            if (battle_style == 0) {
+                if (classic_enemy_pending) {
+                    classic_enemy_pending = 0;
+                    enemy_clock = 90;
+                }
+            } else {
+                if (dodge_ticks > 0) dodge_ticks--;
+                enemy_clock++;
+            }
             if (enemy_clock >= 90) {
                 enemy_clock = 0;
                 if (dodge_ticks > 0) message = "Perfect dodge! Your Pokémon avoided the incoming move.";
