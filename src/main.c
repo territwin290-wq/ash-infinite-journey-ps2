@@ -1528,6 +1528,13 @@ static void draw_story_scene(int scene_type, int scene_step,
         "Misty grabs Brock by the ear while Ash tries not to laugh.",
         "ACHIEVEMENT UNLOCKED: LOVE IS COMPLICATED"
     };
+    static const char *opening[] = {
+        "A LATE START IN PALLET TOWN",
+        "Ash wakes later than planned and races toward Professor Oak's laboratory.",
+        "The other starter Pokemon have already been chosen. One partner remains: Pikachu.",
+        "Pikachu refuses to stay in its Pokeball and gives Ash a shocking first greeting.",
+        "Ash decides that this journey will begin with patience, trust, and a very lively partner."
+    };
     static const char *lucy_chapters[4][5] = {
         {"A QUIET MOMENT WITH LUCY", "Brock meets Lucy after a long day at the Battle Pike.", "For once, Brock slows down and listens instead of showing off.", "Lucy appreciates the caring person beneath the theatrics.", "ACHIEVEMENT UNLOCKED: THE HEART BEHIND THE SMILE"},
         {"A MEMORY THEY SHARE", "Brock remembers helping a tired Pokemon with Lucy.", "Lucy asks why caring for Pokemon means so much to him.", "Brock answers honestly. Lucy listens, and their trust grows.", "A SHARED MEMORY IS ADDED TO THEIR STORY"},
@@ -1547,6 +1554,10 @@ static void draw_story_scene(int scene_type, int scene_step,
         lines = lucy_chapters[clamp(lucy_relationship, 0, 3)];
         achievement = "The Heart Behind the Smile";
         earned = lucy_achievement;
+    } else if (scene_type == 3) {
+        lines = opening;
+        achievement = "Kanto Opening Chapter";
+        earned = 0;
     }
 
     scr_clear();
@@ -1564,6 +1575,17 @@ static void draw_story_scene(int scene_type, int scene_step,
             scr_printf("A shared look becomes the beginning of trust.\n");
         else
             scr_printf("Scene recorded in the memory album.\n");
+    } else if (scene_type == 3) {
+        if (scene_step == 0)
+            scr_printf("PALLET TOWN - EARLY MORNING\nAsh is running late for the day he has dreamed about.\n");
+        else if (scene_step == 1)
+            scr_printf("PROFESSOR OAK'S LAB\nOak introduces Ash to the partner still waiting for a trainer.\n");
+        else if (scene_step == 2)
+            scr_printf("A SHOCKING FIRST MEETING\nPikachu is energetic, independent, and not impressed by the usual routine.\n");
+        else if (scene_step == 3)
+            scr_printf("A DIFFERENT KIND OF PARTNERSHIP\nAsh chooses to earn Pikachu's trust instead of forcing it.\n");
+        else
+            scr_printf("KANTO CHAPTER 1: THE JOURNEY BEGINS\nThe road out of Pallet Town is waiting.\n");
     } else if (scene_type == 1) {
         if (scene_step == 0)
             scr_printf("Brock's heart skips a beat. His friends know what is coming.\n");
@@ -3568,6 +3590,10 @@ int main(void)
                 berries = herbs = fiber = wood = mushrooms = ore = 0;
                 dex_model = DEX_MODEL_KANTO;
                 dex_seen = dex_caught = 1u;
+                /* A fresh save opens with Ash's first Pallet Town chapter. */
+                scene_active = 1;
+                scene_step = 0;
+                scene_type = 3;
                 save_available = save_game(helped_villager,declined_villager,village_trust,
                     lucy_relationship,brock_comedy_count,friendship_memory,battle_victories,battle_escapes);
                 save_world(region,player_x,player_z);
@@ -3920,6 +3946,8 @@ int main(void)
                                 friendship_memory = 1;
                                 achievement_mask |= ACH_FRIENDSHIP;
                                 achievement_save_available = save_achievements(achievement_mask);
+                            } else if (scene_type == 3) {
+                                /* Opening chapter is story progression, not an achievement. */
                             } else if (scene_type == 1) {
                                 brock_achievement = 1;
                                 achievement_mask |= ACH_BROCK_COMEDY;
@@ -3945,9 +3973,13 @@ int main(void)
                                 village_trust, lucy_relationship, brock_comedy_count,
                                 friendship_memory, battle_victories,
                                 battle_escapes);
-                            message = save_available ?
-                                "Story memory saved to the memory card." :
-                                "Story remembered this session, but memory-card saving failed.";
+                            if (scene_type == 3) {
+                                message = "Chapter 1 begins. Follow the Pallet Town road and meet your first neighbours.";
+                            } else {
+                                message = save_available ?
+                                    "Story memory saved to the memory card." :
+                                    "Story remembered this session, but memory-card saving failed.";
+                            }
                         }
                     }
                 } else if (pending_choice && !in_battle) {
