@@ -4447,17 +4447,14 @@ int main(void)
                     npc_player_x = player_x;
                     npc_player_z = player_z;
                     npc_player_region = region;
-                    /* Persist checkpoints on area changes, not every held movement frame. */
+                    /* Avoid synchronous memory-card I/O on the doorway frame.
+                       The previous transition checkpoint write could stall ARMSX2.
+                       The next explicit save can persist the new area safely. */
                     if (changed_region) {
-                        if (save_world(region, player_x, player_z))
-                            message = "Area checkpoint saved.";
-                        else
-                            message = "Area changed, but the memory-card checkpoint could not be written.";
+                        message = "Area transition complete. Press START to pause before continuing.";
                         if (region == REGION_ROUTE1 && !spearow_story_seen) {
-                            scene_active = 1;
-                            scene_step = 0;
-                            scene_type = 4;
                             spearow_story_seen = 1;
+                            message = "Route 1! A flock of Spearow circles overhead. Explore the grass and prepare for your first battle.";
                         }
                     }
                     if (world_tile(region, player_x, player_z) == 'g')
@@ -4631,10 +4628,14 @@ int main(void)
                         wild_species_id = 2 + (encounter_roll % 4);
                     else
                         wild_species_id = 2 + (encounter_roll % 2);
-                    conversation_screen = 1;
-                    conversation_target = 2;
-                    conversation_selection = 0;
-                    message = "You spot a wild Pokemon. Stay calm and let it choose whether to approach.";
+                    in_battle = 1;
+                    trainer_battle = 0;
+                    wild_poisoned = 0;
+                    wild_hp = pokemon_max_hp(wild_species_id);
+                    dex_seen |= 1u << (wild_species_id - 1);
+                    save_dex(dex_model, dex_seen, dex_caught);
+                    classic_menu_selection = 0;
+                    message = "A wild Pokemon appeared! Choose FIGHT, then press SQUARE or CROSS to attack.";
                 }
 
                 previous_buttons = pressed;
