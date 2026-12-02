@@ -1751,9 +1751,14 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 int rx = wx - cam_x, rz = wz - cam_z;
                 if (rx >= 0 && rx < view_cols && rz >= 0 && rz < view_rows) {
                     int px = rx * tile, py = rz * tile;
-                    int body_r = species == 1 ? 235 : (species == 2 ? 150 : (species == 3 ? 156 : 172));
-                    int body_g = species == 1 ? 196 : (species == 2 ? 128 : (species == 3 ? 94 : 154));
-                    int body_b = species == 1 ? 48 : (species == 2 ? 72 : (species == 3 ? 62 : 88));
+                    int body_r = 172, body_g = 154, body_b = 88;
+                    if (species == 1) { body_r = 235; body_g = 196; body_b = 48; }
+                    else if (species == 2) { body_r = 150; body_g = 128; body_b = 72; }
+                    else if (species == 3) { body_r = 156; body_g = 94; body_b = 112; }
+                    else if (species == 4) { body_r = 118; body_g = 184; body_b = 76; }
+                    else if (species == 5) { body_r = 206; body_g = 170; body_b = 112; }
+                    else if (species == 6) { body_r = 74; body_g = 153; body_b = 81; }
+                    else if (species == 7) { body_r = 222; body_g = 177; body_b = 75; }
                     q = scene_rect(q, px + 7, py + 28, 19, 3, 48, 85, 48);
                     q = scene_rect(q, px + 9, py + 15, 16, 13, body_r, body_g, body_b);
                     q = scene_rect(q, px + 11, py + 8, 12, 10, body_r, body_g, body_b);
@@ -1761,8 +1766,14 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                     q = scene_rect(q, px + 21, py + 4, 5, 9, body_r, body_g, body_b);
                     q = scene_rect(q, px + 13, py + 11, 2, 2, 30, 35, 40);
                     q = scene_rect(q, px + 20, py + 11, 2, 2, 30, 35, 40);
-                    if (species == 4 || species == 5)
-                        q = scene_rect(q, px + 14, py + 25, 7, 3, 202, 188, 132);
+                    if (species == 4)
+                        q = scene_rect(q, px + 14, py + 25, 7, 3, 214, 201, 131);
+                    else if (species == 5)
+                        q = scene_rect(q, px + 15, py + 22, 5, 8, 205, 70, 69);
+                    else if (species == 6)
+                        q = scene_rect(q, px + 10, py + 16, 14, 3, 130, 194, 111);
+                    else if (species == 7)
+                        q = scene_rect(q, px + 10, py + 16, 14, 3, 245, 213, 126);
                     if (species == 1) {
                         q = scene_rect(q, px + 5, py + 15, 5, 4, 244, 207, 54);
                         q = scene_rect(q, px + 25, py + 15, 5, 4, 244, 207, 54);
