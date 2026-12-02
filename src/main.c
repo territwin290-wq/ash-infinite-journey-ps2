@@ -2848,11 +2848,47 @@ static void draw_quantum_boot_animation(void)
             q = scene_text(q, 174, 310, "A NEW WORLD IS FORMING", 1,
                            170, 220, 245);
         } else {
-            /* Layered aurora ribbons sweep behind the emerging emblem. */
-            for (i = 0; i < 5; ++i) {
-                int y = 95 + i * 18 + ((anim_tick / 2 + i * 7) % 9);
-                q = scene_rect(q, 36 + i * 9, y, 440 - i * 18, 3,
-                               18 + i * 5, 95 + i * 12, 118 + i * 12);
+            /* Aurora geometry: a luminous square resolves into a triangle,
+               then its inner construction lines appear one by one. */
+            {
+                int build = tick < 210 ? 0 : (tick < 270 ? tick - 210 : 60);
+                int left = 166, right = 346, top = 88, bottom = 268;
+                int edge;
+                int cyan = 150 + pulse * 3;
+                if (build < 35) {
+                    int inset = build * 2;
+                    q = scene_rect(q, left, top, right-left, 4, 35, cyan, 225);
+                    q = scene_rect(q, left, bottom-4, right-left, 4, 35, cyan, 225);
+                    q = scene_rect(q, left, top, 4, bottom-top, 35, cyan, 225);
+                    q = scene_rect(q, right-4, top, 4, bottom-top, 35, cyan, 225);
+                    if (inset > 0) {
+                        q = scene_rect(q, left+inset, top+inset, right-left-2*inset, 2,
+                                       65, 145, 205);
+                    }
+                } else {
+                    /* Triangle edges are drawn as short luminous stair-step strokes. */
+                    for (edge = 0; edge < 45; ++edge) {
+                        int x1 = left + edge * 2;
+                        int y1 = bottom - edge * 4;
+                        int x2 = right - edge * 2;
+                        int y2 = bottom - edge * 4;
+                        if (edge < 45) {
+                            q = scene_rect(q, x1, y1, 4, 4, 38, cyan, 235);
+                            q = scene_rect(q, x2, y1, 4, 4, 38, cyan, 235);
+                        }
+                    }
+                    q = scene_rect(q, left, bottom, right-left, 4, 38, cyan, 235);
+                    /* Inner lines illuminate progressively from the base upward. */
+                    for (edge = 0; edge < 6; ++edge) {
+                        if (build >= 35 + edge * 4) {
+                            int yy = 238 - edge * 25;
+                            int half = 18 + edge * 13;
+                            q = scene_rect(q, 256-half, yy, half*2, 2,
+                                           65, 175 + edge*8, 225);
+                        }
+                    }
+                    q = scene_rect(q, 254, 105, 4, 145, 70, 180, 235);
+                }
             }
         }
 
@@ -2869,17 +2905,27 @@ static void draw_quantum_boot_animation(void)
                                    span, 3, 90, 190, 220);
                 }
             }
-            /* Winged infinity mark, assembled from luminous pixel strokes. */
-            q = scene_rect(q, 218, 208, 30, 5, 100, glow, 235);
-            q = scene_rect(q, 210, 213, 7, 15, 100, glow, 235);
-            q = scene_rect(q, 217, 228, 31, 5, 100, glow, 235);
-            q = scene_rect(q, 247, 213, 10, 5, 100, glow, 235);
-            q = scene_rect(q, 255, 218, 10, 5, 100, glow, 235);
-            q = scene_rect(q, 265, 213, 10, 5, 100, glow, 235);
-            q = scene_rect(q, 267, 208, 30, 5, 100, glow, 235);
-            q = scene_rect(q, 297, 213, 7, 15, 100, glow, 235);
-            q = scene_rect(q, 267, 228, 30, 5, 100, glow, 235);
-            q = scene_rect(q, 256, 228, 10, 5, 100, glow, 235);
+            /* Bright golden infinity: two unmistakable connected loops. */
+            {
+                static const short ix[32] = {
+                    0,8,18,30,42,50,54,50,42,30,18,8,0,-8,-18,-30,
+                    -42,-50,-54,-50,-42,-30,-18,-8,0,8,18,30,42,50,54,50
+                };
+                static const short iy[32] = {
+                    0,-9,-16,-18,-12,0,13,25,32,34,28,16,0,16,28,34,
+                    32,25,13,0,-12,-18,-16,-9,0,-9,-16,-18,-12,0,13,25
+                };
+                int p;
+                for (p = 0; p < 32; ++p) {
+                    int x = 256 + ix[p];
+                    int y = 211 + iy[p];
+                    q = scene_rect(q, x-5, y-5, 10, 10, 255, 205, 35);
+                    q = scene_rect(q, x-2, y-2, 4, 4, 255, 245, 150);
+                }
+                /* A warm solar corona makes the gold mark visible against space. */
+                q = scene_rect(q, 198, 205, 116, 2, 115, 80, 18);
+                q = scene_rect(q, 201, 246, 110, 2, 115, 80, 18);
+            }
 
             /* Halo above the emblem. */
             q = scene_rect(q, 232, 151, 48, 3, 210, 190, 125);
