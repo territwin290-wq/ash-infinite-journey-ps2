@@ -3008,7 +3008,7 @@ int main(void)
     }
     scr_printf("BOOT CHECK 9: PARTY DATA READ\\n");
     if (!load_bonds(party_individual_id, party_species, pokemon_bond, pokemon_memory, wild_trust))
-        save_bonds(party_individual_id, pokemon_bond, pokemon_memory, pokemon_memory, wild_trust);
+        save_bonds(party_individual_id, pokemon_bond, pokemon_memory, wild_trust);
     friendship_achievement = (achievement_mask & ACH_FRIENDSHIP) ? 1 : 0;
     brock_achievement = (achievement_mask & ACH_BROCK_COMEDY) ? 1 : 0;
     lucy_achievement = (achievement_mask & ACH_LUCY_HEART) ? 1 : 0;
@@ -3862,7 +3862,7 @@ int main(void)
                             friendship_memory, battle_victories, battle_escapes);
                         save_world(region, player_x, player_z);
                         save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
-                        save_bonds(party_individual_id, pokemon_bond, pokemon_memory, pokemon_memory, wild_trust);
+                        save_bonds(party_individual_id, pokemon_bond, pokemon_memory, wild_trust);
                         save_dex(dex_model, dex_seen, dex_caught);
                         message = save_available ?
                             "Nurse Joy has restored your lead Pokemon to full health. Recovery checkpoint saved." :
