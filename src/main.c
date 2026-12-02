@@ -1506,6 +1506,11 @@ static void draw_conversation(int target, int selection, int memories, int trust
     scr_printf("SQUARE: choose | CROSS: speak | TRIANGLE: finish\n");
 }
 
+static qword_t *scene_rect(qword_t *q, float x, float y, float w, float h,
+                             int r, int g, int b);
+static qword_t *scene_text(qword_t *q, int x, int y, const char *text,
+                            int scale, int r, int g, int b);
+
 static void draw_story_scene(int scene_type, int scene_step,
                               int friendship_achievement,
                               int brock_achievement,
