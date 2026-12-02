@@ -1898,8 +1898,13 @@ static void draw_classic_battle(int player_species, int player_hp,
         frame.address = graph_vram_allocate(frame.width, frame.height, frame.psm, GRAPH_ALIGN_PAGE);
         if (frame.address < 0) return;
         z.enable = 0; z.address = 0; z.mask = 0; z.zsm = 0;
-        packet = packet_init(1024, PACKET_NORMAL);
-        if (!packet) return;
+        packet = packet_init(2048, PACKET_NORMAL);
+        if (!packet) {
+            scr_clear();
+            scr_printf("AURORA BATTLE GRAPHICS PACKET FAILED\\n");
+            scr_printf("Press TRIANGLE to retreat after graphics recovery.\\n");
+            return;
+        }
         dma_channel_initialize(DMA_CHANNEL_GIF, NULL, 0);
         dma_channel_fast_waits(DMA_CHANNEL_GIF);
         graph_initialize(frame.address, frame.width, frame.height, frame.psm, 0, 0);
@@ -1937,8 +1942,10 @@ static void draw_classic_battle(int player_species, int player_hp,
     q = scene_text(q, 300, 391, menu_selection == 2 ? "> BAG" : "  BAG", 1, menu_selection == 2 ? 178 : 24, menu_selection == 2 ? 139 : 65, menu_selection == 2 ? 56 : 72);
     q = scene_text(q, 382, 391, menu_selection == 3 ? "> RUN" : "  RUN", 1, menu_selection == 3 ? 178 : 24, menu_selection == 3 ? 139 : 65, menu_selection == 3 ? 56 : 72);
     q = scene_text(q, 30, 430, "SQUARE/CROSS FIGHT  L1 PARTY  CIRCLE BAG  TRIANGLE RUN", 1, 185, 210, 197);
-    dma_channel_wait(DMA_CHANNEL_GIF, 0);
-    dma_channel_send_chain(DMA_CHANNEL_GIF, packet->data, q - packet->data, 0, 0);
+    /* This renderer owns a PACKET_NORMAL buffer, so submit it through
+       the normal GIF DMA path used by the other GS renderers. */
+    dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data,
+                            q - packet->data, 0, 0);
     draw_wait_finish();
     graph_wait_vsync();
 }
