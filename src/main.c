@@ -4127,6 +4127,17 @@ int main(void)
                     } else if (battle_style == 0 && (!(pressed & PAD_DOWN) && (previous_buttons & PAD_DOWN))) {
                         classic_menu_selection = (classic_menu_selection + 1) % 4;
                         message = "Aurora Classic: choose your battle command.";
+                    } else if (battle_style == 0 && classic_menu_selection == 3 && triangle_pressed) {
+                        if (trainer_battle) {
+                            message = "You cannot run from a trainer challenge. Choose a battle command.";
+                        } else {
+                            in_battle = 0;
+                            battle_escapes = clamp(battle_escapes + 1, 0, 9999);
+                            save_available = save_game(helped_villager, declined_villager,
+                                village_trust, lucy_relationship, brock_comedy_count,
+                                friendship_memory, battle_victories, battle_escapes);
+                            message = "You safely retreated from the wild encounter.";
+                        }
                     } else if (select_pressed) {
                         strategy_mode = (strategy_mode + 1) % 5;
                         message = strategy_mode == 0 ? "Strategy: Flank. R1 orders a reposition and follow-up." :
@@ -4147,12 +4158,12 @@ int main(void)
                                (!(pressed & PAD_DOWN) && (previous_buttons & PAD_DOWN))) {
                         dodge_ticks = 45;
                         message = "Dodge command! Your Pokémon is repositioning.";
-                    } else if (l1_pressed && potions > 0 && player_hp < pokemon_max_hp((int)party_species[0])) {
+                    } else if (l1_pressed && (battle_style != 0 || classic_menu_selection == 2) && potions > 0 && player_hp < pokemon_max_hp((int)party_species[0])) {
                         player_hp = clamp(player_hp + 6, 0, pokemon_max_hp((int)party_species[0]));
                         potions--;
                         save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
                         message = "Potion used! Your partner recovered up to 6 HP.";
-                    } else if (l1_pressed && party_count > 1) {
+                    } else if (l1_pressed && (battle_style != 0 || classic_menu_selection == 1) && party_count > 1) {
                         unsigned int outgoing = party_species[0];
                         unsigned int incoming = party_species[1];
                         unsigned int bond_out = pokemon_bond[0];
@@ -4171,7 +4182,7 @@ int main(void)
                         player_hp = clamp(player_hp, 1, pokemon_max_hp((int)incoming));
                         save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
                         message = "You called your next partner into battle! L1 rotates your party lead.";
-                    } else if (circle_pressed) {
+                    } else if (circle_pressed && (battle_style != 0 || classic_menu_selection == 2)) {
                         if (trainer_battle) {
                             message = "You cannot capture another trainer's Pokemon. Battle fairly!";
                         } else if (capture_balls <= 0) {
@@ -4209,7 +4220,7 @@ int main(void)
                             }
                             save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
                         }
-                    } else if (square_pressed) {
+                    } else if (square_pressed && (battle_style != 0 || classic_menu_selection == 0)) {
                         {
                             int active_species = (int)party_species[0];
                             int effectiveness = pokemon_type_effectiveness(active_species, wild_species_id);
@@ -4266,7 +4277,7 @@ int main(void)
                         } else {
                             message = "Your Pokémon attacks! Keep moving and prepare for the opponent's next move.";
                         }
-                    } else if (cross_pressed) {
+                    } else if (cross_pressed && (battle_style != 0 || classic_menu_selection == 0)) {
                         int active_species = (int)party_species[0];
                         int effectiveness = pokemon_type_effectiveness(active_species, wild_species_id);
                         int bond_boost = pokemon_bond[0] >= 80 ? 2 :
