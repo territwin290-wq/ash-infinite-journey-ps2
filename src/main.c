@@ -1111,6 +1111,9 @@ static void update_wild_actor(int region, int player_x, int player_z)
             int target_z = berry_distance <= mushroom_distance ? 9 : 6;
             int target_distance = berry_distance <= mushroom_distance ? berry_distance : mushroom_distance;
             if (target_distance <= 1) {
+                /* The resident reaches the patch and settles into a short feeding/grazing pause. */
+                wild_actor_activity[region][actor] = 5;
+                wild_actor_activity_until[region][actor] = npc_clock + 180u;
                 wild_actor_pause_until[region][actor] = npc_clock + 180u;
                 continue;
             }
@@ -1864,6 +1867,10 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                         } else if (activity == 4) {
                             q = scene_rect(q, px + 6, py - 4, 3, 3, 255, 220, 100);
                             q = scene_rect(q, px + 25, py - 2, 3, 3, 255, 220, 100);
+                        } else if (activity == 5) {
+                            int nibble = (npc_clock / 18u + (unsigned int)actor) % 2u;
+                            q = scene_rect(q, px + 13, py - 4, 3, 3, 245, 205, 95);
+                            q = scene_rect(q, px + 19 + nibble, py - 3, 3, 2, 245, 205, 95);
                         }
                     }
                 }
