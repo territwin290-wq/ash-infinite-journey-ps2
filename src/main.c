@@ -1046,14 +1046,21 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
         {6u, 9u}, {0u, 5u}, {0u, 7u}, {0u, 2u}, {3u, 8u}
     };
     int actor;
-    if (npc_clock % 90u != 0u || region < REGION_PALLET || region > REGION_FOREST) return;
+    if (region < REGION_PALLET || region > REGION_FOREST) return;
 
     for (actor = 0; actor < WILD_ACTORS_PER_REGION; ++actor) {
-        int x, z, species, choice, tries, style, distance;
+        int x, z, species, choice, tries, style, distance, move_interval;
         float partner_dx, partner_dz;
         int partner_close;
         int away_x = 0, away_z = 0;
         if (!wild_actor_position_at(region, actor, &x, &z, &species)) continue;
+        /* Each species has its own natural pace: Rattata darts, bugs crawl,
+           birds pause between hops, and cocoon Pokemon rarely relocate. */
+        move_interval = species == 3 ? 45 :
+            (species == 1 ? 90 :
+            (species == 2 ? 180 :
+            ((species == 4 || species == 5) ? 135 : 360)));
+        if (npc_clock % (unsigned int)move_interval != 0u) continue;
         style = pokemon_personality_style(species, actor_ids[region][actor]);
         distance = abs(player_x - x) + abs(player_z - z);
         partner_dx = lead_partner_world_x - (float)x;
@@ -1159,6 +1166,8 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
             int nx = x + dx[dir], nz = z + dz[dir];
             char tile = world_tile(region, nx, nz);
             if ((tile == '.' || tile == 'g') &&
+                !((species == 4 || species == 5) && tile != 'g' && tries < 3) &&
+                !(species == 3 && tile != '.' && tries < 2) &&
                 !is_blocked(region, nx, nz) &&
                 !(nx == player_x && nz == player_z) &&
                 !wild_actor_at(region, nx, nz)) {
@@ -1890,8 +1899,14 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                     else if (species == 7)
                         q = scene_rect(q, px + 10, py + 16, 14, 3, 245, 213, 126);
                     if (species == 1) {
+                        int tail_flick = (npc_clock / 10u + (unsigned int)actor) % 2u;
                         q = scene_rect(q, px + 5, py + 15, 5, 4, 244, 207, 54);
                         q = scene_rect(q, px + 25, py + 15, 5, 4, 244, 207, 54);
+                        /* Pikachu's zig-zag tail flickers with its curious idle rhythm. */
+                        q = scene_rect(q, px + 25, py + 20 - bob, 5, 3, 190, 153, 42);
+                        q = scene_rect(q, px + 28, py + 16 - bob - tail_flick, 3, 5, 235, 196, 48);
+                        if ((npc_clock / 45u + (unsigned int)actor) % 7u == 0u)
+                            q = scene_rect(q, px + 4, py + 7 - bob, 3, 3, 250, 226, 120);
                     }
                     /* Tiny overhead cues communicate what the wild resident is doing. */
                     if (wild_actor_activity_until[region][actor] > npc_clock) {
