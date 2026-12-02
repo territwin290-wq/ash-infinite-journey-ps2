@@ -2781,48 +2781,129 @@ static void draw_quantum_graphics_show(void)
 
 static void draw_quantum_boot_animation(void)
 {
-    int frame;
-    static const char *galaxy[5] = {
-        "             .       *       .",
-        "         .      .  *  .      .",
-        "      *      .  .-***-.  .      *",
-        "         .   (  *  @  *  )   .",
-        "      .      '-.***.-'      ."
-    };
-    static const char *emblem[7] = {
-        "       .       /\\       .       ",
-        "    .    .----/  \\----.    .    ",
-        "       .'  .-======-.  '.       ",
-        "  *---(  .'   .--.   '.  )---*  ",
-        "       '.  '-.____.-'  .'       ",
-        "    .    '----\\  /----'    .    ",
-        "       .       \\/       .       "
-    };
-    for (frame = 0; frame < 64; ++frame) {
+    static framebuffer_t frame;
+    static zbuffer_t z;
+    static packet_t *packet = NULL;
+    static int initialized = 0;
+    int tick;
+
+    if (!initialized) {
+        frame.width = 512;
+        frame.height = 448;
+        frame.mask = 0;
+        frame.psm = GS_PSM_32;
+        frame.address = graph_vram_allocate(frame.width, frame.height,
+                                            frame.psm, GRAPH_ALIGN_PAGE);
+        if (frame.address < 0) {
+            scr_clear();
+            scr_printf("QUANTUM ANGEL STARTUP DISPLAY UNAVAILABLE\n");
+            DelayThread(1000000);
+            return;
+        }
+        z.enable = 0;
+        z.address = 0;
+        z.mask = 0;
+        z.zsm = 0;
+        packet = packet_init(512, PACKET_NORMAL);
+        if (!packet) {
+            scr_clear();
+            scr_printf("QUANTUM ANGEL STARTUP MEMORY UNAVAILABLE\n");
+            DelayThread(1000000);
+            return;
+        }
+        dma_channel_initialize(DMA_CHANNEL_GIF, NULL, 0);
+        dma_channel_fast_waits(DMA_CHANNEL_GIF);
+        graph_initialize(frame.address, frame.width, frame.height,
+                         frame.psm, 0, 0);
+        initialized = 1;
+    }
+
+    /* Cinematic identity sequence: star birth, aurora, winged infinity, logo. */
+    for (tick = 0; tick < 112; ++tick) {
+        qword_t *q = packet->data;
         int i;
-        scr_clear();
-        scr_printf("\n\n");
-        if (frame < 16) {
-            int pulse = frame % 4;
-            scr_printf("              %s\n\n",
-                       pulse == 0 ? "." : pulse == 1 ? "*" :
-                       pulse == 2 ? "o" : "*");
-            scr_printf("        A NEW WORLD IS FORMING\n");
-        } else if (frame < 36) {
-            for (i = 0; i < 5; ++i)
-                scr_printf("                 %s\n", galaxy[i]);
-            scr_printf("\n             QUANTUM  /  ANGEL\n");
+        int phase = tick < 24 ? 0 : (tick < 56 ? 1 : (tick < 84 ? 2 : 3));
+        int pulse = (tick % 16 < 8) ? tick % 8 : 15 - (tick % 16);
+        int glow = 70 + pulse * 9;
+
+        q = draw_setup_environment(q, 0, &frame, &z);
+        q = scene_rect(q, 0, 0, 512, 448, 3, 7, 20);
+
+        /* Distant stars drift gently across the deep-space field. */
+        for (i = 0; i < 30; ++i) {
+            int x = (i * 73 + tick * (1 + (i % 3))) % 500 + 6;
+            int y = (i * 47 + (i % 5) * 19) % 420 + 8;
+            int brightness = 90 + ((i * 17 + tick * 3) % 150);
+            q = scene_rect(q, x, y, 2, 2,
+                           brightness / 2, brightness, brightness);
+        }
+
+        if (phase == 0) {
+            int radius = 3 + tick * 2;
+            q = scene_rect(q, 256 - radius, 210 - radius, radius * 2, radius * 2,
+                           100, 210, 255);
+            q = scene_rect(q, 251, 205, 10, 10, 235, 250, 255);
+            q = scene_text(q, 174, 310, "A NEW WORLD IS FORMING", 1,
+                           170, 220, 245);
         } else {
-            for (i = 0; i < 7; ++i)
-                scr_printf("%s\n", emblem[i]);
-            scr_printf("\n          Q U A N T U M   A N G E L\n");
+            /* Layered aurora ribbons sweep behind the emerging emblem. */
+            for (i = 0; i < 5; ++i) {
+                int y = 95 + i * 18 + ((tick + i * 7) % 9);
+                q = scene_rect(q, 36 + i * 9, y, 440 - i * 18, 3,
+                               18 + i * 5, 95 + i * 12, 118 + i * 12);
+            }
         }
-        if (frame >= 48) {
-            scr_printf("\n                    INFINITY\n");
-            scr_printf("          INFINITE WORLDS. ONE SYSTEM.\n");
-            scr_printf("              PS2 TEST EDITION\n");
+
+        if (phase >= 1) {
+            int wing_inset = tick < 56 ? (56 - tick) * 2 : 0;
+            int wing_y = 175 + ((tick % 12 < 6) ? 0 : 2);
+            /* Left and right wings unfold from the centre. */
+            for (i = 0; i < 6; ++i) {
+                int span = 18 + i * 12 - wing_inset;
+                if (span > 0) {
+                    q = scene_rect(q, 256 - span, wing_y - i * 8,
+                                   span, 3, 90, 190, 220);
+                    q = scene_rect(q, 256, wing_y - i * 8,
+                                   span, 3, 90, 190, 220);
+                }
+            }
+            /* Winged infinity mark, assembled from luminous pixel strokes. */
+            q = scene_rect(q, 218, 208, 30, 5, 100, glow, 235);
+            q = scene_rect(q, 210, 213, 7, 15, 100, glow, 235);
+            q = scene_rect(q, 217, 228, 31, 5, 100, glow, 235);
+            q = scene_rect(q, 247, 213, 10, 5, 100, glow, 235);
+            q = scene_rect(q, 255, 218, 10, 5, 100, glow, 235);
+            q = scene_rect(q, 265, 213, 10, 5, 100, glow, 235);
+            q = scene_rect(q, 267, 208, 30, 5, 100, glow, 235);
+            q = scene_rect(q, 297, 213, 7, 15, 100, glow, 235);
+            q = scene_rect(q, 267, 228, 30, 5, 100, glow, 235);
+            q = scene_rect(q, 256, 228, 10, 5, 100, glow, 235);
+
+            /* Halo above the emblem. */
+            q = scene_rect(q, 232, 151, 48, 3, 210, 190, 125);
+            q = scene_rect(q, 224, 155, 7, 3, 210, 190, 125);
+            q = scene_rect(q, 281, 155, 7, 3, 210, 190, 125);
+
+            /* Small, restrained maple-leaf mark beneath the infinity. */
+            q = scene_rect(q, 254, 246, 5, 5, 210, 175, 112);
+            q = scene_rect(q, 248, 251, 17, 4, 210, 175, 112);
+            q = scene_rect(q, 255, 255, 4, 8, 210, 175, 112);
         }
-        DelayThread(50000);
+
+        if (phase == 3) {
+            q = scene_text(q, 151, 292, "Q U A N T U M   A N G E L", 2,
+                           235, 246, 255);
+            q = scene_text(q, 176, 333, "INFINITE WORLDS. ONE SYSTEM.", 1,
+                           150, 220, 235);
+            q = scene_text(q, 194, 382, "PS2 TEST EDITION", 1,
+                           210, 185, 125);
+        }
+
+        q = draw_finish(q);
+        dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data,
+                                q - packet->data, 0, 0);
+        draw_wait_finish();
+        graph_wait_vsync();
     }
 }
 
