@@ -1100,12 +1100,33 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
         if (((npc_clock / 90u) + (unsigned int)(actor * 3 + region * 5)) % 13u == 0u) {
             unsigned int activity_roll = (npc_clock / 90u + (unsigned int)(actor * 7 + region * 3)) % 4u;
             int activity = (style == 0 && activity_roll == 0u) ? 4 : 2;
+            unsigned int activity_duration = 90u;
+            /* Species-specific idle moments give each Pokemon a tiny daily-life routine. */
+            if (species == 1 && activity_roll == 1u) {
+                activity = 9;             /* Pikachu hears something and investigates. */
+                activity_duration = 135u;
+            } else if (species == 2 && activity_roll == 0u) {
+                activity = 2;             /* Pidgey settles and watches from its spot. */
+                activity_duration = 180u;
+            } else if (species == 3 && activity_roll == 2u) {
+                activity = 10;            /* Rattata sniffs around for a snack. */
+                activity_duration = 120u;
+            } else if (species == 4 && world_tile(region, x, z) == 'g') {
+                activity = 5;             /* Caterpie pauses to nibble a leaf. */
+                activity_duration = 180u;
+            } else if (species == 5 && activity_roll == 3u) {
+                activity = 3;             /* Weedle investigates nearby vegetation. */
+                activity_duration = 180u;
+            }
             /* Forest residents sometimes investigate the nearby berry and mushroom patches. */
             if (region == REGION_FOREST &&
                 ((abs(x - 20) + abs(z - 9) <= 8) || (abs(x - 22) + abs(z - 6) <= 8)) &&
-                activity_roll >= 2u) activity = 3;
+                activity_roll >= 2u) {
+                activity = 3;
+                activity_duration = 360u;
+            }
             wild_actor_activity[region][actor] = activity;
-            wild_actor_activity_until[region][actor] = npc_clock + (activity == 3 ? 360u : 90u);
+            wild_actor_activity_until[region][actor] = npc_clock + activity_duration;
             if (activity != 3) {
                 wild_actor_pause_until[region][actor] = wild_actor_activity_until[region][actor];
                 continue;
@@ -1940,6 +1961,17 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                             q = scene_rect(q, px + 13, py - 5, 4, 4, 255, 120, 155);
                             q = scene_rect(q, px + 18, py - 5, 4, 4, 255, 120, 155);
                             q = scene_rect(q, px + 15, py - 2, 5, 4, 255, 120, 155);
+                        } else if (activity == 9) {
+                            /* Pikachu's curious ear-like signal and tiny electric spark. */
+                            int spark = (npc_clock / 12u + (unsigned int)actor) % 2u;
+                            q = scene_rect(q, px + 12, py - 5, 3, 4, 245, 220, 105);
+                            q = scene_rect(q, px + 19, py - 5, 3, 4, 245, 220, 105);
+                            if (spark)
+                                q = scene_rect(q, px + 25, py + 2, 3, 3, 255, 235, 125);
+                        } else if (activity == 10) {
+                            /* Rattata's little nose-trail while sniffing for food. */
+                            q = scene_rect(q, px + 24, py + 17, 4, 2, 224, 175, 185);
+                            q = scene_rect(q, px + 29, py + 15, 2, 2, 224, 175, 185);
                         }
                     }
                 }
