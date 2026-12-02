@@ -3065,7 +3065,7 @@ static void draw_opening_cinematic(int step)
     scr_printf("\n\nCROSS / START: Continue    TRIANGLE: Skip");
 }
 
-static void draw_live_title(int frame, int selection, int has_save, int options)
+static void draw_live_title(int frame, int selection, int has_save, int options, int battle_style)
 {
     int i;
     (void)frame;
@@ -3360,7 +3360,7 @@ int main(void)
     int spearow_story_seen = 0;
     int title_frame = 0;
     int title_selection = 0;
-    int title_options = 0;
+    int title_options = 0;\n    int battle_style = 0; /* 0 = Aurora Classic 2D, 1 = 3D battle prototype */
     int friendship_achievement = 0;
     int brock_achievement = 0;
     int lucy_achievement = 0;
@@ -3580,6 +3580,14 @@ int main(void)
                         title_selection = (title_selection + 1) % 3;
                         title_dirty = 1;
                     }
+                    if (title_options && !(buttons.btns & PAD_LEFT) && (title_previous & PAD_LEFT)) {
+                        battle_style = (battle_style + 1) % 2;
+                        title_dirty = 1;
+                    }
+                    if (title_options && !(buttons.btns & PAD_RIGHT) && (title_previous & PAD_RIGHT)) {
+                        battle_style = (battle_style + 1) % 2;
+                        title_dirty = 1;
+                    }
                     if ((!(buttons.btns & PAD_CROSS) && (title_previous & PAD_CROSS)) ||
                         (!(buttons.btns & PAD_START) && (title_previous & PAD_START)))
                         confirm = 1;
@@ -3588,7 +3596,7 @@ int main(void)
             }
         }
         if (title_dirty) {
-            draw_live_title(title_frame, title_selection, save_available, title_options);
+            draw_live_title(title_frame, title_selection, save_available, title_options, battle_style);
             title_dirty = 0;
         }
         if (confirm) {
