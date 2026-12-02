@@ -1051,6 +1051,17 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
         style = pokemon_personality_style(species, actor_ids[region][actor]);
         distance = abs(player_x - x) + abs(player_z - z);
 
+        /* Friendly wild residents sometimes stop to greet Ash's walking partner.
+           This is a brief social moment, not a battle or capture trigger. */
+        if (wild_actor_pause_until[region][actor] <= npc_clock &&
+            partner_style >= 0 && distance == 1 &&
+            (style == 0 || style == 2 || partner_style == 0 || partner_style == 2)) {
+            wild_actor_activity[region][actor] = 8;
+            wild_actor_activity_until[region][actor] = npc_clock + 180u;
+            wild_actor_pause_until[region][actor] = npc_clock + 180u;
+            continue;
+        }
+
         /* A wild Pokemon may pause to watch the world or acknowledge its neighbour. */
         if (wild_actor_pause_until[region][actor] > npc_clock) continue;
         {
@@ -1888,6 +1899,11 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                             /* Cool blue cue: this resident is cautiously keeping its distance. */
                             q = scene_rect(q, px + 15, py - 5, 3, 3, 135, 190, 245);
                             q = scene_rect(q, px + 19, py - 8, 2, 2, 135, 190, 245);
+                        } else if (activity == 8) {
+                            /* A warm heart-like greeting when a wild resident meets the partner. */
+                            q = scene_rect(q, px + 13, py - 5, 4, 4, 255, 120, 155);
+                            q = scene_rect(q, px + 18, py - 5, 4, 4, 255, 120, 155);
+                            q = scene_rect(q, px + 15, py - 2, 5, 4, 255, 120, 155);
                         }
                     }
                 }
