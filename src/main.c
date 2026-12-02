@@ -3981,8 +3981,8 @@ int main(void)
                                 friendship_memory = 1;
                                 achievement_mask |= ACH_FRIENDSHIP;
                                 achievement_save_available = save_achievements(achievement_mask);
-                            } else if (scene_type == 3) {
-                                /* Opening chapter is story progression, not an achievement. */
+                            } else if (scene_type == 3 || scene_type == 4) {
+                                /* Opening and Route 1 chapters are story progression, not achievements. */
                             } else if (scene_type == 1) {
                                 brock_achievement = 1;
                                 achievement_mask |= ACH_BROCK_COMEDY;
