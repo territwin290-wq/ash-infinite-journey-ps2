@@ -3010,6 +3010,9 @@ int main(void)
                 int r2_pressed = !(pressed & PAD_R2) && (previous_buttons & PAD_R2);
                 int l3_pressed = !(pressed & PAD_L3) && (previous_buttons & PAD_L3);
                 int cross_pressed = !(pressed & PAD_CROSS) && (previous_buttons & PAD_CROSS);
+                /* Do not let a menu's closing button trigger an overworld action
+                   later in this same controller frame. */
+                int screen_was_open = pause_screen || dex_screen || party_screen || shop_screen || craft_screen || conversation_screen || achievement_room || achievement_screen || scene_active;
 
                 if (r2_pressed) {
                     sprint_toggle = !sprint_toggle;
@@ -3593,35 +3596,35 @@ int main(void)
                 }
 
                 /* PS2 pad bits are active-low: a new press changes 1 to 0. */
-                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && triangle_pressed) {
+                if (!screen_was_open && !dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && triangle_pressed) {
                     conversation_screen = 1;
                     conversation_target = 1;
                     conversation_selection = 0;
                     message = "You turn to your lead Pokemon and begin a quiet conversation.";
                 }
 
-                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && l1_pressed) {
+                if (!screen_was_open && !dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && l1_pressed) {
                     party_screen = 1;
                     party_selection = 0;
                 }
 
-                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && l3_pressed) {
+                if (!screen_was_open && !dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !scene_active && !in_battle && !pending_choice && l3_pressed) {
                     dex_screen = 1;
                     dex_selection = 0;
                 }
 
-                if (!pause_screen && !resumed_from_pause && !dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && start_pressed) {
+                if (!screen_was_open && !pause_screen && !resumed_from_pause && !dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && start_pressed) {
                     pause_screen = 1;
                 }
 
-                if (!pause_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice &&
+                if (!screen_was_open && !pause_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice &&
                     (select_pressed || l2_pressed)) {
                     scene_active = 1;
                     scene_step = 0;
                     scene_type = select_pressed ? 1 : 2;
                 }
 
-                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
+                if (!screen_was_open && !dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
                     int wild_nearby = wild_actor_adjacent(region, player_x, player_z);
                     int resident = town_npc_adjacent(region, player_x, player_z);
                     if (wild_nearby >= 0) {
