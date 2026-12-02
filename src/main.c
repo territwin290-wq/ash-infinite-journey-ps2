@@ -1848,6 +1848,71 @@ static qword_t *draw_species_portrait(qword_t *q, int x, int y, int species)
     return q;
 }
 
+/* Aurora Classic battle presentation: a calm, readable 2D battle stage. */
+static void draw_classic_battle(int player_species, int player_hp,
+                                int wild_species, int wild_hp,
+                                int menu_selection)
+{
+    static framebuffer_t frame;
+    static zbuffer_t z;
+    static packet_t *packet = NULL;
+    static int initialized = 0;
+    qword_t *q;
+    int player_max = pokemon_max_hp(player_species);
+    int wild_max = pokemon_max_hp(wild_species);
+    int player_bar = player_max > 0 ? (player_hp * 150) / player_max : 0;
+    int wild_bar = wild_max > 0 ? (wild_hp * 150) / wild_max : 0;
+
+    if (!initialized) {
+        frame.width = 512; frame.height = 448; frame.mask = 0;
+        frame.psm = GS_PSM_32;
+        frame.address = graph_vram_allocate(frame.width, frame.height, frame.psm, GRAPH_ALIGN_PAGE);
+        if (frame.address < 0) return;
+        z.enable = 0; z.address = 0; z.mask = 0; z.zsm = 0;
+        packet = packet_init(1024, PACKET_NORMAL);
+        if (!packet) return;
+        dma_channel_initialize(DMA_CHANNEL_GIF, NULL, 0);
+        dma_channel_fast_waits(DMA_CHANNEL_GIF);
+        graph_initialize(frame.address, frame.width, frame.height, frame.psm, 0, 0);
+        initialized = 1;
+    }
+    q = packet->data;
+    q = draw_setup_environment(q, 0, &frame, &z);
+    q = scene_rect(q, 0, 0, 512, 448, 18, 59, 70);
+    q = scene_rect(q, 0, 0, 512, 7, 117, 215, 192);
+    q = scene_rect(q, 18, 18, 476, 412, 15, 43, 54);
+    q = scene_text(q, 30, 27, "AURORA CLASSIC", 2, 241, 235, 211);
+    q = scene_rect(q, 28, 72, 456, 3, 69, 139, 133);
+    q = scene_rect(q, 28, 75, 456, 1, 232, 198, 111);
+    q = scene_rect(q, 42, 91, 208, 84, 236, 231, 210);
+    q = scene_rect(q, 48, 97, 196, 72, 248, 245, 229);
+    q = scene_text(q, 58, 108, pokemon_name(wild_species), 2, 24, 65, 72);
+    q = scene_text(q, 58, 136, "OPPONENT", 1, 70, 113, 106);
+    q = scene_rect(q, 58, 151, 154, 7, 24, 65, 72);
+    q = scene_rect(q, 60, 153, wild_bar, 3, 232, 190, 91);
+    q = scene_rect(q, 284, 184, 180, 128, 21, 73, 73);
+    q = scene_rect(q, 290, 190, 168, 116, 31, 91, 85);
+    q = draw_species_portrait(q, 350, 224, wild_species);
+    q = scene_rect(q, 28, 250, 220, 91, 236, 231, 210);
+    q = scene_rect(q, 34, 256, 208, 79, 248, 245, 229);
+    q = scene_text(q, 46, 268, pokemon_name(player_species), 2, 24, 65, 72);
+    q = scene_text(q, 46, 294, "YOUR PARTNER", 1, 70, 113, 106);
+    q = scene_rect(q, 46, 312, 166, 8, 24, 65, 72);
+    q = scene_rect(q, 48, 314, player_bar, 4, 117, 215, 192);
+    q = draw_species_portrait(q, 306, 276, player_species);
+    q = scene_rect(q, 28, 356, 456, 64, 241, 235, 216);
+    q = scene_rect(q, 34, 362, 444, 52, 252, 249, 237);
+    q = scene_text(q, 46, 372, "WHAT WILL YOU DO?", 1, 24, 65, 72);
+    q = scene_text(q, 46, 391, menu_selection == 0 ? "> FIGHT" : "  FIGHT", 1, menu_selection == 0 ? 178 : 24, menu_selection == 0 ? 139 : 65, menu_selection == 0 ? 56 : 72);
+    q = scene_text(q, 150, 391, menu_selection == 1 ? "> POKEMON" : "  POKEMON", 1, menu_selection == 1 ? 178 : 24, menu_selection == 1 ? 139 : 65, menu_selection == 1 ? 56 : 72);
+    q = scene_text(q, 300, 391, menu_selection == 2 ? "> BAG" : "  BAG", 1, menu_selection == 2 ? 178 : 24, menu_selection == 2 ? 139 : 65, menu_selection == 2 ? 56 : 72);
+    q = scene_text(q, 382, 391, menu_selection == 3 ? "> RUN" : "  RUN", 1, menu_selection == 3 ? 178 : 24, menu_selection == 3 ? 139 : 65, menu_selection == 3 ? 56 : 72);
+    dma_channel_wait(DMA_CHANNEL_GIF, 0);
+    dma_channel_send_chain(DMA_CHANNEL_GIF, packet->data, q - packet->data, 0, 0);
+    draw_wait_finish();
+    graph_wait_vsync();
+}
+
 static unsigned int scene_glyph(char c)
 {
     switch (c) {
@@ -3364,6 +3429,7 @@ int main(void)
     int title_selection = 0;
     int title_options = 0;
     int battle_style = 0; /* 0 = Aurora Classic 2D, 1 = 3D battle prototype */
+    int classic_menu_selection = 0;
     int friendship_achievement = 0;
     int brock_achievement = 0;
     int lucy_achievement = 0;
@@ -4573,6 +4639,9 @@ int main(void)
             draw_achievement_archive(achievement_mask, achievement_save_available, brock_comedy_count);
         } else if (scene_active) {
             draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, battle_victories);
+        } else if (in_battle && battle_style == 0) {
+            draw_classic_battle((int)party_species[0], player_hp,
+                                wild_species_id, wild_hp, classic_menu_selection);
         } else {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
