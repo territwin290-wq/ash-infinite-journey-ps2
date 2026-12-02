@@ -4701,8 +4701,14 @@ int main(void)
         } else if (scene_active) {
             draw_story_scene(scene_type, scene_step, friendship_achievement, brock_achievement, lucy_achievement, lucy_relationship, brock_comedy_count, battle_victories);
         } else if (in_battle) {
-            draw_classic_battle((int)party_species[0], player_hp,
-                                wild_species_id, wild_hp, classic_menu_selection);
+            /* Render the battle through the GS graphics path. The text-console
+               diagnostic renderer does not replace the previous GS frame, so
+               ARMSX2 can appear frozen on the overworld even while input runs. */
+            draw_world_graphics(region, player_x, player_z, connected, sprinting,
+                                1, player_hp, wild_hp, wild_species_id,
+                                party_count, 0, 0, 0, message, party_species,
+                                party_individual_id, pokemon_bond, pokemon_memory,
+                                0, 0, 0, 0, 0, 0, 0, capture_balls);
         } else {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
