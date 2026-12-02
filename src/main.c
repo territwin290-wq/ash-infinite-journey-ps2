@@ -1068,6 +1068,7 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
         int x, z, species, choice, tries, style, distance, move_interval;
         int time_phase = world_time_phase();
         int weather = world_weather(region);
+        int shelter_found = 0, shelter_x = 0, shelter_z = 0, shelter_distance = 999;
         float partner_dx, partner_dz;
         int partner_close;
         int away_x = 0, away_z = 0;
@@ -1101,6 +1102,38 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
         partner_close = lead_partner_world_valid &&
             lead_partner_world_region == region &&
             partner_dx * partner_dx + partner_dz * partner_dz <= 1.35f;
+
+        /* During rain, birds and small insects look for a dry tile beside a tree. */
+        if (weather == 2 && (species == 2 || species == 4 || species == 5)) {
+            int tx, tz, d;
+            for (tx = 1; tx < MAP_WIDTH - 1; ++tx) {
+                for (tz = 1; tz < MAP_HEIGHT - 1; ++tz) {
+                    if (world_tile(region, tx, tz) != 'T') continue;
+                    for (d = 0; d < 4; ++d) {
+                        int sx = tx + dx[d], sz = tz + dz[d];
+                        char shelter_tile = world_tile(region, sx, sz);
+                        int shelter_d = abs(sx - x) + abs(sz - z);
+                        if ((shelter_tile != '.' && shelter_tile != 'g') ||
+                            is_blocked(region, sx, sz) ||
+                            (sx == player_x && sz == player_z) ||
+                            wild_actor_at(region, sx, sz)) continue;
+                        if (shelter_d < shelter_distance) {
+                            shelter_distance = shelter_d;
+                            shelter_x = sx;
+                            shelter_z = sz;
+                            shelter_found = 1;
+                        }
+                    }
+                }
+            }
+            if (shelter_distance > 7) shelter_found = 0;
+            if (shelter_found && shelter_distance == 0) {
+                wild_actor_activity[region][actor] = 11;
+                wild_actor_activity_until[region][actor] = npc_clock + 300u;
+                wild_actor_pause_until[region][actor] = npc_clock + 300u;
+                continue;
+            }
+        }
 
         /* Friendly wild residents greet the actual follower position, not Ash's tile.
            This is a brief social moment, not a battle or capture trigger. */
@@ -1179,7 +1212,16 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
         /* Wild residents also read the temperament of Ash's lead partner.
            A shy partner makes cautious residents give the pair extra room;
            playful or bold partners invite curious residents to approach. */
-        if (distance <= (partner_style >= 0 ? 5 : 4) && distance > 1 &&
+        if (shelter_found) {
+            /* Shelter takes priority over social wandering while rain is falling. */
+            wild_actor_activity[region][actor] = 11;
+            wild_actor_activity_until[region][actor] = npc_clock + 180u;
+            choice = abs(shelter_x - x) >= abs(shelter_z - z) ?
+                (shelter_x > x ? 0 : (shelter_x < x ? 2 :
+                 (shelter_z > z ? 1 : 3))) :
+                (shelter_z > z ? 1 : (shelter_z < z ? 3 :
+                 (shelter_x > x ? 0 : 2)));
+        } else if (distance <= (partner_style >= 0 ? 5 : 4) && distance > 1 &&
             (style == 1 || partner_style == 1 || style == 2 ||
              partner_style == 0 || partner_style == 2 ||
              (style == 0 && ((npc_clock / 90u + (unsigned int)actor) % 2u == 0u)))) {
@@ -2023,6 +2065,11 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                             /* Rattata's little nose-trail while sniffing for food. */
                             q = scene_rect(q, px + 24, py + 17, 4, 2, 224, 175, 185);
                             q = scene_rect(q, px + 29, py + 15, 2, 2, 224, 175, 185);
+                        } else if (activity == 11) {
+                            /* A tiny blue canopy cue marks a resident sheltering from rain. */
+                            q = scene_rect(q, px + 8, py - 5, 16, 3, 115, 175, 220);
+                            q = scene_rect(q, px + 12, py - 8, 8, 3, 155, 205, 240);
+                            q = scene_rect(q, px + 15, py - 2, 2, 3, 115, 175, 220);
                         }
                     }
                 }
