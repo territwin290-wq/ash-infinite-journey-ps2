@@ -1116,7 +1116,7 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
                         if ((shelter_tile != '.' && shelter_tile != 'g') ||
                             is_blocked(region, sx, sz) ||
                             (sx == player_x && sz == player_z) ||
-                            wild_actor_at(region, sx, sz)) continue;
+                            ((sx != x || sz != z) && wild_actor_at(region, sx, sz))) continue;
                         if (shelter_d < shelter_distance) {
                             shelter_distance = shelter_d;
                             shelter_x = sx;
