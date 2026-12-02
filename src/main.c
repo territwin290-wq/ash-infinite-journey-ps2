@@ -2504,45 +2504,98 @@ static void draw_world_graphics(int region, int player_x, int player_z,
             }
         }
     } else {
-        /* Battle presentation uses the same full-screen stage. */
-        q = scene_rect(q, 18, 18, 180, 54, 34, 48, 68);
-        q = scene_rect(q, 314, 116, 180, 54, 34, 48, 68);
-        q = scene_rect(q, 30, 34, 140, 8, 65, 65, 65);
-        q = scene_rect(q, 30, 34, (float)(140 * clamp(player_hp,0,15) / 15), 8,
-                       77, 208, 103);
-        q = scene_rect(q, 326, 132, 140, 8, 65, 65, 65);
-        q = scene_rect(q, 326, 132, (float)(140 * clamp(wild_hp,0,15) / 15), 8,
-                       218, 83, 74);
-        /* Creature silhouettes use species palettes until full sprite sheets arrive. */
+        /* Battle arena: layered sky, distant ridge and two raised creature platforms. */
+        q = scene_rect(q, 0, 0, 512, 352, 104, 157, 181);
+        q = scene_rect(q, 0, 190, 512, 162, 91, 143, 116);
+        q = scene_rect(q, 0, 214, 512, 138, 75, 126, 96);
+        q = scene_rect(q, 0, 326, 512, 26, 55, 93, 75);
+        q = scene_rect(q, 44, 300, 176, 18, 61, 105, 79);
+        q = scene_rect(q, 54, 294, 156, 8, 107, 151, 104);
+        q = scene_rect(q, 300, 182, 172, 16, 61, 105, 79);
+        q = scene_rect(q, 310, 176, 152, 8, 107, 151, 104);
+
+        /* Trainer status panels, with clearer nameplate and segmented health tracks. */
+        q = scene_rect(q, 18, 18, 190, 66, 26, 39, 55);
+        q = scene_rect(q, 22, 22, 182, 58, 226, 224, 196);
+        q = scene_rect(q, 26, 26, 174, 50, 34, 51, 65);
+        q = scene_text(q, 34, 32, "YOUR PARTNER", 1, 255, 239, 196);
+        q = scene_rect(q, 34, 51, 146, 10, 62, 69, 78);
+        q = scene_rect(q, 34, 51, (float)(146 * clamp(player_hp,0,15) / 15), 10,
+                       82, 218, 119);
+        q = scene_rect(q, 314, 102, 180, 66, 26, 39, 55);
+        q = scene_rect(q, 318, 106, 172, 58, 226, 224, 196);
+        q = scene_rect(q, 322, 110, 164, 50, 34, 51, 65);
+        q = scene_text(q, 330, 116, "WILD POKEMON", 1, 255, 239, 196);
+        q = scene_rect(q, 330, 135, 138, 10, 62, 69, 78);
+        q = scene_rect(q, 330, 135, (float)(138 * clamp(wild_hp,0,15) / 15), 10,
+                       235, 105, 83);
+
+        /* Larger pixel-art battle creatures. Pikachu gets its own unmistakable ears,
+           red cheeks and lightning tail; other species retain distinct type palettes. */
         {
-            int p = party_count > 0 ? (int)party_species[0] : 25;
+            int p = party_count > 0 ? (int)party_species[0] : 1;
             int pr = 242, pg = 202, pb = 48;
-            int wr = 186, wg = 132, wb = 89;
-            if (p == 1 || p == 2 || p == 3) { pr = 70; pg = 166; pb = 91; }
-            else if (p == 4 || p == 5 || p == 6) { pr = 231; pg = 105; pb = 54; }
-            else if (p == 7 || p == 8 || p == 9) { pr = 75; pg = 151; pb = 211; }
-            if (wild_species_id == 1 || wild_species_id == 2 || wild_species_id == 3) { wr = 70; wg = 166; wb = 91; }
-            else if (wild_species_id == 4 || wild_species_id == 5 || wild_species_id == 6) { wr = 231; wg = 105; wb = 54; }
-            else if (wild_species_id == 7 || wild_species_id == 8 || wild_species_id == 9) { wr = 75; wg = 151; wb = 211; }
-            else if (wild_species_id == 25) { wr = 244; wg = 207; wb = 54; }
-            /* Player-side partner: body, head, ears, feet and tail/leaf detail. */
-            q = scene_rect(q, 94, 273 - bob, 60, 28, pr, pg, pb);
-            q = scene_rect(q, 108, 248 - bob, 34, 32, pr, pg, pb);
-            q = scene_rect(q, 108, 239 - bob, 10, 18, pr, pg, pb);
-            q = scene_rect(q, 132, 239 - bob, 10, 18, pr, pg, pb);
-            q = scene_rect(q, 101, 294 - bob, 13, 15, pr, pg, pb);
-            q = scene_rect(q, 137, 294 - bob, 13, 15, pr, pg, pb);
-            q = scene_rect(q, 119, 260, 4, 4, 28, 35, 42);
-            q = scene_rect(q, 135, 260, 4, 4, 28, 35, 42);
-            /* Opponent-side wild partner with a different silhouette and palette. */
-            q = scene_rect(q, 364, 131 - bob, 70, 31, wr, wg, wb);
-            q = scene_rect(q, 380, 105 - bob, 42, 35, wr, wg, wb);
-            q = scene_rect(q, 378, 96 - bob, 12, 19, wr, wg, wb);
-            q = scene_rect(q, 411, 96 - bob, 12, 19, wr, wg, wb);
-            q = scene_rect(q, 372, 153 - bob, 15, 14, wr, wg, wb);
-            q = scene_rect(q, 416, 153 - bob, 15, 14, wr, wg, wb);
-            q = scene_rect(q, 389, 118, 4, 4, 28, 35, 42);
-            q = scene_rect(q, 410, 118, 4, 4, 28, 35, 42);
+            int wr = 181, wg = 143, wb = 99;
+            int player_y = 0, wild_y = 0;
+            if (p == 1) { pr = 244; pg = 207; pb = 54; }
+            else if (p == 2 || p == 3) { pr = 150; pg = 184; pb = 104; }
+            else if (p >= 4 && p <= 6) { pr = 231; pg = 105; pb = 54; }
+            else if (p >= 7 && p <= 9) { pr = 75; pg = 151; pb = 211; }
+            if (wild_species_id == 1 || wild_species_id == 25) { wr = 244; wg = 207; wb = 54; }
+            else if (wild_species_id == 2 || wild_species_id == 3) { wr = 157; wg = 133; wb = 96; }
+            else if (wild_species_id >= 4 && wild_species_id <= 6) { wr = 231; wg = 105; wb = 54; }
+            else if (wild_species_id >= 7 && wild_species_id <= 9) { wr = 75; wg = 151; wb = 211; }
+
+            /* Back-facing player-side creature, planted on the near platform. */
+            q = scene_rect(q, 91, 283 - bob, 82, 7, 49, 83, 66);
+            q = scene_rect(q, 100, 252 - bob, 62, 42, pr, pg, pb);
+            q = scene_rect(q, 111, 229 - bob, 42, 39, pr, pg, pb);
+            q = scene_rect(q, 106, 238 - bob, 12, 17, pr, pg, pb);
+            q = scene_rect(q, 147, 238 - bob, 12, 17, pr, pg, pb);
+            q = scene_rect(q, 104, 285 - bob, 18, 17, pr, pg, pb);
+            q = scene_rect(q, 143, 285 - bob, 18, 17, pr, pg, pb);
+            q = scene_rect(q, 107, 299 - bob, 19, 5, 45, 42, 39);
+            q = scene_rect(q, 142, 299 - bob, 19, 5, 45, 42, 39);
+            q = scene_rect(q, 119, 248 - bob, 5, 5, 35, 40, 45);
+            q = scene_rect(q, 143, 248 - bob, 5, 5, 35, 40, 45);
+            if (p == 1) {
+                q = scene_rect(q, 110, 211 - bob, 10, 28, 244, 207, 54);
+                q = scene_rect(q, 151, 211 - bob, 10, 28, 244, 207, 54);
+                q = scene_rect(q, 113, 210 - bob, 5, 12, 42, 43, 47);
+                q = scene_rect(q, 154, 210 - bob, 5, 12, 42, 43, 47);
+                q = scene_rect(q, 103, 255 - bob, 10, 9, 211, 66, 65);
+                q = scene_rect(q, 151, 255 - bob, 10, 9, 211, 66, 65);
+                q = scene_rect(q, 161, 267 - bob, 15, 6, 244, 207, 54);
+                q = scene_rect(q, 173, 257 - bob, 7, 15, 244, 207, 54);
+                q = scene_rect(q, 177, 252 - bob, 9, 7, 45, 42, 39);
+            } else {
+                q = scene_rect(q, 98, 264 - bob, 12, 14, pr, pg, pb);
+                q = scene_rect(q, 153, 264 - bob, 12, 14, pr, pg, pb);
+            }
+
+            /* Wild creature faces the player, with a matching shadow and grounded feet. */
+            q = scene_rect(q, 339, 184 - bob, 100, 7, 49, 83, 66);
+            q = scene_rect(q, 354, 147 - bob, 74, 38, wr, wg, wb);
+            q = scene_rect(q, 370, 117 - bob, 48, 42, wr, wg, wb);
+            q = scene_rect(q, 366, 105 - bob, 15, 23, wr, wg, wb);
+            q = scene_rect(q, 407, 105 - bob, 15, 23, wr, wg, wb);
+            q = scene_rect(q, 350, 173 - bob, 20, 16, wr, wg, wb);
+            q = scene_rect(q, 414, 173 - bob, 20, 16, wr, wg, wb);
+            q = scene_rect(q, 355, 185 - bob, 22, 5, 45, 42, 39);
+            q = scene_rect(q, 412, 185 - bob, 22, 5, 45, 42, 39);
+            q = scene_rect(q, 379, 135 - bob, 5, 5, 35, 40, 45);
+            q = scene_rect(q, 407, 135 - bob, 5, 5, 35, 40, 45);
+            if (wild_species_id == 1 || wild_species_id == 25) {
+                q = scene_rect(q, 366, 101 - bob, 10, 27, 244, 207, 54);
+                q = scene_rect(q, 411, 101 - bob, 10, 27, 244, 207, 54);
+                q = scene_rect(q, 369, 100 - bob, 5, 12, 42, 43, 47);
+                q = scene_rect(q, 414, 100 - bob, 5, 12, 42, 43, 47);
+                q = scene_rect(q, 352, 145 - bob, 10, 9, 211, 66, 65);
+                q = scene_rect(q, 420, 145 - bob, 10, 9, 211, 66, 65);
+                q = scene_rect(q, 428, 158 - bob, 15, 6, 244, 207, 54);
+                q = scene_rect(q, 440, 148 - bob, 7, 15, 244, 207, 54);
+                q = scene_rect(q, 444, 143 - bob, 9, 7, 45, 42, 39);
+            }
         }
     }
 
