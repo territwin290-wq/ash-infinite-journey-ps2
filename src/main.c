@@ -3093,6 +3093,8 @@ static void draw_live_title(int frame, int selection, int has_save, int options,
     if (options) {
         scr_printf("\nOPTIONS PREVIEW\n");
         scr_printf("Sound: planned | Display: PS2 text prototype\n");
+        scr_printf("BATTLE STYLE: %s\\n", battle_style == 0 ? "AURORA CLASSIC 2D" : "3D BATTLES");
+        scr_printf("LEFT / RIGHT: Change battle style\\n");
         scr_printf("Controls: D-pad move, R2 walk/run, L3 Pokedex, Cross confirm, Circle interact\n");
     }
     scr_printf("\nCreated by TJ Northeast\n");
@@ -3360,7 +3362,8 @@ int main(void)
     int spearow_story_seen = 0;
     int title_frame = 0;
     int title_selection = 0;
-    int title_options = 0;\n    int battle_style = 0; /* 0 = Aurora Classic 2D, 1 = 3D battle prototype */
+    int title_options = 0;
+    int battle_style = 0; /* 0 = Aurora Classic 2D, 1 = 3D battle prototype */
     int friendship_achievement = 0;
     int brock_achievement = 0;
     int lucy_achievement = 0;
