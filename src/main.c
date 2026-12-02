@@ -1837,6 +1837,15 @@ static void draw_world_graphics(int region, int player_x, int player_z,
             int wx, wz, species;
             if (wild_actor_position_at(region, actor, &wx, &wz, &species)) {
                 int rx = wx - cam_x, rz = wz - cam_z;
+                int gaze_x = 0, gaze_z = 0;
+                if (lead_partner_world_valid && lead_partner_world_region == region &&
+                    (lead_partner_world_x - (float)wx) * (lead_partner_world_x - (float)wx) +
+                    (lead_partner_world_z - (float)wz) * (lead_partner_world_z - (float)wz) <= 16.0f) {
+                    if (lead_partner_world_x > (float)wx + 0.2f) gaze_x = 2;
+                    else if (lead_partner_world_x < (float)wx - 0.2f) gaze_x = -2;
+                    if (lead_partner_world_z > (float)wz + 0.2f) gaze_z = 1;
+                    else if (lead_partner_world_z < (float)wz - 0.2f) gaze_z = -1;
+                }
                 if (rx >= 0 && rx < view_cols && rz >= 0 && rz < view_rows) {
                     int px = rx * tile, py = rz * tile;
                     int bob = (int)((npc_clock / 18u + (unsigned int)(actor * 2)) % 3u);
@@ -1853,8 +1862,9 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                     q = scene_rect(q, px + 11, py + 8 - bob, 12, 10, body_r, body_g, body_b);
                     q = scene_rect(q, px + 8, py + 4 - bob, 5, 9, body_r, body_g, body_b);
                     q = scene_rect(q, px + 21, py + 4 - bob, 5, 9, body_r, body_g, body_b);
-                    q = scene_rect(q, px + 13, py + 11 - bob, 2, 2, 30, 35, 40);
-                    q = scene_rect(q, px + 20, py + 11 - bob, 2, 2, 30, 35, 40);
+                    /* Nearby wild residents visibly look toward Ash's follower. */
+                    q = scene_rect(q, px + 13 + gaze_x, py + 11 - bob + gaze_z, 2, 2, 30, 35, 40);
+                    q = scene_rect(q, px + 20 + gaze_x, py + 11 - bob + gaze_z, 2, 2, 30, 35, 40);
                     /* Small species cues make idle poses feel less uniform. */
                     if (species == 2) {
                         int wing = (npc_clock / 12u + (unsigned int)actor) % 2u ? 2 : 0;
