@@ -4121,7 +4121,13 @@ int main(void)
                             "You declined, but the memory-card save failed.";
                     }
                 } else if (in_battle) {
-                    if (select_pressed) {
+                    if (battle_style == 0 && (!(pressed & PAD_UP) && (previous_buttons & PAD_UP))) {
+                        classic_menu_selection = (classic_menu_selection + 3) % 4;
+                        message = "Aurora Classic: choose your battle command.";
+                    } else if (battle_style == 0 && (!(pressed & PAD_DOWN) && (previous_buttons & PAD_DOWN))) {
+                        classic_menu_selection = (classic_menu_selection + 1) % 4;
+                        message = "Aurora Classic: choose your battle command.";
+                    } else if (select_pressed) {
                         strategy_mode = (strategy_mode + 1) % 5;
                         message = strategy_mode == 0 ? "Strategy: Flank. R1 orders a reposition and follow-up." :
                             strategy_mode == 1 ? "Strategy: Countershield. R1 prepares a defensive counter." :
