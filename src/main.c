@@ -1827,6 +1827,7 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                                 const unsigned int party_species[PARTY_CAPACITY],
                                 const unsigned int party_individual_id[PARTY_CAPACITY],
                                 const unsigned int pokemon_bond[PARTY_CAPACITY],
+                                const unsigned int pokemon_memory[PARTY_CAPACITY],
                                 int pause_open, int dex_open, int dex_selection,
                                 unsigned int dex_seen, unsigned int dex_caught,
                                 int party_open, int party_selection, int capture_balls)
@@ -2597,8 +2598,24 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                            i == party_selection ? 255 : 205,
                            i == party_selection ? 242 : 224,
                            i == party_selection ? 190 : 216);
+            unsigned int memory_bits = pokemon_memory[i];
+            int memory_count = 0;
+            int bit;
+            for (bit = 0; bit < 8; ++bit) {
+                if (memory_bits & (1u << bit)) memory_count++;
+            }
             snprintf(line, sizeof(line), "PERSONALITY: %s", pokemon_temperament((int)party_species[i], party_individual_id[i]));
             q = scene_text(q, 92, 141 + i * 34, line, 1, 180, 226, 238);
+            snprintf(line, sizeof(line), "BOND %3u", pokemon_bond[i] > 100u ? 100u : pokemon_bond[i]);
+            q = scene_text(q, 286, 141 + i * 34, line, 1, 255, 221, 135);
+            q = scene_rect(q, 286, 152 + i * 34, 88, 4, 48, 66, 82);
+            q = scene_rect(q, 286, 152 + i * 34,
+                           (int)((pokemon_bond[i] > 100u ? 100u : pokemon_bond[i]) * 88u / 100u),
+                           4, 75, 207, 190);
+            if (i == party_selection) {
+                snprintf(line, sizeof(line), "SHARED MEMORIES: %d", memory_count);
+                q = scene_text(q, 72, 365, line, 1, 180, 226, 238);
+            }
         }
         snprintf(line, sizeof(line), "CAPSULES: %d   TEAM: %d/%d", capture_balls, party_count, PARTY_CAPACITY);
         q = scene_text(q, 72, 342, line, 1, 255, 221, 135);
@@ -2991,7 +3008,7 @@ int main(void)
     }
     scr_printf("BOOT CHECK 9: PARTY DATA READ\\n");
     if (!load_bonds(party_individual_id, party_species, pokemon_bond, pokemon_memory, wild_trust))
-        save_bonds(party_individual_id, pokemon_bond, pokemon_memory, wild_trust);
+        save_bonds(party_individual_id, pokemon_bond, pokemon_memory, pokemon_memory, wild_trust);
     friendship_achievement = (achievement_mask & ACH_FRIENDSHIP) ? 1 : 0;
     brock_achievement = (achievement_mask & ACH_BROCK_COMEDY) ? 1 : 0;
     lucy_achievement = (achievement_mask & ACH_LUCY_HEART) ? 1 : 0;
@@ -3845,7 +3862,7 @@ int main(void)
                             friendship_memory, battle_victories, battle_escapes);
                         save_world(region, player_x, player_z);
                         save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
-                        save_bonds(party_individual_id, pokemon_bond, pokemon_memory, wild_trust);
+                        save_bonds(party_individual_id, pokemon_bond, pokemon_memory, pokemon_memory, wild_trust);
                         save_dex(dex_model, dex_seen, dex_caught);
                         message = save_available ?
                             "Nurse Joy has restored your lead Pokemon to full health. Recovery checkpoint saved." :
@@ -3958,12 +3975,12 @@ int main(void)
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
                                 party_count, 0, 0, 0, "", party_species,
-                                party_individual_id, pokemon_bond, 1, 0, 0, 0, 0, 0, 0, capture_balls);
+                                party_individual_id, pokemon_bond, pokemon_memory, 1, 0, 0, 0, 0, 0, 0, capture_balls);
         } else if (conversation_screen) {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
                                 party_count, 1, conversation_selection, conversation_target,
-                                message, party_species, party_individual_id, pokemon_bond, 0, 0, 0, 0, 0, 0, 0, capture_balls);
+                                message, party_species, party_individual_id, pokemon_bond, pokemon_memory, 0, 0, 0, 0, 0, 0, 0, capture_balls);
         } else if (craft_screen) {
             scr_clear();scr_printf("CRAFTING & COOKING RECIPE BOOK\n==============================\n\n");
             scr_printf("%s Potion: 2 herbs + 1 berry\n",craft_selection==0?">":" ");
@@ -3980,13 +3997,13 @@ int main(void)
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
                                 party_count, 0, 0, 0, "", party_species,
-                                party_individual_id, pokemon_bond, 0,
+                                party_individual_id, pokemon_bond, pokemon_memory, 0,
                                 1, dex_selection, dex_seen, dex_caught, 0, 0, capture_balls);
         } else if (party_screen) {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
                                 party_count, 0, 0, 0, "", party_species,
-                                party_individual_id, pokemon_bond, 0,
+                                party_individual_id, pokemon_bond, pokemon_memory, 0,
                                 0, 0, 0, 0, 1, party_selection, capture_balls);
         } else if (achievement_room) {
             draw_achievement_room(achievement_mask, room_selection, brock_comedy_count);
@@ -3997,7 +4014,7 @@ int main(void)
         } else {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
-                                party_count, 0, 0, 0, "", party_species, party_individual_id, pokemon_bond, 0, 0, 0, 0, 0, 0, 0, capture_balls);
+                                party_count, 0, 0, 0, "", party_species, party_individual_id, pokemon_bond, pokemon_memory, 0, 0, 0, 0, 0, 0, 0, capture_balls);
         }
         DelayThread(16000);
     }
