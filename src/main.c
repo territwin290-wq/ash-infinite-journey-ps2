@@ -3687,6 +3687,7 @@ int main(void)
                 int resumed_from_pause = 0;
                 int next_x = player_x;
                 int next_z = player_z;
+                int next_region = region;
                 int changed_region = 0;
                 int circle_pressed = !(pressed & PAD_CIRCLE) && (previous_buttons & PAD_CIRCLE);
                 int square_pressed = !(pressed & PAD_SQUARE) && (previous_buttons & PAD_SQUARE);
@@ -4256,24 +4257,27 @@ int main(void)
                 else if (move_ready && !(pressed & PAD_UP)) next_z -= step;
                 else if (move_ready && !(pressed & PAD_DOWN)) next_z += step;
 
+                /* Stage area changes in next_region. Never mutate the live region
+                   until the destination tile has passed collision checks. */
                 if (next_z < 0 && next_x >= 8 && next_x <= 12 && region < REGION_FOREST) {
-                    region++;
-                    next_z = MAP_HEIGHT - 1;
+                    next_region = region + 1;
+                    next_z = MAP_HEIGHT - 2;
                     changed_region = 1;
-                    message = region == REGION_VIRIDIAN ?
+                    message = next_region == REGION_VIRIDIAN ?
                         "You arrive in Viridian City, between Route 1 and Route 2." :
                         "You continue north along the Kanto road.";
                 } else if (next_z >= MAP_HEIGHT && next_x >= 8 && next_x <= 12 && region > REGION_PALLET) {
-                    region--;
-                    next_z = 0;
+                    next_region = region - 1;
+                    next_z = 1;
                     changed_region = 1;
                     message = "You head south along the Kanto road.";
                 }
                 next_x = clamp(next_x, 0, MAP_WIDTH - 1);
                 next_z = clamp(next_z, 0, MAP_HEIGHT - 1);
 
-                if (!pause_screen && !dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(region, next_x, next_z) &&
-                    !wild_actor_at(region, next_x, next_z)) {
+                if (!pause_screen && !dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(next_region, next_x, next_z) &&
+                    !wild_actor_at(next_region, next_x, next_z)) {
+                    region = next_region;
                     player_x = next_x;
                     player_z = next_z;
                     /* Refresh resident avoidance immediately so the same frame's
