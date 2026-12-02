@@ -3128,6 +3128,173 @@ static void draw_pause_menu(void)
     graph_wait_vsync();
 }
 
+
+/* Temporary 32-bit-inspired Pokémon adventure intro.
+ * This is an original in-engine pixel-art sequence, not ripped anime footage. */
+static qword_t *draw_intro_ash(qword_t *q, int x, int y, int pose)
+{
+    q = scene_rect(q, x + 7, y, 18, 8, 205, 54, 42);       /* cap */
+    q = scene_rect(q, x + 3, y + 6, 27, 5, 188, 42, 35);
+    q = scene_rect(q, x + 9, y + 11, 16, 13, 236, 183, 139);
+    q = scene_rect(q, x + 7, y + 22, 21, 22, 45, 105, 190); /* jacket */
+    q = scene_rect(q, x + 5, y + 42, 10, 15, 48, 55, 72);
+    q = scene_rect(q, x + 20, y + 42, 10, 15, 48, 55, 72);
+    q = scene_rect(q, x + 4, y + 55, 12, 4, 235, 235, 226);
+    q = scene_rect(q, x + 19, y + 55, 12, 4, 235, 235, 226);
+    q = scene_rect(q, x + 12, y + 15, 3, 3, 25, 35, 45);
+    q = scene_rect(q, x + 21, y + 15, 3, 3, 25, 35, 45);
+    if (pose) q = scene_rect(q, x + 29, y + 26, 9, 5, 236, 183, 139);
+    return q;
+}
+
+static qword_t *draw_intro_pikachu(qword_t *q, int x, int y, int frame)
+{
+    q = scene_rect(q, x + 5, y, 7, 22, 238, 190, 42);
+    q = scene_rect(q, x + 25, y + 1, 7, 21, 238, 190, 42);
+    q = scene_rect(q, x + 8, y + 7, 23, 26, 246, 207, 65);
+    q = scene_rect(q, x + 4, y + 17, 5, 8, 226, 65, 58);
+    q = scene_rect(q, x + 30, y + 17, 5, 8, 226, 65, 58);
+    q = scene_rect(q, x + 12, y + 15, 3, 4, 28, 30, 34);
+    q = scene_rect(q, x + 24, y + 15, 3, 4, 28, 30, 34);
+    q = scene_rect(q, x + 18, y + 23, 4, 3, 75, 45, 38);
+    q = scene_rect(q, x + 28, y + 28, 9, 5, 246, 207, 65);
+    q = scene_rect(q, x + 36, y + 23, 8, 5, 190, 49, 42);
+    q = scene_rect(q, x + 42, y + 18, 7, 5, 190, 49, 42);
+    if ((frame % 24) < 4) {
+        q = scene_rect(q, x + 2, y + 12, 4, 4, 255, 235, 120);
+        q = scene_rect(q, x + 36, y + 9, 4, 4, 255, 235, 120);
+    }
+    return q;
+}
+
+static qword_t *draw_intro_pokeball(qword_t *q, int x, int y, int radius)
+{
+    q = scene_rect(q, x, y, radius * 2, radius, 218, 55, 50);
+    q = scene_rect(q, x, y + radius, radius * 2, radius, 232, 235, 226);
+    q = scene_rect(q, x, y + radius - 2, radius * 2, 4, 35, 43, 55);
+    q = scene_rect(q, x + radius - 4, y + radius - 4, 8, 8, 35, 43, 55);
+    q = scene_rect(q, x + radius - 2, y + radius - 2, 4, 4, 245, 245, 235);
+    return q;
+}
+
+static void draw_pokemon_intro_32bit(void)
+{
+    static framebuffer_t frame;
+    static zbuffer_t z;
+    packet_t *packet;
+    int tick;
+    int initialized = 0;
+    unsigned short previous = 0xFFFF;
+
+    frame.width = 512;
+    frame.height = 448;
+    frame.mask = 0;
+    frame.psm = GS_PSM_32;
+    frame.address = graph_vram_allocate(frame.width, frame.height,
+                                        frame.psm, GRAPH_ALIGN_PAGE);
+    if (frame.address < 0) return;
+    z.enable = 0;
+    z.address = 0;
+    z.mask = 0;
+    z.zsm = 0;
+    packet = packet_init(512, PACKET_NORMAL);
+    if (!packet) return;
+    dma_channel_initialize(DMA_CHANNEL_GIF, NULL, 0);
+    dma_channel_fast_waits(DMA_CHANNEL_GIF);
+    graph_initialize(frame.address, frame.width, frame.height,
+                     frame.psm, 0, 0);
+    initialized = 1;
+
+    for (tick = 0; initialized && tick < 600; ++tick) {
+        qword_t *q = packet->data;
+        int scene = tick / 100;
+        int local = tick % 100;
+        int drift = (local < 50) ? local / 5 : (100 - local) / 5;
+        int i;
+        int state = padGetState(0, 0);
+        if (state == PAD_STATE_STABLE) {
+            struct padButtonStatus buttons;
+            if (padRead(0, 0, &buttons) > 0) {
+                int skip = (!(buttons.btns & PAD_TRIANGLE) && (previous & PAD_TRIANGLE)) ||
+                           (!(buttons.btns & PAD_START) && (previous & PAD_START));
+                previous = buttons.btns;
+                if (skip) break;
+            }
+        }
+
+        q = draw_setup_environment(q, 0, &frame, &z);
+        if (scene == 0) {
+            q = scene_rect(q, 0, 0, 512, 448, 5, 10, 35);
+            for (i = 0; i < 42; ++i) {
+                int sx = (i * 83 + tick * (i % 3 + 1)) % 512;
+                int sy = (i * 47 + 19) % 420;
+                q = scene_rect(q, sx, sy, 2, 2, 180 + (i % 3) * 20,
+                               190 + (i % 2) * 25, 230);
+            }
+            q = draw_intro_pokeball(q, 230 - drift, 170 - drift, 24 + drift);
+            q = scene_text(q, 105, 365, "A NEW ADVENTURE BEGINS", 2, 245, 225, 155);
+        } else if (scene == 1) {
+            q = scene_rect(q, 0, 0, 512, 285, 96, 177, 225);
+            q = scene_rect(q, 0, 285, 512, 163, 76, 157, 83);
+            q = scene_rect(q, 0, 310, 512, 138, 55, 132, 73);
+            q = scene_rect(q, 58, 190, 120, 105, 230, 211, 160);
+            q = scene_rect(q, 45, 175, 145, 25, 173, 70, 58);
+            q = scene_rect(q, 90, 228, 32, 67, 88, 145, 180);
+            q = scene_rect(q, 260, 215, 105, 80, 235, 226, 190);
+            q = scene_rect(q, 248, 198, 130, 20, 172, 73, 57);
+            q = scene_text(q, 165, 55, "PALLET TOWN", 3, 255, 255, 245);
+            q = scene_text(q, 125, 390, "THE JOURNEY STARTS HERE", 2, 255, 245, 190);
+        } else if (scene == 2) {
+            q = scene_rect(q, 0, 0, 512, 448, 101, 177, 225);
+            q = scene_rect(q, 0, 330, 512, 118, 73, 151, 82);
+            q = scene_rect(q, 0, 350, 512, 98, 53, 126, 68);
+            q = draw_intro_ash(q, 155 + drift, 245, local / 8);
+            q = draw_intro_pikachu(q, 245 - drift, 267, tick);
+            q = scene_text(q, 120, 70, "A TRAINER AND A FRIEND", 2, 255, 255, 245);
+            q = scene_text(q, 145, 395, "SIDE BY SIDE", 2, 255, 240, 170);
+        } else if (scene == 3) {
+            q = scene_rect(q, 0, 0, 512, 448, 37, 52, 92);
+            q = scene_rect(q, 0, 310, 512, 138, 55, 103, 88);
+            q = draw_intro_ash(q, 90 + drift, 250, 1);
+            q = draw_intro_pikachu(q, 160 + drift, 280, tick);
+            q = scene_rect(q, 345, 245, 22, 70, 30, 32, 43);
+            q = scene_rect(q, 335, 230, 42, 25, 30, 32, 43);
+            q = scene_rect(q, 385, 252, 22, 65, 30, 32, 43);
+            q = scene_rect(q, 378, 235, 38, 24, 30, 32, 43);
+            q = scene_text(q, 85, 65, "RIVALS AND SURPRISES", 2, 255, 230, 175);
+            q = scene_text(q, 125, 395, "EVERY DAY IS AN ADVENTURE", 1, 245, 245, 245);
+        } else if (scene == 4) {
+            q = scene_rect(q, 0, 0, 512, 448, 23, 42, 78);
+            q = scene_rect(q, 0, 330, 512, 118, 47, 111, 82);
+            q = draw_intro_ash(q, 70, 245, 1);
+            q = draw_intro_pikachu(q, 145, 270, tick);
+            q = draw_intro_pokeball(q, 250 + drift, 265 - drift, 22);
+            q = scene_rect(q, 355, 285, 30, 30, 92, 172, 80);
+            q = scene_rect(q, 362, 265, 16, 20, 92, 172, 80);
+            q = scene_text(q, 115, 65, "MEET NEW FRIENDS", 2, 255, 255, 245);
+            q = scene_text(q, 110, 395, "A WHOLE WORLD TO EXPLORE", 1, 245, 240, 190);
+        } else {
+            q = scene_rect(q, 0, 0, 512, 448, 7, 17, 48);
+            for (i = 0; i < 32; ++i) {
+                int sx = (i * 71 + tick) % 512;
+                int sy = (i * 53 + 17) % 420;
+                q = scene_rect(q, sx, sy, 2, 2, 140, 175, 220);
+            }
+            q = draw_intro_ash(q, 95, 255, 1);
+            q = draw_intro_pikachu(q, 170, 280, tick);
+            q = scene_text(q, 245, 175, "POKEMON", 3, 255, 220, 65);
+            q = scene_text(q, 245, 225, "ADVENTURE", 2, 245, 245, 245);
+            q = scene_text(q, 245, 285, "CONTINUES", 2, 255, 220, 65);
+            q = scene_text(q, 100, 395, "PRESS START TO SKIP", 1, 185, 205, 230);
+        }
+        q = draw_finish(q);
+        dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data,
+                                q - packet->data, 0, 0);
+        draw_wait_finish();
+        graph_wait_vsync();
+    }
+}
+
 int main(void)
 {
     int region = REGION_PALLET;
@@ -3270,6 +3437,7 @@ int main(void)
 
     /* Play a safe animated identity sequence before the story opening. */
     draw_quantum_boot_animation();
+    draw_pokemon_intro_32bit();
     scr_clear();
 
     /* Short, controller-advanced opening sequence. */
