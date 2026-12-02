@@ -1844,6 +1844,7 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     float follow_distance, target_follow_x, target_follow_z;
     int partner_r = 244, partner_g = 207, partner_b = 54;
     int partner_nearby = 0;
+    int season = world_season();
     const int tile = 32;
     const int view_cols = 16;
     const int view_rows = 11;
@@ -1893,9 +1894,31 @@ static void draw_world_graphics(int region, int player_x, int player_z,
             char t = world_tile(region, cam_x + tx, cam_z + tz);
             sx = tx * tile;
             sy = tz * tile;
-            if (t == 'g')
-                q = scene_rect(q, sx, sy, tile, tile, 48, 137, 58);
-            else if (t == '~')
+            if (t == 'g') {
+                if (season == 0)
+                    q = scene_rect(q, sx, sy, tile, tile, 61, 151, 66);
+                else if (season == 1)
+                    q = scene_rect(q, sx, sy, tile, tile, 43, 143, 54);
+                else if (season == 2)
+                    q = scene_rect(q, sx, sy, tile, tile, 126, 139, 57);
+                else
+                    q = scene_rect(q, sx, sy, tile, tile, 133, 157, 151);
+                /* Sparse seasonal ground details stay inside grass tiles. */
+                if (((cam_x + tx * 3 + cam_z + tz * 5) % 7) == 0) {
+                    if (season == 0) {
+                        q = scene_rect(q, sx + 7, sy + 9, 3, 3, 238, 166, 194);
+                        q = scene_rect(q, sx + 22, sy + 22, 3, 3, 246, 205, 219);
+                    } else if (season == 2) {
+                        q = scene_rect(q, sx + 8, sy + 23, 6, 3, 176, 111, 42);
+                        q = scene_rect(q, sx + 21, sy + 8, 4, 3, 205, 151, 55);
+                    } else if (season == 3) {
+                        q = scene_rect(q, sx + 5, sy + 6, 8, 3, 218, 230, 232);
+                        q = scene_rect(q, sx + 20, sy + 22, 7, 3, 226, 235, 236);
+                    } else {
+                        q = scene_rect(q, sx + 6, sy + 20, 3, 2, 102, 177, 77);
+                    }
+                }
+            } else if (t == '~')
                 q = scene_rect(q, sx, sy, tile, tile, 48, 137, 194);
             else if (t == 'T')
                 q = scene_rect(q, sx, sy, tile, tile, 35, 112, 49);
@@ -1912,10 +1935,30 @@ static void draw_world_graphics(int region, int player_x, int player_z,
             if (t == 'T') {
                 /* Layered tree canopy, trunk and a small sunlit highlight. */
                 q = scene_rect(q, sx + 10, sy + 19, 12, 13, 105, 70, 42);
-                q = scene_rect(q, sx + 3, sy + 8, 26, 19, 18, 78, 37);
-                q = scene_rect(q, sx + 1, sy + 4, 30, 18, 25, 103, 46);
-                q = scene_rect(q, sx + 7, sy + 1, 18, 8, 42, 132, 57);
-                q = scene_rect(q, sx + 8, sy + 6, 5, 4, 74, 158, 73);
+                if (season == 0) {
+                    q = scene_rect(q, sx + 3, sy + 8, 26, 19, 24, 91, 43);
+                    q = scene_rect(q, sx + 1, sy + 4, 30, 18, 36, 119, 52);
+                    q = scene_rect(q, sx + 7, sy + 1, 18, 8, 53, 145, 66);
+                    q = scene_rect(q, sx + 22, sy + 7, 4, 4, 239, 166, 194);
+                } else if (season == 1) {
+                    q = scene_rect(q, sx + 3, sy + 8, 26, 19, 18, 78, 37);
+                    q = scene_rect(q, sx + 1, sy + 4, 30, 18, 25, 103, 46);
+                    q = scene_rect(q, sx + 7, sy + 1, 18, 8, 42, 132, 57);
+                } else if (season == 2) {
+                    q = scene_rect(q, sx + 3, sy + 8, 26, 19, 111, 65, 30);
+                    q = scene_rect(q, sx + 1, sy + 4, 30, 18, 157, 91, 35);
+                    q = scene_rect(q, sx + 7, sy + 1, 18, 8, 188, 119, 48);
+                    q = scene_rect(q, sx + 5, sy + 7, 5, 4, 218, 165, 63);
+                } else {
+                    q = scene_rect(q, sx + 3, sy + 8, 26, 19, 65, 91, 92);
+                    q = scene_rect(q, sx + 1, sy + 4, 30, 18, 91, 119, 119);
+                    q = scene_rect(q, sx + 7, sy + 1, 18, 8, 125, 151, 151);
+                    q = scene_rect(q, sx + 3, sy + 3, 26, 4, 218, 231, 234);
+                }
+                q = scene_rect(q, sx + 8, sy + 6, 5, 4,
+                               season == 2 ? 214 : (season == 3 ? 185 : 74),
+                               season == 2 ? 151 : (season == 3 ? 204 : 158),
+                               season == 2 ? 55 : (season == 3 ? 207 : 73));
                 /* A tiny alternating canopy glint gives the treetops a wind-swept feel. */
                 if (((animation_tick / 14) + cam_x + tx + cam_z + tz) % 2 == 0)
                     q = scene_rect(q, sx + 19, sy + 5, 5, 3, 87, 174, 84);
