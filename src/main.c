@@ -1034,7 +1034,7 @@ static int is_blocked(int region, int x, int z)
            tile == 'T' || tile == '~' || tile == 'b' || town_npc_at(region, x, z) >= 0;
 }
 
-static void update_wild_actor(int region, int player_x, int player_z)
+static void update_wild_actor(int region, int player_x, int player_z, int partner_style)
 {
     static const int dx[4] = {1, 0, -1, 0};
     static const int dz[4] = {0, 1, 0, -1};
@@ -1086,12 +1086,21 @@ static void update_wild_actor(int region, int player_x, int player_z)
 
         /* Bold Pokemon approach, shy Pokemon make room, playful ones sometimes
            approach, and stubborn ones keep their own wandering pace. */
-        if (distance <= 4 && distance > 1 && (style == 1 || style == 2 ||
-            (style == 0 && ((npc_clock / 90u + (unsigned int)actor) % 2u == 0u)))) {
-            if (style == 1) {
+        /* Wild residents also read the temperament of Ash's lead partner.
+           A shy partner makes cautious residents give the pair extra room;
+           playful or bold partners invite curious residents to approach. */
+        if (distance <= (partner_style >= 0 ? 5 : 4) && distance > 1 &&
+            (style == 1 || partner_style == 1 || style == 2 ||
+             partner_style == 0 || partner_style == 2 ||
+             (style == 0 && ((npc_clock / 90u + (unsigned int)actor) % 2u == 0u)))) {
+            if (style == 1 || partner_style == 1) {
+                wild_actor_activity[region][actor] = 7;
+                wild_actor_activity_until[region][actor] = npc_clock + 90u;
                 away_x = (x > player_x) ? 1 : ((x < player_x) ? -1 : 0);
                 away_z = (z > player_z) ? 1 : ((z < player_z) ? -1 : 0);
             } else {
+                wild_actor_activity[region][actor] = 6;
+                wild_actor_activity_until[region][actor] = npc_clock + 90u;
                 away_x = (x > player_x) ? -1 : ((x < player_x) ? 1 : 0);
                 away_z = (z > player_z) ? -1 : ((z < player_z) ? 1 : 0);
             }
@@ -1871,6 +1880,14 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                             int nibble = (npc_clock / 18u + (unsigned int)actor) % 2u;
                             q = scene_rect(q, px + 13, py - 4, 3, 3, 245, 205, 95);
                             q = scene_rect(q, px + 19 + nibble, py - 3, 3, 2, 245, 205, 95);
+                        } else if (activity == 6) {
+                            /* Pink paired pixels: curious greeting toward a friendly partner. */
+                            q = scene_rect(q, px + 13, py - 5, 3, 3, 255, 135, 170);
+                            q = scene_rect(q, px + 17, py - 7, 3, 3, 255, 135, 170);
+                        } else if (activity == 7) {
+                            /* Cool blue cue: this resident is cautiously keeping its distance. */
+                            q = scene_rect(q, px + 15, py - 5, 3, 3, 135, 190, 245);
+                            q = scene_rect(q, px + 19, py - 8, 2, 2, 135, 190, 245);
                         }
                     }
                 }
@@ -2620,7 +2637,7 @@ int main(void)
             /* Freeze resident patrol phases while a conversation is open. */
             if (!conversation_screen) {
                 npc_clock++;
-                update_wild_actor(region, player_x, player_z);
+                update_wild_actor(region, player_x, player_z, party_count > 0 ? pokemon_personality_style((int)party_species[0], party_individual_id[0]) : -1);
             }
             if (padRead(0, 0, &buttons) > 0) {
                 unsigned short pressed = buttons.btns;
