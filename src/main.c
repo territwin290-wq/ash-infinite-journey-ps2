@@ -904,12 +904,21 @@ static int world_time_phase(void)
     return (int)((npc_clock / 9000u) % 4u); /* dawn, day, dusk, night */
 }
 
+/* Four seasons rotate independently of the daily clock. Each lasts ten minutes. */
+static int world_season(void)
+{
+    return (int)((npc_clock / 36000u) % 4u); /* spring, summer, autumn, winter */
+}
+
 /* Weather shifts gradually and is offset between Kanto areas. */
 static int world_weather(int region)
 {
     unsigned int cycle = (npc_clock / 5400u + (unsigned int)(region * 2)) % 8u;
+    int season = world_season();
+    if (season == 3 && (cycle == 0u || cycle == 1u || cycle == 7u))
+        return 4; /* winter snow */
     if (cycle == 3u || cycle == 6u) return 1; /* cloudy */
-    if (cycle == 4u || cycle == 5u) return 2; /* rain */
+    if (cycle == 4u || cycle == 5u) return season == 3 ? 4 : 2; /* rain or snow */
     if (cycle == 7u) return 3;                /* breezy */
     return 0;                                 /* clear */
 }
@@ -1084,8 +1093,8 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
         if ((species == 4 || species == 5) && (time_phase == 2 || time_phase == 3))
             move_interval = 105;
         /* Rain encourages Pidgey to stay put and slows exposed roaming. */
-        if (weather == 2 && species == 2) move_interval *= 3;
-        else if (weather == 2 && species != 3) move_interval += 45;
+        if ((weather == 2 || weather == 4) && species == 2) move_interval *= 3;
+        else if ((weather == 2 || weather == 4) && species != 3) move_interval += 45;
         if (species == 2 && time_phase == 3) {
             if (wild_actor_pause_until[region][actor] <= npc_clock) {
                 wild_actor_activity[region][actor] = 2;
@@ -1103,8 +1112,8 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
             lead_partner_world_region == region &&
             partner_dx * partner_dx + partner_dz * partner_dz <= 1.35f;
 
-        /* During rain, birds and small insects look for a dry tile beside a tree. */
-        if (weather == 2 && (species == 2 || species == 4 || species == 5)) {
+        /* During rain or snow, birds and small insects look for shelter beside trees. */
+        if ((weather == 2 || weather == 4) && (species == 2 || species == 4 || species == 5)) {
             int tx, tz, d;
             for (tx = 1; tx < MAP_WIDTH - 1; ++tx) {
                 for (tz = 1; tz < MAP_HEIGHT - 1; ++tz) {
@@ -1213,7 +1222,7 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
            A shy partner makes cautious residents give the pair extra room;
            playful or bold partners invite curious residents to approach. */
         if (shelter_found) {
-            /* Shelter takes priority over social wandering while rain is falling. */
+            /* Shelter takes priority over social wandering during harsh weather. */
             wild_actor_activity[region][actor] = 11;
             wild_actor_activity_until[region][actor] = npc_clock + 180u;
             choice = abs(shelter_x - x) >= abs(shelter_z - z) ?
@@ -2299,18 +2308,26 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     /* Compact field clock and weather indicator, kept clear of dialogue panels. */
     if (!conversation_open && !in_battle) {
         int phase = world_time_phase();
+        int season = world_season();
         int weather = world_weather(region);
         const char *time_label = phase == 0 ? "DAWN" :
             (phase == 1 ? "DAY" : (phase == 2 ? "DUSK" : "NIGHT"));
         const char *weather_label = weather == 0 ? "CLEAR" :
-            (weather == 1 ? "CLOUDY" : (weather == 2 ? "RAIN" : "BREEZE"));
-        q = scene_rect(q, 8, 8, 116, 20, 12, 22, 38);
-        q = scene_rect(q, 8, 8, 116, 2, 195, 169, 100);
+            (weather == 1 ? "CLOUDY" : (weather == 2 ? "RAIN" :
+            (weather == 3 ? "BREEZE" : "SNOW")));
+        const char *season_label = season == 0 ? "SPRING" :
+            (season == 1 ? "SUMMER" : (season == 2 ? "AUTUMN" : "WINTER"));
+        q = scene_rect(q, 8, 8, 150, 30, 12, 22, 38);
+        q = scene_rect(q, 8, 8, 150, 2, 195, 169, 100);
         q = scene_text(q, 14, 12, time_label, 1, 255, 238, 190);
         q = scene_text(q, 65, 12, weather_label, 1,
-                       weather == 2 ? 145 : 205,
-                       weather == 2 ? 205 : 220,
-                       weather == 2 ? 255 : 225);
+                       (weather == 2 || weather == 4) ? 145 : 205,
+                       (weather == 2 || weather == 4) ? 205 : 220,
+                       (weather == 2 || weather == 4) ? 255 : 225);
+        q = scene_text(q, 14, 22, season_label, 1,
+                       season == 2 ? 235 : (season == 3 ? 190 : 220),
+                       season == 3 ? 215 : (season == 0 ? 235 : 220),
+                       season == 1 ? 150 : (season == 3 ? 245 : 190));
         if (weather == 2) {
             int drop;
             for (drop = 0; drop < 18; ++drop) {
@@ -2319,10 +2336,40 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 if (ry > 34 && ry < 220)
                     q = scene_rect(q, rx, ry, 1, 5, 125, 175, 225);
             }
+        } else if (weather == 4) {
+            int flake;
+            for (flake = 0; flake < 24; ++flake) {
+                int fx = (flake * 59 + (int)(npc_clock / 5u)) % 512;
+                int fy = (flake * 37 + (int)(npc_clock / 4u)) % 448;
+                if (fy > 34 && fy < 230) {
+                    q = scene_rect(q, fx, fy, 2, 2, 225, 238, 250);
+                    if ((flake % 3) == 0)
+                        q = scene_rect(q, fx - 1, fy + 2, 4, 1, 195, 220, 245);
+                }
+            }
         } else if (weather == 3) {
             int gust = (int)((npc_clock / 8u) % 24u);
             q = scene_rect(q, 410 - gust, 54, 18, 1, 205, 220, 190);
             q = scene_rect(q, 438 - gust, 60, 12, 1, 205, 220, 190);
+        }
+        /* Seasonal motes add a subtle signature even when the sky is clear. */
+        if (season == 0 || season == 2) {
+            int leaf;
+            for (leaf = 0; leaf < 7; ++leaf) {
+                int lx = (leaf * 83 + (int)(npc_clock / 7u)) % 512;
+                int ly = (leaf * 47 + (int)(npc_clock / 9u)) % 260;
+                if (ly > 34) {
+                    if (season == 0)
+                        q = scene_rect(q, lx, ly, 2, 2, 245, 190, 205);
+                    else
+                        q = scene_rect(q, lx, ly, 3, 2,
+                                       226, (leaf % 2) ? 112 : 155, 55);
+                }
+            }
+        } else if (season == 1 && weather != 2 && weather != 4) {
+            int shimmer = (int)((npc_clock / 6u) % 18u);
+            q = scene_rect(q, 365 + shimmer, 82, 2, 2, 255, 225, 150);
+            q = scene_rect(q, 420 - shimmer, 132, 2, 2, 255, 225, 150);
         }
     }
 
