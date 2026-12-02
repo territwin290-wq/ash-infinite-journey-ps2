@@ -2717,6 +2717,20 @@ static void draw_live_title(int frame, int selection, int has_save, int options)
     scr_printf("   Frame %d", frame / 8);
 }
 
+static void draw_pause_menu(void)
+{
+    scr_clear();
+    scr_printf("ASH: INFINITE JOURNEY\n");
+    scr_printf("=====================\n\n");
+    scr_printf("          PAUSED\n\n");
+    scr_printf("Your adventure is safely paused.\n");
+    scr_printf("Ash and Pikachu are waiting for you.\n\n");
+    scr_printf("CROSS / START: Resume journey\n");
+    scr_printf("TRIANGLE: Resume journey\n\n");
+    scr_printf("Pokedex: L3   Party: L1\n");
+    scr_printf("Talk to Pikachu only when you want to.\n");
+}
+
 int main(void)
 {
     int region = REGION_PALLET;
@@ -2746,6 +2760,7 @@ int main(void)
     int save_available = 0;
     int achievement_save_available = 0;
     int achievement_screen = 0;
+    int pause_screen = 0;
     int achievement_room = 0;
     int room_selection = 0;
     int party_screen = 0;
@@ -2972,7 +2987,7 @@ int main(void)
             npc_player_z = player_z;
             npc_player_region = region;
             /* Freeze resident patrol phases while a conversation is open. */
-            if (!conversation_screen) {
+            if (!conversation_screen && !pause_screen) {
                 npc_clock++;
                 update_wild_actor(region, player_x, player_z, party_count > 0 ? pokemon_personality_style((int)party_species[0], party_individual_id[0]) : -1);
             }
@@ -3006,7 +3021,12 @@ int main(void)
                     move_ready = 1;
                 }
 
-                if (dex_screen) {
+                if (pause_screen) {
+                    if (start_pressed || triangle_pressed || cross_pressed) {
+                        pause_screen = 0;
+                        message = "Welcome back! Your journey continues.";
+                    }
+                } else if (dex_screen) {
                     if (triangle_pressed || l3_pressed) {
                         dex_screen = 0;
                         message = "Kanto Pokedex closed. Regional records remain saved.";
@@ -3550,7 +3570,7 @@ int main(void)
                 next_x = clamp(next_x, 0, MAP_WIDTH - 1);
                 next_z = clamp(next_z, 0, MAP_HEIGHT - 1);
 
-                if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(region, next_x, next_z) &&
+                if (!pause_screen && !dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !is_blocked(region, next_x, next_z) &&
                     !wild_actor_at(region, next_x, next_z)) {
                     player_x = next_x;
                     player_z = next_z;
@@ -3588,11 +3608,15 @@ int main(void)
                     dex_selection = 0;
                 }
 
-                if (!party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice &&
-                    (select_pressed || start_pressed || l2_pressed)) {
+                if (!pause_screen && !dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && start_pressed) {
+                    pause_screen = 1;
+                }
+
+                if (!pause_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice &&
+                    (select_pressed || l2_pressed)) {
                     scene_active = 1;
                     scene_step = 0;
-                    scene_type = select_pressed ? 0 : (start_pressed ? 1 : 2);
+                    scene_type = select_pressed ? 0 : 2;
                 }
 
                 if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
@@ -3780,7 +3804,9 @@ int main(void)
             }
         } else { enemy_clock = 0; dodge_ticks = 0; }
 
-        if (conversation_screen) {
+        if (pause_screen) {
+            draw_pause_menu();
+        } else if (conversation_screen) {
             draw_world_graphics(region, player_x, player_z, connected, sprinting,
                                 in_battle, player_hp, wild_hp, wild_species_id,
                                 party_count, 1, conversation_selection, conversation_target, message, party_species, party_individual_id, pokemon_bond);
