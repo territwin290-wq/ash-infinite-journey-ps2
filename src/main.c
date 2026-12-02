@@ -3438,10 +3438,13 @@ int main(void)
     /* Go directly to the title menu after the intro. This avoids a second,
      * controller-gated story page that can look like a frozen startup screen. */
 
-    /* Animated title menu. The background shifts while the player chooses. */
+    /* Title input is armed only after the intro's skip/confirm buttons
+       have been released. This prevents the intro skip press from choosing
+       the first title option automatically. */
     {
     unsigned short title_previous = 0xFFFF;
     int title_dirty = 1;
+    int title_input_armed = 0;
     for (;;) {
         int state = padGetState(0, 0);
         int confirm = 0;
@@ -3450,18 +3453,26 @@ int main(void)
         } else if (state == PAD_STATE_STABLE) {
             struct padButtonStatus buttons;
             if (padRead(0, 0, &buttons) > 0) {
-                if (!(buttons.btns & PAD_UP) && (title_previous & PAD_UP)) {
-                    title_selection = (title_selection + 2) % 3;
-                    title_dirty = 1;
+                if (!title_input_armed) {
+                    const unsigned short intro_buttons = PAD_START | PAD_CROSS | PAD_TRIANGLE;
+                    if ((buttons.btns & intro_buttons) == intro_buttons) {
+                        title_input_armed = 1;
+                        title_previous = buttons.btns;
+                    }
+                } else {
+                    if (!(buttons.btns & PAD_UP) && (title_previous & PAD_UP)) {
+                        title_selection = (title_selection + 2) % 3;
+                        title_dirty = 1;
+                    }
+                    if (!(buttons.btns & PAD_DOWN) && (title_previous & PAD_DOWN)) {
+                        title_selection = (title_selection + 1) % 3;
+                        title_dirty = 1;
+                    }
+                    if ((!(buttons.btns & PAD_CROSS) && (title_previous & PAD_CROSS)) ||
+                        (!(buttons.btns & PAD_START) && (title_previous & PAD_START)))
+                        confirm = 1;
+                    title_previous = buttons.btns;
                 }
-                if (!(buttons.btns & PAD_DOWN) && (title_previous & PAD_DOWN)) {
-                    title_selection = (title_selection + 1) % 3;
-                    title_dirty = 1;
-                }
-                if ((!(buttons.btns & PAD_CROSS) && (title_previous & PAD_CROSS)) ||
-                    (!(buttons.btns & PAD_START) && (title_previous & PAD_START)))
-                    confirm = 1;
-                title_previous = buttons.btns;
             }
         }
         if (title_dirty) {
