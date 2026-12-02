@@ -34,6 +34,8 @@ static char padBuf[256] __attribute__((aligned(64)));
 #define PARTY_VERSION 2
 #define PARTY_CAPACITY 6
 #define WORLD_FILE "mc0:/AIJ_WORLD.DAT"
+#define BATTLE_STYLE_FILE "mc0:/AIJ_BATTLE.DAT"
+#define BATTLE_STYLE_MAGIC 0x41494253
 #define WORLD_MAGIC 0x41495731
 #define WORLD_VERSION 1
 #define DEX_FILE "mc0:/AIJ_DEX.DAT"
@@ -652,6 +654,33 @@ static int load_world(int *region, int *x, int *z)
     *z = (int)data.player_z;
     return 1;
 }
+static int save_battle_style(int style)
+{
+    unsigned int data[3];
+    int fd, written;
+    data[0] = BATTLE_STYLE_MAGIC;
+    data[1] = 1;
+    data[2] = (unsigned int)(style ? 1 : 0);
+    fd = open(BATTLE_STYLE_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (fd < 0) return 0;
+    written = write(fd, data, sizeof(data));
+    close(fd);
+    return written == (int)sizeof(data);
+}
+
+static int load_battle_style(void)
+{
+    unsigned int data[3];
+    int fd = open(BATTLE_STYLE_FILE, O_RDONLY);
+    int received;
+    if (fd < 0) return 0;
+    received = read(fd, data, sizeof(data));
+    close(fd);
+    if (received != (int)sizeof(data) || data[0] != BATTLE_STYLE_MAGIC ||
+        data[1] != 1 || data[2] > 1) return 0;
+    return (int)data[2];
+}
+
 
 static int save_game(int helped, int declined, int trust,
                      int lucy_bond, int brock_gags, int friendship_seen,
@@ -1907,6 +1936,7 @@ static void draw_classic_battle(int player_species, int player_hp,
     q = scene_text(q, 150, 391, menu_selection == 1 ? "> POKEMON" : "  POKEMON", 1, menu_selection == 1 ? 178 : 24, menu_selection == 1 ? 139 : 65, menu_selection == 1 ? 56 : 72);
     q = scene_text(q, 300, 391, menu_selection == 2 ? "> BAG" : "  BAG", 1, menu_selection == 2 ? 178 : 24, menu_selection == 2 ? 139 : 65, menu_selection == 2 ? 56 : 72);
     q = scene_text(q, 382, 391, menu_selection == 3 ? "> RUN" : "  RUN", 1, menu_selection == 3 ? 178 : 24, menu_selection == 3 ? 139 : 65, menu_selection == 3 ? 56 : 72);
+    q = scene_text(q, 30, 430, "SQUARE/CROSS FIGHT  L1 PARTY  CIRCLE BAG  TRIANGLE RUN", 1, 185, 210, 197);
     dma_channel_wait(DMA_CHANNEL_GIF, 0);
     dma_channel_send_chain(DMA_CHANNEL_GIF, packet->data, q - packet->data, 0, 0);
     draw_wait_finish();
@@ -3491,6 +3521,7 @@ int main(void)
     DelayThread(500000);
 
     scr_printf("BOOT CHECK 2: LOADING SAVE DATA\\n");
+    battle_style = load_battle_style();
     save_available = load_game(&helped_villager, &declined_villager,
                                 &village_trust, &lucy_relationship, &brock_comedy_count,
                                 &friendship_memory, &battle_victories,
@@ -3652,6 +3683,7 @@ int main(void)
                     }
                     if (title_options && !(buttons.btns & PAD_LEFT) && (title_previous & PAD_LEFT)) {
                         battle_style = (battle_style + 1) % 2;
+                        save_battle_style(battle_style);
                         title_dirty = 1;
                     }
                     if (title_options && !(buttons.btns & PAD_RIGHT) && (title_previous & PAD_RIGHT)) {
