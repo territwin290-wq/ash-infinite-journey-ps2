@@ -1888,22 +1888,22 @@ static void draw_classic_battle(int player_species, int player_hp,
     int player_max = pokemon_max_hp(player_species);
     int wild_max = pokemon_max_hp(wild_species);
     scr_clear();
-    scr_printf("ASH: INFINITE JOURNEY - BATTLE TEST\\n");
-    scr_printf("====================================\\n\\n");
-    scr_printf("A wild %s appeared!\\n", pokemon_name(wild_species));
-    scr_printf("Opponent HP: %d / %d\\n\\n", wild_hp, wild_max);
-    scr_printf("Your %s\\n", pokemon_name(player_species));
-    scr_printf("Partner HP: %d / %d\\n\\n", player_hp, player_max);
-    scr_printf("%s FIGHT\\n", menu_selection == 0 ? ">" : " ");
-    scr_printf("%s POKEMON\\n", menu_selection == 1 ? ">" : " ");
-    scr_printf("%s BAG\\n", menu_selection == 2 ? ">" : " ");
-    scr_printf("%s RUN\\n\\n", menu_selection == 3 ? ">" : " ");
-    scr_printf("D-PAD UP/DOWN: choose\\n");
-    scr_printf("SQUARE or CROSS: attack\\n");
-    scr_printf("L1: switch Pokemon / use potion\\n");
-    scr_printf("CIRCLE: capture capsule\\n");
-    scr_printf("TRIANGLE: flee when RUN is selected\\n");
-    scr_printf("\\nDIAGNOSTIC MODE: graphics DMA bypassed.\\n");
+    scr_printf("ASH: INFINITE JOURNEY - BATTLE TEST\n");
+    scr_printf("====================================\n\n");
+    scr_printf("A wild %s appeared!\n", pokemon_name(wild_species));
+    scr_printf("Opponent HP: %d / %d\n\n", wild_hp, wild_max);
+    scr_printf("Your %s\n", pokemon_name(player_species));
+    scr_printf("Partner HP: %d / %d\n\n", player_hp, player_max);
+    scr_printf("%s FIGHT\n", menu_selection == 0 ? ">" : " ");
+    scr_printf("%s POKEMON\n", menu_selection == 1 ? ">" : " ");
+    scr_printf("%s BAG\n", menu_selection == 2 ? ">" : " ");
+    scr_printf("%s RUN\n\n", menu_selection == 3 ? ">" : " ");
+    scr_printf("D-PAD UP/DOWN: choose\n");
+    scr_printf("SQUARE or CROSS: attack\n");
+    scr_printf("L1: switch Pokemon / use potion\n");
+    scr_printf("CIRCLE: capture capsule\n");
+    scr_printf("TRIANGLE: flee when RUN is selected\n");
+    scr_printf("\nDIAGNOSTIC MODE: graphics DMA bypassed.\n");
 }
 
 static unsigned int scene_glyph(char c)
