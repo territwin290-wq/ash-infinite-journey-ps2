@@ -2995,6 +2995,7 @@ int main(void)
                 unsigned short pressed = buttons.btns;
                 int step = 1;
                 int move_ready = 0;
+                int resumed_from_pause = 0;
                 int next_x = player_x;
                 int next_z = player_z;
                 int changed_region = 0;
@@ -3024,6 +3025,7 @@ int main(void)
                 if (pause_screen) {
                     if (start_pressed || triangle_pressed || cross_pressed) {
                         pause_screen = 0;
+                        resumed_from_pause = 1;
                         message = "Welcome back! Your journey continues.";
                     }
                 } else if (dex_screen) {
@@ -3608,7 +3610,7 @@ int main(void)
                     dex_selection = 0;
                 }
 
-                if (!pause_screen && !dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && start_pressed) {
+                if (!pause_screen && !resumed_from_pause && !dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && start_pressed) {
                     pause_screen = 1;
                 }
 
