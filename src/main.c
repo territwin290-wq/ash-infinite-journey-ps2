@@ -911,6 +911,9 @@ static int wild_actor_z[5][WILD_ACTORS_PER_REGION] = {
     {8, 8}, {5, 5}, {11, 11}, {4, 4}, {4, 12}
 };
 static unsigned int wild_actor_pause_until[5][WILD_ACTORS_PER_REGION] = {{0u,0u},{0u,0u},{0u,0u},{0u,0u},{0u,0u}};
+static unsigned int wild_actor_activity_until[5][WILD_ACTORS_PER_REGION] = {{0u,0u},{0u,0u},{0u,0u},{0u,0u},{0u,0u}};
+/* 0 wandering, 1 social greeting, 2 resting, 3 investigating, 4 playful. */
+static int wild_actor_activity[5][WILD_ACTORS_PER_REGION] = {{0,0},{0,0},{0,0},{0,0},{0,0}};
 
 static int wild_actor_species_for_region(int region, int actor)
 {
@@ -1058,11 +1061,23 @@ static void update_wild_actor(int region, int player_x, int player_z)
                 ((npc_clock / 90u + (unsigned int)actor + (unsigned int)region) % 3u == 0u)) {
                 wild_actor_pause_until[region][actor] = npc_clock + 180u;
                 wild_actor_pause_until[region][other] = npc_clock + 180u;
+                wild_actor_activity[region][actor] = 1;
+                wild_actor_activity[region][other] = 1;
+                wild_actor_activity_until[region][actor] = npc_clock + 180u;
+                wild_actor_activity_until[region][other] = npc_clock + 180u;
                 continue;
             }
         }
         if (((npc_clock / 90u) + (unsigned int)(actor * 3 + region * 5)) % 13u == 0u) {
-            wild_actor_pause_until[region][actor] = npc_clock + 90u;
+            unsigned int activity_roll = (npc_clock / 90u + (unsigned int)(actor * 7 + region * 3)) % 4u;
+            int activity = (style == 0 && activity_roll == 0u) ? 4 : 2;
+            /* Forest residents sometimes investigate the nearby berry and mushroom patches. */
+            if (region == REGION_FOREST &&
+                ((abs(x - 20) + abs(z - 9) <= 3) || (abs(x - 22) + abs(z - 6) <= 3)) &&
+                activity_roll >= 2u) activity = 3;
+            wild_actor_activity[region][actor] = activity;
+            wild_actor_activity_until[region][actor] = npc_clock + (activity == 3 ? 180u : 90u);
+            wild_actor_pause_until[region][actor] = wild_actor_activity_until[region][actor];
             continue;
         }
 
@@ -1813,6 +1828,23 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                     if (species == 1) {
                         q = scene_rect(q, px + 5, py + 15, 5, 4, 244, 207, 54);
                         q = scene_rect(q, px + 25, py + 15, 5, 4, 244, 207, 54);
+                    }
+                    /* Tiny overhead cues communicate what the wild resident is doing. */
+                    if (wild_actor_activity_until[region][actor] > npc_clock) {
+                        int activity = wild_actor_activity[region][actor];
+                        if (activity == 1) {
+                            q = scene_rect(q, px + 8, py - 2, 3, 3, 120, 210, 255);
+                            q = scene_rect(q, px + 23, py - 4, 3, 3, 120, 210, 255);
+                        } else if (activity == 2) {
+                            q = scene_rect(q, px + 23, py - 5, 3, 3, 160, 190, 235);
+                            q = scene_rect(q, px + 27, py - 9, 3, 3, 160, 190, 235);
+                        } else if (activity == 3) {
+                            q = scene_rect(q, px + 15, py - 5, 4, 5, 245, 220, 105);
+                            q = scene_rect(q, px + 16, py + 1, 2, 2, 245, 220, 105);
+                        } else if (activity == 4) {
+                            q = scene_rect(q, px + 6, py - 4, 3, 3, 255, 220, 100);
+                            q = scene_rect(q, px + 25, py - 2, 3, 3, 255, 220, 100);
+                        }
                     }
                 }
             }
