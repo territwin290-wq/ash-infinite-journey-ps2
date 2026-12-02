@@ -3616,7 +3616,7 @@ int main(void)
                     (select_pressed || l2_pressed)) {
                     scene_active = 1;
                     scene_step = 0;
-                    scene_type = select_pressed ? 0 : 2;
+                    scene_type = select_pressed ? 1 : 2;
                 }
 
                 if (!dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
