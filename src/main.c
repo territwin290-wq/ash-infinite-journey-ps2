@@ -2045,6 +2045,8 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     int move_dx, move_dz;
     float follow_distance, target_follow_x, target_follow_z;
     int partner_r = 244, partner_g = 207, partner_b = 54;
+    int partner_nearby = 0;
+    int player_lunge = 0, wild_recoil = 0;
     if (battle_display_wild_hp < 0.0f) battle_display_wild_hp = (float)wild_hp;
     if (battle_display_player_hp < 0.0f) battle_display_player_hp = (float)player_hp;
     if (battle_display_wild_hp < (float)wild_hp) battle_display_wild_hp += 0.65f;
@@ -2058,8 +2060,6 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         battle_anim_tick--;
         if (battle_anim_tick == 0) battle_anim_kind = 0;
     }
-    int partner_nearby = 0;
-    int player_lunge = 0, wild_recoil = 0;
     int season = world_season();
     const int tile = 32;
     const int view_cols = 16;
