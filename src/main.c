@@ -901,17 +901,38 @@ static int npc_player_x = -1;
 static int npc_player_z = -1;
 static int npc_player_region = -1;
 
-/* One living overworld wild Pokemon per Kanto area. Positions are world tiles. */
+/* One living overworld wild Pokemon per Kanto area. Positions are world tiles.
+   Species rotate slowly from habitat-appropriate local populations. */
 static int wild_actor_x[5] = {3, 4, 18, 3, 4};
 static int wild_actor_z[5] = {8, 5, 11, 4, 4};
-static const int wild_actor_species[5] = {2, 3, 2, 5, 4};
+
+static int wild_actor_species_for_region(int region)
+{
+    static const int pallet_species[2] = {2, 3};
+    static const int route1_species[2] = {2, 3};
+    static const int viridian_species[2] = {2, 3};
+    static const int route2_species[2] = {5, 4};
+    static const int forest_species[4] = {4, 5, 6, 7};
+    unsigned int cycle = npc_clock / 10800u;
+    switch (region) {
+    case REGION_PALLET: return pallet_species[cycle % 2u];
+    case REGION_ROUTE1: return route1_species[cycle % 2u];
+    case REGION_VIRIDIAN: return viridian_species[(cycle + 1u) % 2u];
+    case REGION_ROUTE2: return route2_species[cycle % 2u];
+    case REGION_FOREST:
+        /* Pikachu is a rare forest visitor, not part of the ordinary rotation. */
+        if (cycle % 12u == 11u) return 1;
+        return forest_species[cycle % 4u];
+    default: return 2;
+    }
+}
 
 static int wild_actor_position(int region, int *x, int *z, int *species)
 {
     if (region < REGION_PALLET || region > REGION_FOREST) return 0;
     *x = wild_actor_x[region];
     *z = wild_actor_z[region];
-    *species = wild_actor_species[region];
+    *species = wild_actor_species_for_region(region);
     return 1;
 }
 
