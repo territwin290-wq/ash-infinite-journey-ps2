@@ -897,6 +897,22 @@ static char world_tile(int region, int x, int z)
 }
 
 static unsigned int npc_clock = 0;
+
+/* A full in-game day lasts ten minutes at the normal 60 Hz game loop. */
+static int world_time_phase(void)
+{
+    return (int)((npc_clock / 9000u) % 4u); /* dawn, day, dusk, night */
+}
+
+/* Weather shifts gradually and is offset between Kanto areas. */
+static int world_weather(int region)
+{
+    unsigned int cycle = (npc_clock / 5400u + (unsigned int)(region * 2)) % 8u;
+    if (cycle == 3u || cycle == 6u) return 1; /* cloudy */
+    if (cycle == 4u || cycle == 5u) return 2; /* rain */
+    if (cycle == 7u) return 3;                /* breezy */
+    return 0;                                 /* clear */
+}
 static int npc_player_x = -1;
 static int npc_player_z = -1;
 static int npc_player_region = -1;
@@ -1050,6 +1066,8 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
 
     for (actor = 0; actor < WILD_ACTORS_PER_REGION; ++actor) {
         int x, z, species, choice, tries, style, distance, move_interval;
+        int time_phase = world_time_phase();
+        int weather = world_weather(region);
         float partner_dx, partner_dz;
         int partner_close;
         int away_x = 0, away_z = 0;
@@ -1060,6 +1078,21 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
             (species == 1 ? 90 :
             (species == 2 ? 180 :
             ((species == 4 || species == 5) ? 135 : 360)));
+        /* Daily rhythms: Rattata roam at night, birds settle, and bugs stir later. */
+        if (species == 3 && time_phase == 3) move_interval = 30;
+        if ((species == 4 || species == 5) && (time_phase == 2 || time_phase == 3))
+            move_interval = 105;
+        /* Rain encourages Pidgey to stay put and slows exposed roaming. */
+        if (weather == 2 && species == 2) move_interval *= 3;
+        else if (weather == 2 && species != 3) move_interval += 45;
+        if (species == 2 && time_phase == 3) {
+            if (wild_actor_pause_until[region][actor] <= npc_clock) {
+                wild_actor_activity[region][actor] = 2;
+                wild_actor_activity_until[region][actor] = npc_clock + 900u;
+                wild_actor_pause_until[region][actor] = npc_clock + 900u;
+            }
+            continue;
+        }
         if (npc_clock % (unsigned int)move_interval != 0u) continue;
         style = pokemon_personality_style(species, actor_ids[region][actor]);
         distance = abs(player_x - x) + abs(player_z - z);
@@ -1105,6 +1138,13 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
             if (species == 1 && activity_roll == 1u) {
                 activity = 9;             /* Pikachu hears something and investigates. */
                 activity_duration = 135u;
+            } else if ((species == 4 || species == 5) &&
+                       (time_phase == 2 || time_phase == 3) && activity_roll >= 1u) {
+                activity = 3;             /* Forest insects explore more actively after dusk. */
+                activity_duration = 180u;
+            } else if (species == 3 && time_phase == 3 && activity_roll == 0u) {
+                activity = 10;            /* Rattata becomes a little more curious at night. */
+                activity_duration = 180u;
             } else if (species == 2 && activity_roll == 0u) {
                 activity = 2;             /* Pidgey settles and watches from its spot. */
                 activity_duration = 180u;
@@ -2208,6 +2248,36 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                    sprinting ? 239 : 150, sprinting ? 190 : 175, 73);
     q = scene_rect(q, 356, 413, connected ? 42 : 12, 5,
                    connected ? 86 : 180, connected ? 202 : 90, connected ? 124 : 90);
+
+    /* Compact field clock and weather indicator, kept clear of dialogue panels. */
+    if (!conversation_open && !in_battle) {
+        int phase = world_time_phase();
+        int weather = world_weather(region);
+        const char *time_label = phase == 0 ? "DAWN" :
+            (phase == 1 ? "DAY" : (phase == 2 ? "DUSK" : "NIGHT"));
+        const char *weather_label = weather == 0 ? "CLEAR" :
+            (weather == 1 ? "CLOUDY" : (weather == 2 ? "RAIN" : "BREEZE"));
+        q = scene_rect(q, 8, 8, 116, 20, 12, 22, 38);
+        q = scene_rect(q, 8, 8, 116, 2, 195, 169, 100);
+        q = scene_text(q, 14, 12, time_label, 1, 255, 238, 190);
+        q = scene_text(q, 65, 12, weather_label, 1,
+                       weather == 2 ? 145 : 205,
+                       weather == 2 ? 205 : 220,
+                       weather == 2 ? 255 : 225);
+        if (weather == 2) {
+            int drop;
+            for (drop = 0; drop < 18; ++drop) {
+                int rx = (drop * 71 + (int)(npc_clock / 3u)) % 512;
+                int ry = (drop * 43 + (int)(npc_clock / 2u)) % 448;
+                if (ry > 34 && ry < 220)
+                    q = scene_rect(q, rx, ry, 1, 5, 125, 175, 225);
+            }
+        } else if (weather == 3) {
+            int gust = (int)((npc_clock / 8u) % 24u);
+            q = scene_rect(q, 410 - gust, 54, 18, 1, 205, 220, 190);
+            q = scene_rect(q, 438 - gust, 60, 12, 1, 205, 220, 190);
+        }
+    }
 
     /* Keep the 3D world visible during conversations; draw a clear dialogue panel. */
     if (conversation_open) {
