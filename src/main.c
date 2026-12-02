@@ -1878,76 +1878,32 @@ static qword_t *draw_species_portrait(qword_t *q, int x, int y, int species)
 }
 
 /* Aurora Classic battle presentation: a calm, readable 2D battle stage. */
+/* Diagnostic-safe battle renderer: use the PS2 debug text console only.
+   This deliberately avoids allocating a second framebuffer or submitting GIF DMA
+   while we isolate the battle transition on real hardware/emulators. */
 static void draw_classic_battle(int player_species, int player_hp,
                                 int wild_species, int wild_hp,
                                 int menu_selection)
 {
-    static framebuffer_t frame;
-    static zbuffer_t z;
-    static packet_t *packet = NULL;
-    static int initialized = 0;
-    qword_t *q;
     int player_max = pokemon_max_hp(player_species);
     int wild_max = pokemon_max_hp(wild_species);
-    int player_bar = player_max > 0 ? (player_hp * 150) / player_max : 0;
-    int wild_bar = wild_max > 0 ? (wild_hp * 150) / wild_max : 0;
-
-    if (!initialized) {
-        frame.width = 512; frame.height = 448; frame.mask = 0;
-        frame.psm = GS_PSM_32;
-        frame.address = graph_vram_allocate(frame.width, frame.height, frame.psm, GRAPH_ALIGN_PAGE);
-        if (frame.address < 0) return;
-        z.enable = 0; z.address = 0; z.mask = 0; z.zsm = 0;
-        packet = packet_init(2048, PACKET_NORMAL);
-        if (!packet) {
-            scr_clear();
-            scr_printf("AURORA BATTLE GRAPHICS PACKET FAILED\\n");
-            scr_printf("Press TRIANGLE to retreat after graphics recovery.\\n");
-            return;
-        }
-        dma_channel_initialize(DMA_CHANNEL_GIF, NULL, 0);
-        dma_channel_fast_waits(DMA_CHANNEL_GIF);
-        graph_initialize(frame.address, frame.width, frame.height, frame.psm, 0, 0);
-        initialized = 1;
-    }
-    q = packet->data;
-    q = draw_setup_environment(q, 0, &frame, &z);
-    q = scene_rect(q, 0, 0, 512, 448, 18, 59, 70);
-    q = scene_rect(q, 0, 0, 512, 7, 117, 215, 192);
-    q = scene_rect(q, 18, 18, 476, 412, 15, 43, 54);
-    q = scene_text(q, 30, 27, "AURORA CLASSIC", 2, 241, 235, 211);
-    q = scene_rect(q, 28, 72, 456, 3, 69, 139, 133);
-    q = scene_rect(q, 28, 75, 456, 1, 232, 198, 111);
-    q = scene_rect(q, 42, 91, 208, 84, 236, 231, 210);
-    q = scene_rect(q, 48, 97, 196, 72, 248, 245, 229);
-    q = scene_text(q, 58, 108, pokemon_name(wild_species), 2, 24, 65, 72);
-    q = scene_text(q, 58, 136, "OPPONENT", 1, 70, 113, 106);
-    q = scene_rect(q, 58, 151, 154, 7, 24, 65, 72);
-    q = scene_rect(q, 60, 153, wild_bar, 3, 232, 190, 91);
-    q = scene_rect(q, 284, 184, 180, 128, 21, 73, 73);
-    q = scene_rect(q, 290, 190, 168, 116, 31, 91, 85);
-    q = draw_species_portrait(q, 350, 224, wild_species);
-    q = scene_rect(q, 28, 250, 220, 91, 236, 231, 210);
-    q = scene_rect(q, 34, 256, 208, 79, 248, 245, 229);
-    q = scene_text(q, 46, 268, pokemon_name(player_species), 2, 24, 65, 72);
-    q = scene_text(q, 46, 294, "YOUR PARTNER", 1, 70, 113, 106);
-    q = scene_rect(q, 46, 312, 166, 8, 24, 65, 72);
-    q = scene_rect(q, 48, 314, player_bar, 4, 117, 215, 192);
-    q = draw_species_portrait(q, 306, 276, player_species);
-    q = scene_rect(q, 28, 356, 456, 64, 241, 235, 216);
-    q = scene_rect(q, 34, 362, 444, 52, 252, 249, 237);
-    q = scene_text(q, 46, 372, "WHAT WILL YOU DO?", 1, 24, 65, 72);
-    q = scene_text(q, 46, 391, menu_selection == 0 ? "> FIGHT" : "  FIGHT", 1, menu_selection == 0 ? 178 : 24, menu_selection == 0 ? 139 : 65, menu_selection == 0 ? 56 : 72);
-    q = scene_text(q, 150, 391, menu_selection == 1 ? "> POKEMON" : "  POKEMON", 1, menu_selection == 1 ? 178 : 24, menu_selection == 1 ? 139 : 65, menu_selection == 1 ? 56 : 72);
-    q = scene_text(q, 300, 391, menu_selection == 2 ? "> BAG" : "  BAG", 1, menu_selection == 2 ? 178 : 24, menu_selection == 2 ? 139 : 65, menu_selection == 2 ? 56 : 72);
-    q = scene_text(q, 382, 391, menu_selection == 3 ? "> RUN" : "  RUN", 1, menu_selection == 3 ? 178 : 24, menu_selection == 3 ? 139 : 65, menu_selection == 3 ? 56 : 72);
-    q = scene_text(q, 30, 430, "SQUARE/CROSS FIGHT  L1 PARTY  CIRCLE BAG  TRIANGLE RUN", 1, 185, 210, 197);
-    /* This renderer owns a PACKET_NORMAL buffer, so submit it through
-       the normal GIF DMA path used by the other GS renderers. */
-    dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data,
-                            q - packet->data, 0, 0);
-    draw_wait_finish();
-    graph_wait_vsync();
+    scr_clear();
+    scr_printf("ASH: INFINITE JOURNEY - BATTLE TEST\\n");
+    scr_printf("====================================\\n\\n");
+    scr_printf("A wild %s appeared!\\n", pokemon_name(wild_species));
+    scr_printf("Opponent HP: %d / %d\\n\\n", wild_hp, wild_max);
+    scr_printf("Your %s\\n", pokemon_name(player_species));
+    scr_printf("Partner HP: %d / %d\\n\\n", player_hp, player_max);
+    scr_printf("%s FIGHT\\n", menu_selection == 0 ? ">" : " ");
+    scr_printf("%s POKEMON\\n", menu_selection == 1 ? ">" : " ");
+    scr_printf("%s BAG\\n", menu_selection == 2 ? ">" : " ");
+    scr_printf("%s RUN\\n\\n", menu_selection == 3 ? ">" : " ");
+    scr_printf("D-PAD UP/DOWN: choose\\n");
+    scr_printf("SQUARE or CROSS: attack\\n");
+    scr_printf("L1: switch Pokemon / use potion\\n");
+    scr_printf("CIRCLE: capture capsule\\n");
+    scr_printf("TRIANGLE: flee when RUN is selected\\n");
+    scr_printf("\\nDIAGNOSTIC MODE: graphics DMA bypassed.\\n");
 }
 
 static unsigned int scene_glyph(char c)
