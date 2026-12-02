@@ -1616,9 +1616,10 @@ static void draw_story_scene(int scene_type, int scene_step,
     q = scene_rect(q, 22, 22, 468, 3, 76, 210, 218);
     q = scene_text(q, 38, 39, "ASH: INFINITE JOURNEY", 2, 240, 247, 255);
     q = scene_text(q, 38, 112, title, 2, 255, 221, 139);
-    q = scene_rect(q, 30, 170, 452, 132, 8, 24, 45);
-    q = scene_text(q, 48, 198, line1, 1, 245, 248, 250);
-    q = scene_text(q, 48, 238, line2, 1, 190, 222, 232);
+    q = scene_rect(q, 30, 164, 452, 154, 8, 24, 45);
+    q = scene_rect(q, 30, 164, 5, 154, 76, 210, 218);
+    q = scene_text(q, 48, 190, line1, 2, 250, 250, 244);
+    q = scene_text(q, 48, 244, line2, 2, 190, 222, 232);
     if (scene_type == 2) {
         char relationship_text[40];
         snprintf(relationship_text, sizeof(relationship_text),
