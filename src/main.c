@@ -2062,7 +2062,8 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         z.address = 0;
         z.mask = 0;
         z.zsm = 0;
-        packet = packet_init(2048, PACKET_NORMAL);
+        /* Larger frame packet: world plus dialogue/menu overlays must fit in one frame. */
+        packet = packet_init(8192, PACKET_NORMAL);
         if (!packet) {
             scr_clear();
             scr_printf("GRAPHICS PACKET ALLOCATION FAILED\n");
