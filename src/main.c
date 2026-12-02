@@ -900,6 +900,10 @@ static unsigned int npc_clock = 0;
 static int npc_player_x = -1;
 static int npc_player_z = -1;
 static int npc_player_region = -1;
+static float lead_partner_world_x = 0.0f;
+static float lead_partner_world_z = 0.0f;
+static int lead_partner_world_valid = 0;
+static int lead_partner_world_region = -1;
 
 /* Two living overworld wild Pokemon per Kanto area. Positions are world tiles.
    Each actor has an independent identity, habitat species and temperament. */
@@ -1046,15 +1050,22 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
 
     for (actor = 0; actor < WILD_ACTORS_PER_REGION; ++actor) {
         int x, z, species, choice, tries, style, distance;
+        float partner_dx, partner_dz;
+        int partner_close;
         int away_x = 0, away_z = 0;
         if (!wild_actor_position_at(region, actor, &x, &z, &species)) continue;
         style = pokemon_personality_style(species, actor_ids[region][actor]);
         distance = abs(player_x - x) + abs(player_z - z);
+        partner_dx = lead_partner_world_x - (float)x;
+        partner_dz = lead_partner_world_z - (float)z;
+        partner_close = lead_partner_world_valid &&
+            lead_partner_world_region == region &&
+            partner_dx * partner_dx + partner_dz * partner_dz <= 1.35f;
 
-        /* Friendly wild residents sometimes stop to greet Ash's walking partner.
+        /* Friendly wild residents greet the actual follower position, not Ash's tile.
            This is a brief social moment, not a battle or capture trigger. */
         if (wild_actor_pause_until[region][actor] <= npc_clock &&
-            partner_style >= 0 && distance == 1 &&
+            partner_style >= 0 && partner_close &&
             (style == 0 || style == 2 || partner_style == 0 || partner_style == 2)) {
             wild_actor_activity[region][actor] = 8;
             wild_actor_activity_until[region][actor] = npc_clock + 180u;
@@ -1996,6 +2007,10 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         }
         previous_player_x = player_x;
         previous_player_z = player_z;
+        lead_partner_world_x = follower_world_x;
+        lead_partner_world_z = follower_world_z;
+        lead_partner_world_valid = party_count > 0;
+        lead_partner_world_region = region;
         partner_x = (int)((follower_world_x - (float)cam_x) * (float)tile);
         partner_y = (int)((follower_world_z - (float)cam_z) * (float)tile);
         partner_bob = (animation_tick / (partner_style == 0 ? 8 : 14)) % 3;
