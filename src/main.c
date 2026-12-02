@@ -1659,8 +1659,8 @@ static void draw_world(int region, int player_x, int player_z, int connected,
     scr_printf("Trainer position: X=%d Z=%d\n", player_x, player_z);
     scr_printf("Controller: %s\n", connected ? "DualShock 2 detected" : "Waiting for controller");
     scr_printf("D-pad: move | R2: toggle walk/run | CIRCLE: interact / capture\n");
-    scr_printf("L1: Party | L2: Lucy story | L3: Kanto Pokedex\n");
-    scr_printf("SELECT: Ash/Pikachu | START: Brock comedy | R1: Battle strategy\n");
+    scr_printf("L1: Party | L2: Ash/Pikachu bond | L3: Kanto Pokedex\n");
+    scr_printf("SELECT: Later story (locked) | START: Pause | R1: Battle strategy\n");
     scr_printf("Achievements: Bond %s | Brock %s | Lucy %s\n",
                friendship_achievement ? "earned" : "locked",
                brock_achievement ? "earned" : "locked",
