@@ -1715,6 +1715,86 @@ static qword_t *scene_rect(qword_t *q, float x, float y, float w, float h,
     return draw_rect_filled(q, 0, &rect);
 }
 
+/* Compact species portraits built from native GS rectangles. */
+static qword_t *draw_species_portrait(qword_t *q, int x, int y, int species)
+{
+    int r = 110, g = 130, b = 150;
+    q = scene_rect(q, x, y, 27, 27, 22, 34, 49);
+    q = scene_rect(q, x + 1, y + 1, 25, 25, 48, 66, 82);
+
+    switch (species) {
+    case 1: /* Pikachu */
+        q = scene_rect(q, x + 5, y + 2, 5, 10, 235, 196, 48);
+        q = scene_rect(q, x + 17, y + 2, 5, 10, 235, 196, 48);
+        q = scene_rect(q, x + 8, y + 8, 12, 13, 245, 205, 55);
+        q = scene_rect(q, x + 4, y + 15, 4, 4, 225, 75, 70);
+        q = scene_rect(q, x + 20, y + 15, 4, 4, 225, 75, 70);
+        q = scene_rect(q, x + 10, y + 12, 2, 2, 35, 35, 42);
+        q = scene_rect(q, x + 17, y + 12, 2, 2, 35, 35, 42);
+        q = scene_rect(q, x + 13, y + 17, 3, 2, 95, 55, 45);
+        q = scene_rect(q, x + 20, y + 20, 5, 3, 235, 196, 48);
+        q = scene_rect(q, x + 23, y + 17, 3, 3, 55, 45, 40);
+        break;
+    case 2: /* Pidgey */
+        q = scene_rect(q, x + 5, y + 7, 16, 15, 150, 128, 72);
+        q = scene_rect(q, x + 8, y + 3, 10, 9, 178, 151, 88);
+        q = scene_rect(q, x + 2, y + 12, 9, 7, 116, 93, 58);
+        q = scene_rect(q, x + 18, y + 12, 6, 5, 190, 165, 105);
+        q = scene_rect(q, x + 17, y + 7, 2, 2, 25, 30, 35);
+        q = scene_rect(q, x + 20, y + 11, 5, 3, 225, 174, 55);
+        q = scene_rect(q, x + 10, y + 22, 3, 3, 225, 174, 55);
+        break;
+    case 3: /* Rattata */
+        q = scene_rect(q, x + 6, y + 9, 16, 13, 156, 94, 112);
+        q = scene_rect(q, x + 6, y + 3, 6, 8, 175, 118, 132);
+        q = scene_rect(q, x + 17, y + 3, 6, 8, 175, 118, 132);
+        q = scene_rect(q, x + 9, y + 13, 2, 2, 25, 25, 32);
+        q = scene_rect(q, x + 18, y + 13, 2, 2, 25, 25, 32);
+        q = scene_rect(q, x + 13, y + 17, 4, 2, 238, 230, 210);
+        q = scene_rect(q, x + 2, y + 21, 7, 2, 156, 94, 112);
+        q = scene_rect(q, x + 1, y + 18, 3, 3, 205, 150, 165);
+        break;
+    case 4: /* Caterpie */
+        q = scene_rect(q, x + 7, y + 11, 14, 12, 118, 184, 76);
+        q = scene_rect(q, x + 9, y + 5, 10, 10, 145, 205, 90);
+        q = scene_rect(q, x + 12, y + 1, 3, 6, 220, 75, 65);
+        q = scene_rect(q, x + 8, y + 11, 3, 3, 235, 70, 65);
+        q = scene_rect(q, x + 17, y + 11, 3, 3, 235, 70, 65);
+        q = scene_rect(q, x + 11, y + 8, 2, 2, 25, 35, 30);
+        q = scene_rect(q, x + 17, y + 8, 2, 2, 25, 35, 30);
+        break;
+    case 5: /* Weedle */
+        q = scene_rect(q, x + 6, y + 12, 16, 10, 206, 170, 112);
+        q = scene_rect(q, x + 9, y + 7, 10, 9, 222, 188, 130);
+        q = scene_rect(q, x + 12, y + 1, 4, 8, 238, 226, 190);
+        q = scene_rect(q, x + 10, y + 11, 2, 2, 35, 30, 28);
+        q = scene_rect(q, x + 17, y + 11, 2, 2, 35, 30, 28);
+        q = scene_rect(q, x + 3, y + 18, 5, 4, 190, 150, 100);
+        break;
+    case 6: /* Metapod */
+        q = scene_rect(q, x + 8, y + 3, 12, 21, 74, 153, 81);
+        q = scene_rect(q, x + 10, y + 6, 8, 15, 105, 181, 95);
+        q = scene_rect(q, x + 11, y + 11, 2, 2, 25, 35, 25);
+        q = scene_rect(q, x + 15, y + 11, 2, 2, 25, 35, 25);
+        q = scene_rect(q, x + 8, y + 3, 12, 2, 140, 196, 112);
+        break;
+    case 7: /* Kakuna */
+        q = scene_rect(q, x + 8, y + 3, 12, 21, 222, 177, 75);
+        q = scene_rect(q, x + 10, y + 6, 8, 15, 241, 198, 91);
+        q = scene_rect(q, x + 10, y + 11, 3, 2, 35, 35, 30);
+        q = scene_rect(q, x + 15, y + 11, 3, 2, 35, 35, 30);
+        q = scene_rect(q, x + 11, y + 18, 6, 2, 180, 130, 55);
+        break;
+    default:
+        r = 120; g = 145; b = 165;
+        q = scene_rect(q, x + 6, y + 6, 15, 15, r, g, b);
+        q = scene_rect(q, x + 10, y + 11, 2, 2, 25, 35, 45);
+        q = scene_rect(q, x + 16, y + 11, 2, 2, 25, 35, 45);
+        break;
+    }
+    return q;
+}
+
 static unsigned int scene_glyph(char c)
 {
     switch (c) {
@@ -2592,9 +2672,10 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 q = scene_rect(q, 58, 122 + i * 34, 398, 29, 42, 68, 91);
                 q = scene_rect(q, 58, 122 + i * 34, 3, 29, 255, 220, 135);
             }
+            q = draw_species_portrait(q, 70, 123 + i * 34, (int)party_species[i]);
             snprintf(line, sizeof(line), "%d. %-10s %s", i + 1,
                      pokemon_name((int)party_species[i]), i == 0 ? "LEAD" : "");
-            q = scene_text(q, 72, 127 + i * 34, line, 1,
+            q = scene_text(q, 108, 127 + i * 34, line, 1,
                            i == party_selection ? 255 : 205,
                            i == party_selection ? 242 : 224,
                            i == party_selection ? 190 : 216);
@@ -2605,7 +2686,7 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 if (memory_bits & (1u << bit)) memory_count++;
             }
             snprintf(line, sizeof(line), "PERSONALITY: %s", pokemon_temperament((int)party_species[i], party_individual_id[i]));
-            q = scene_text(q, 92, 141 + i * 34, line, 1, 180, 226, 238);
+            q = scene_text(q, 108, 141 + i * 34, line, 1, 180, 226, 238);
             snprintf(line, sizeof(line), "BOND %3u", pokemon_bond[i] > 100u ? 100u : pokemon_bond[i]);
             q = scene_text(q, 286, 141 + i * 34, line, 1, 255, 221, 135);
             q = scene_rect(q, 286, 152 + i * 34, 88, 4, 48, 66, 82);
