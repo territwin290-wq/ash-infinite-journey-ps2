@@ -4168,10 +4168,16 @@ int main(void)
                 }
 
                 if (!screen_was_open && !pause_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice &&
-                    (select_pressed || l2_pressed)) {
+                    l2_pressed) {
+                    /* Keep the opening Kanto chapter in chronological order:
+                       the Ash/Pikachu bond scene belongs here; later Brock/Lucy
+                       story events remain unavailable until their later arcs. */
                     scene_active = 1;
                     scene_step = 0;
-                    scene_type = select_pressed ? 1 : 2;
+                    scene_type = 0;
+                } else if (!screen_was_open && !pause_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice &&
+                           select_pressed) {
+                    message = "Brock's later adventures will unlock in their place in the journey.";
                 }
 
                 if (!screen_was_open && !dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
