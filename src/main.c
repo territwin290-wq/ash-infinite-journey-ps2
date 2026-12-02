@@ -1076,6 +1076,7 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
     for (actor = 0; actor < WILD_ACTORS_PER_REGION; ++actor) {
         int x, z, species, choice, tries, style, distance, move_interval;
         int time_phase = world_time_phase();
+        int season = world_season();
         int weather = world_weather(region);
         int shelter_found = 0, shelter_x = 0, shelter_z = 0, shelter_distance = 999;
         float partner_dx, partner_dz;
@@ -1095,6 +1096,17 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
         /* Rain encourages Pidgey to stay put and slows exposed roaming. */
         if ((weather == 2 || weather == 4) && species == 2) move_interval *= 3;
         else if ((weather == 2 || weather == 4) && species != 3) move_interval += 45;
+        /* Seasonal habitat rhythms: insects thrive in warm months and conserve
+           energy in winter; birds move more cautiously through snow. */
+        if (species == 4 || species == 5) {
+            if (season == 0 || season == 1) move_interval = (move_interval * 3) / 4;
+            else if (season == 2) move_interval = (move_interval * 5) / 4;
+            else move_interval = move_interval * 2;
+        } else if (species == 2 && season == 3) {
+            move_interval += 90;
+        } else if (species == 3 && season == 2) {
+            move_interval = (move_interval * 4) / 5;
+        }
         if (species == 2 && time_phase == 3) {
             if (wild_actor_pause_until[region][actor] <= npc_clock) {
                 wild_actor_activity[region][actor] = 2;
@@ -1199,6 +1211,25 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
             } else if (species == 5 && activity_roll == 3u) {
                 activity = 3;             /* Weedle investigates nearby vegetation. */
                 activity_duration = 180u;
+            }
+            /* Seasonal routines add small, species-appropriate moments. */
+            if ((species == 4 || species == 5) &&
+                (season == 0 || season == 1) && activity_roll == 0u) {
+                activity = 3;             /* Bugs explore more during warm growing seasons. */
+                activity_duration = 210u;
+            } else if ((species == 4 || species == 5) && season == 3 &&
+                       activity_roll >= 1u) {
+                activity = 2;             /* Insects conserve energy in winter. */
+                activity_duration = 240u;
+            } else if (species == 3 && season == 2 && activity_roll == 1u) {
+                activity = 10;            /* Rattata sniffs out fallen autumn food. */
+                activity_duration = 210u;
+            } else if (species == 1 && season == 3 && activity_roll == 2u) {
+                activity = 4;             /* Pikachu plays briefly in fresh snow. */
+                activity_duration = 180u;
+            } else if (species == 2 && season == 3 && activity_roll == 0u) {
+                activity = 2;             /* Pidgey rests longer in the cold. */
+                activity_duration = 240u;
             }
             /* Forest residents sometimes investigate the nearby berry and mushroom patches. */
             if (region == REGION_FOREST &&
