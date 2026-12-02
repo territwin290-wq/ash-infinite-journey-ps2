@@ -2786,6 +2786,7 @@ static void draw_quantum_boot_animation(void)
     static packet_t *packet = NULL;
     static int initialized = 0;
     int tick;
+    int anim_tick;
 
     if (!initialized) {
         frame.width = 512;
@@ -2819,27 +2820,28 @@ static void draw_quantum_boot_animation(void)
     }
 
     /* Cinematic identity sequence: star birth, aurora, winged infinity, logo. */
-    for (tick = 0; tick < 112; ++tick) {
+    for (tick = 0; tick < 600; ++tick) {
+        anim_tick = tick / 2;
         qword_t *q = packet->data;
         int i;
-        int phase = tick < 24 ? 0 : (tick < 56 ? 1 : (tick < 84 ? 2 : 3));
-        int pulse = (tick % 16 < 8) ? tick % 8 : 15 - (tick % 16);
-        int glow = 70 + pulse * 9;
+        int phase = tick < 120 ? 0 : (tick < 300 ? 1 : (tick < 420 ? 2 : 3));
+        int pulse = (anim_tick % 24 < 12) ? anim_tick % 12 : 23 - (anim_tick % 24);
+        int glow = 65 + pulse * 6;
 
         q = draw_setup_environment(q, 0, &frame, &z);
         q = scene_rect(q, 0, 0, 512, 448, 3, 7, 20);
 
         /* Distant stars drift gently across the deep-space field. */
         for (i = 0; i < 30; ++i) {
-            int x = (i * 73 + tick * (1 + (i % 3))) % 500 + 6;
+            int x = (i * 73 + anim_tick * (1 + (i % 3))) % 500 + 6;
             int y = (i * 47 + (i % 5) * 19) % 420 + 8;
-            int brightness = 90 + ((i * 17 + tick * 3) % 150);
+            int brightness = 90 + ((i * 17 + anim_tick * 2) % 150);
             q = scene_rect(q, x, y, 2, 2,
                            brightness / 2, brightness, brightness);
         }
 
         if (phase == 0) {
-            int radius = 3 + tick * 2;
+            int radius = 3 + anim_tick;
             q = scene_rect(q, 256 - radius, 210 - radius, radius * 2, radius * 2,
                            100, 210, 255);
             q = scene_rect(q, 251, 205, 10, 10, 235, 250, 255);
@@ -2848,15 +2850,15 @@ static void draw_quantum_boot_animation(void)
         } else {
             /* Layered aurora ribbons sweep behind the emerging emblem. */
             for (i = 0; i < 5; ++i) {
-                int y = 95 + i * 18 + ((tick + i * 7) % 9);
+                int y = 95 + i * 18 + ((anim_tick / 2 + i * 7) % 9);
                 q = scene_rect(q, 36 + i * 9, y, 440 - i * 18, 3,
                                18 + i * 5, 95 + i * 12, 118 + i * 12);
             }
         }
 
         if (phase >= 1) {
-            int wing_inset = tick < 56 ? (56 - tick) * 2 : 0;
-            int wing_y = 175 + ((tick % 12 < 6) ? 0 : 2);
+            int wing_inset = tick < 300 ? (300 - tick) / 5 : 0;
+            int wing_y = 175 + ((anim_tick % 20 < 10) ? 0 : 1);
             /* Left and right wings unfold from the centre. */
             for (i = 0; i < 6; ++i) {
                 int span = 18 + i * 12 - wing_inset;
