@@ -1901,15 +1901,26 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                         q = scene_rect(q, px + 3, py + 16 - bob, 8, 4 + wing, 190, 158, 91);
                         q = scene_rect(q, px + 23, py + 16 - bob, 8, 4 + wing, 190, 158, 91);
                     } else if (species == 3) {
+                        int tail_twitch = (npc_clock / 9u + (unsigned int)actor) % 2u;
                         q = scene_rect(q, px + 24, py + 22 - bob, 6, 2, 112, 72, 94);
-                        q = scene_rect(q, px + 28, py + 19 - bob, 3, 3, 112, 72, 94);
+                        q = scene_rect(q, px + 28, py + 19 - bob - tail_twitch, 3, 3, 112, 72, 94);
                     } else if (species == 4) {
-                        q = scene_rect(q, px + 12, py + 1 - bob, 2, 5, 220, 190, 120);
-                        q = scene_rect(q, px + 20, py + 1 - bob, 2, 5, 220, 190, 120);
+                        int antenna_sway = (npc_clock / 15u + (unsigned int)actor) % 2u;
+                        q = scene_rect(q, px + 12 - antenna_sway, py + 1 - bob, 2, 5, 220, 190, 120);
+                        q = scene_rect(q, px + 20 + antenna_sway, py + 1 - bob, 2, 5, 220, 190, 120);
                     } else if (species == 5) {
+                        int horn_glint = (npc_clock / 20u + (unsigned int)actor) % 2u;
                         q = scene_rect(q, px + 15, py + 1 - bob, 4, 6, 210, 72, 66);
+                        if (horn_glint)
+                            q = scene_rect(q, px + 16, py + 1 - bob, 2, 2, 245, 170, 145);
                     } else if (species == 6 || species == 7) {
+                        int shell_pulse = (npc_clock / 30u + (unsigned int)actor) % 2u;
                         q = scene_rect(q, px + 13, py + 18 - bob, 8, 2, 235, 220, 155);
+                        if (shell_pulse)
+                            q = scene_rect(q, px + 14, py + 12 - bob, 6, 2,
+                                           species == 6 ? 104 : 246,
+                                           species == 6 ? 180 : 204,
+                                           species == 6 ? 119 : 112);
                     }
                     if (species == 4)
                         q = scene_rect(q, px + 14, py + 25, 7, 3, 214, 201, 131);
