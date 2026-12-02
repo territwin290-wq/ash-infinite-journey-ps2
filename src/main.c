@@ -2719,16 +2719,77 @@ static void draw_live_title(int frame, int selection, int has_save, int options)
 
 static void draw_pause_menu(void)
 {
-    scr_clear();
-    scr_printf("ASH: INFINITE JOURNEY\n");
-    scr_printf("=====================\n\n");
-    scr_printf("          PAUSED\n\n");
-    scr_printf("Your adventure is safely paused.\n");
-    scr_printf("Ash and Pikachu are waiting for you.\n\n");
-    scr_printf("CROSS / START: Resume journey\n");
-    scr_printf("TRIANGLE: Resume journey\n\n");
-    scr_printf("Pokedex: L3   Party: L1\n");
-    scr_printf("Talk to Pikachu only when you want to.\n");
+    static framebuffer_t frame;
+    static zbuffer_t z;
+    static packet_t *packet = NULL;
+    static int initialized = 0;
+    qword_t *q;
+
+    if (!initialized) {
+        frame.width = 512;
+        frame.height = 448;
+        frame.mask = 0;
+        frame.psm = GS_PSM_32;
+        frame.address = graph_vram_allocate(frame.width, frame.height,
+                                            frame.psm, GRAPH_ALIGN_PAGE);
+        if (frame.address < 0) {
+            scr_clear();
+            scr_printf("PAUSE DISPLAY INITIALIZATION FAILED\n");
+            return;
+        }
+        z.enable = 0;
+        z.address = 0;
+        z.mask = 0;
+        z.zsm = 0;
+        packet = packet_init(512, PACKET_NORMAL);
+        if (!packet) {
+            scr_clear();
+            scr_printf("PAUSE DISPLAY PACKET ALLOCATION FAILED\n");
+            return;
+        }
+        dma_channel_initialize(DMA_CHANNEL_GIF, NULL, 0);
+        dma_channel_fast_waits(DMA_CHANNEL_GIF);
+        graph_initialize(frame.address, frame.width, frame.height,
+                         frame.psm, 0, 0);
+        initialized = 1;
+    }
+
+    q = packet->data;
+    q = draw_setup_environment(q, 0, &frame, &z);
+    /* QUANTUM ANGEL pause interface: midnight-blue glass, cyan edges and gold accents. */
+    q = scene_rect(q, 0, 0, 512, 448, 5, 10, 25);
+    q = scene_rect(q, 12, 12, 488, 424, 18, 34, 62);
+    q = scene_rect(q, 16, 16, 480, 416, 7, 17, 36);
+    q = scene_rect(q, 24, 24, 464, 58, 22, 55, 83);
+    q = scene_rect(q, 24, 24, 464, 3, 76, 210, 218);
+    q = scene_rect(q, 24, 79, 464, 3, 224, 180, 91);
+    q = scene_text(q, 42, 42, "ASH INFINITE JOURNEY", 2, 235, 245, 255);
+    q = scene_text(q, 42, 105, "PAUSED", 3, 255, 221, 139);
+    q = scene_text(q, 42, 150, "YOUR ADVENTURE IS SAFE", 1, 164, 207, 222);
+
+    /* Stylized infinity mark. */
+    q = scene_rect(q, 382, 118, 18, 4, 70, 210, 218);
+    q = scene_rect(q, 374, 122, 4, 10, 70, 210, 218);
+    q = scene_rect(q, 378, 132, 8, 4, 70, 210, 218);
+    q = scene_rect(q, 386, 128, 8, 4, 70, 210, 218);
+    q = scene_rect(q, 394, 122, 4, 10, 70, 210, 218);
+    q = scene_rect(q, 398, 118, 18, 4, 70, 210, 218);
+
+    q = scene_rect(q, 34, 190, 444, 54, 32, 75, 100);
+    q = scene_rect(q, 34, 190, 4, 54, 255, 211, 119);
+    q = scene_text(q, 54, 210, "CROSS OR START  RESUME JOURNEY", 1, 255, 255, 255);
+    q = scene_rect(q, 34, 256, 444, 42, 17, 39, 65);
+    q = scene_text(q, 54, 272, "TRIANGLE  RESUME JOURNEY", 1, 194, 220, 235);
+    q = scene_rect(q, 34, 310, 444, 2, 57, 111, 139);
+    q = scene_text(q, 42, 332, "L3  POKEDEX", 1, 131, 222, 220);
+    q = scene_text(q, 250, 332, "L1  PARTY", 1, 131, 222, 220);
+    q = scene_text(q, 42, 374, "ASH AND PIKACHU ARE WAITING", 1, 224, 232, 240);
+    q = scene_text(q, 42, 402, "QUANTUM ANGEL  INFINITE WORLDS", 1, 255, 211, 119);
+    q = draw_finish(q);
+    dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data,
+                            q - packet->data, 0, 0);
+    draw_wait_finish();
+    graph_wait_vsync();
 }
 
 int main(void)
