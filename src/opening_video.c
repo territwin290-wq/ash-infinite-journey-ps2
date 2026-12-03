@@ -19,7 +19,7 @@
 #include <audsrv.h>
 
 #define OPENING_VIDEO_FILE "cdrom0:\\AIJ_OPENING.M2V;1"
-#define OPENING_AUDIO_FILE "cdrom0:\\AIJ_OPENING.WAV;1"
+#define OPENING_AUDIO_FILE "cdrom0:\\AIJ_OPENING.PCM;1"
 #define OPENING_AUDIO_IRX "cdrom0:\\AUDSRV.IRX;1"
 #define OPENING_MAX_SIZE (1024 * 1024 * 24)
 
@@ -96,7 +96,6 @@ void play_opening_video(void)
             audsrv_set_volume(MAX_VOLUME);
             audioFile = fopen(OPENING_AUDIO_FILE, "rb");
             if (audioFile) {
-                fseek(audioFile, 44, SEEK_SET);
                 audioReady = 1;
             }
         }
