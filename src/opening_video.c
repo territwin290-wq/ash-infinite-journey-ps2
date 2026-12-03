@@ -51,6 +51,7 @@ void play_opening_video(void)
     s64 pts = 0, curPTS = 0;
     int decoderReady = 0;
     int audioReady = 0;
+    int audioOnlyTest = 0;
     FILE *audioFile = NULL;
     unsigned short previous = 0xFFFF;
 
@@ -112,6 +113,31 @@ void play_opening_video(void)
     q = draw_setup_environment(q, 0, &frame, &z);
     q = draw_clear(q, 0, 0, 0, 640.0f, 512.0f, 0, 0, 0);
     dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data, q - packet->data, 0, 0);
+
+    /* Hold SELECT as the opening begins to run an isolated audio test.
+     * This uses the PS2SDK sample's 2,048-byte streaming block and bypasses
+     * MPEG/video playback, so we can distinguish audio-driver problems from
+     * audio/video scheduling problems without changing the normal opening.
+     */
+    if (padGetState(0, 0) == PAD_STATE_STABLE) {
+        struct padButtonStatus buttons;
+        if (padRead(0, 0, &buttons) > 0 && !(buttons.btns & PAD_SELECT)) {
+            audioOnlyTest = 1;
+        }
+    }
+
+    if (audioOnlyTest && audioReady && audioFile) {
+        unsigned char audioChunk[2048];
+        int audioBytes;
+        while ((audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile)) > 0) {
+            if (audsrv_wait_audio(audioBytes) != 0 ||
+                audsrv_play_audio((const char *)audioChunk, audioBytes) != audioBytes) {
+                break;
+            }
+        }
+        DelayThread(200000);
+        goto cleanup;
+    }
 
     MPEG_Initialize(SetDMA, NULL, InitCB, &info, &curPTS);
     decoderReady = 1;
