@@ -160,3 +160,8 @@ Route 2 now includes a second trainer challenge. The nearby trainer fields a Rat
 - Each trainer has a separate memory-card win counter in `AIJ_TRAINERS.DAT`.
 - Their first rematches use different partners: Route 1 brings Caterpie after its first defeat; Route 2 brings Weedle.
 - Later rematches return to their original partner for this compact PS2 prototype. More complete teams, trainer schedules, portraits and voiced dialogue remain future work.
+
+
+### Forest flower clearings and berry varieties
+
+The Viridian Forest blockout now includes six small flower patches placed in quieter clearings. They add pink, gold and blue blooms, remain walkable, and can be inspected for a short environmental description. Wild Pokemon can cross the flower tiles. Fruit trees also use three distinct fruit-colour palettes, visually suggesting different berry varieties while keeping the current shared berry inventory and save format unchanged. These are visual/environmental variety cues; separate berry item types are not implemented yet.
