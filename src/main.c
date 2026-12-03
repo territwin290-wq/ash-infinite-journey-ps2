@@ -2046,7 +2046,7 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     float follow_distance, target_follow_x, target_follow_z;
     int partner_r = 244, partner_g = 207, partner_b = 54;
     int partner_nearby = 0;
-    int player_lunge = 0, wild_recoil = 0;
+    int player_lunge = 0, wild_recoil = 0, player_recoil = 0;
     if (battle_display_wild_hp < 0.0f) battle_display_wild_hp = (float)wild_hp;
     if (battle_display_player_hp < 0.0f) battle_display_player_hp = (float)player_hp;
     if (battle_display_wild_hp < (float)wild_hp) battle_display_wild_hp += 0.65f;
@@ -2055,8 +2055,9 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     if (battle_display_player_hp > (float)player_hp) battle_display_player_hp -= 0.65f;
     if (battle_anim_tick > 0) {
         int phase = battle_anim_tick;
-        if (battle_anim_kind == 2 && phase > 7) player_lunge = (18 - phase) * 2;
-        if (battle_anim_kind == 2 && phase <= 7) wild_recoil = (8 - phase) * 2;
+        if (battle_anim_kind == 2 && phase > 12) player_lunge = (30 - phase) * 3;
+        if (battle_anim_kind == 2 && phase <= 12) wild_recoil = (13 - phase) * 3;
+        if (battle_anim_kind == 3 && phase > 10) player_recoil = (phase - 10) * 2;
         battle_anim_tick--;
         if (battle_anim_tick == 0) battle_anim_kind = 0;
     }
@@ -2567,30 +2568,30 @@ static void draw_world_graphics(int region, int player_x, int player_z,
             else if (wild_species_id >= 7 && wild_species_id <= 9) { wr = 75; wg = 151; wb = 211; }
 
             /* Back-facing player-side creature, planted on the near platform. */
-            q = scene_rect(q, 91 + player_lunge, 283 - bob, 82, 7, 49, 83, 66);
-            q = scene_rect(q, 100 + player_lunge, 252 - bob, 62, 42, pr, pg, pb);
-            q = scene_rect(q, 111 + player_lunge, 229 - bob, 42, 39, pr, pg, pb);
-            q = scene_rect(q, 106 + player_lunge, 238 - bob, 12, 17, pr, pg, pb);
-            q = scene_rect(q, 147 + player_lunge, 238 - bob, 12, 17, pr, pg, pb);
-            q = scene_rect(q, 104 + player_lunge, 285 - bob, 18, 17, pr, pg, pb);
-            q = scene_rect(q, 143 + player_lunge, 285 - bob, 18, 17, pr, pg, pb);
-            q = scene_rect(q, 107 + player_lunge, 299 - bob, 19, 5, 45, 42, 39);
-            q = scene_rect(q, 142 + player_lunge, 299 - bob, 19, 5, 45, 42, 39);
-            q = scene_rect(q, 119 + player_lunge, 248 - bob, 5, 5, 35, 40, 45);
-            q = scene_rect(q, 143 + player_lunge, 248 - bob, 5, 5, 35, 40, 45);
+            q = scene_rect(q, 91 + player_lunge - player_recoil, 283 - bob, 82, 7, 49, 83, 66);
+            q = scene_rect(q, 100 + player_lunge - player_recoil, 252 - bob, 62, 42, pr, pg, pb);
+            q = scene_rect(q, 111 + player_lunge - player_recoil, 229 - bob, 42, 39, pr, pg, pb);
+            q = scene_rect(q, 106 + player_lunge - player_recoil, 238 - bob, 12, 17, pr, pg, pb);
+            q = scene_rect(q, 147 + player_lunge - player_recoil, 238 - bob, 12, 17, pr, pg, pb);
+            q = scene_rect(q, 104 + player_lunge - player_recoil, 285 - bob, 18, 17, pr, pg, pb);
+            q = scene_rect(q, 143 + player_lunge - player_recoil, 285 - bob, 18, 17, pr, pg, pb);
+            q = scene_rect(q, 107 + player_lunge - player_recoil, 299 - bob, 19, 5, 45, 42, 39);
+            q = scene_rect(q, 142 + player_lunge - player_recoil, 299 - bob, 19, 5, 45, 42, 39);
+            q = scene_rect(q, 119 + player_lunge - player_recoil, 248 - bob, 5, 5, 35, 40, 45);
+            q = scene_rect(q, 143 + player_lunge - player_recoil, 248 - bob, 5, 5, 35, 40, 45);
             if (p == 1) {
-                q = scene_rect(q, 110 + player_lunge, 211 - bob, 10, 28, 244, 207, 54);
-                q = scene_rect(q, 151 + player_lunge, 211 - bob, 10, 28, 244, 207, 54);
-                q = scene_rect(q, 113 + player_lunge, 210 - bob, 5, 12, 42, 43, 47);
-                q = scene_rect(q, 154 + player_lunge, 210 - bob, 5, 12, 42, 43, 47);
-                q = scene_rect(q, 103 + player_lunge, 255 - bob, 10, 9, 211, 66, 65);
-                q = scene_rect(q, 151 + player_lunge, 255 - bob, 10, 9, 211, 66, 65);
-                q = scene_rect(q, 161 + player_lunge, 267 - bob, 15, 6, 244, 207, 54);
-                q = scene_rect(q, 173 + player_lunge, 257 - bob, 7, 15, 244, 207, 54);
-                q = scene_rect(q, 177 + player_lunge, 252 - bob, 9, 7, 45, 42, 39);
+                q = scene_rect(q, 110 + player_lunge - player_recoil, 211 - bob, 10, 28, 244, 207, 54);
+                q = scene_rect(q, 151 + player_lunge - player_recoil, 211 - bob, 10, 28, 244, 207, 54);
+                q = scene_rect(q, 113 + player_lunge - player_recoil, 210 - bob, 5, 12, 42, 43, 47);
+                q = scene_rect(q, 154 + player_lunge - player_recoil, 210 - bob, 5, 12, 42, 43, 47);
+                q = scene_rect(q, 103 + player_lunge - player_recoil, 255 - bob, 10, 9, 211, 66, 65);
+                q = scene_rect(q, 151 + player_lunge - player_recoil, 255 - bob, 10, 9, 211, 66, 65);
+                q = scene_rect(q, 161 + player_lunge - player_recoil, 267 - bob, 15, 6, 244, 207, 54);
+                q = scene_rect(q, 173 + player_lunge - player_recoil, 257 - bob, 7, 15, 244, 207, 54);
+                q = scene_rect(q, 177 + player_lunge - player_recoil, 252 - bob, 9, 7, 45, 42, 39);
             } else {
-                q = scene_rect(q, 98 + player_lunge, 264 - bob, 12, 14, pr, pg, pb);
-                q = scene_rect(q, 153 + player_lunge, 264 - bob, 12, 14, pr, pg, pb);
+                q = scene_rect(q, 98 + player_lunge - player_recoil, 264 - bob, 12, 14, pr, pg, pb);
+                q = scene_rect(q, 153 + player_lunge - player_recoil, 264 - bob, 12, 14, pr, pg, pb);
             }
 
             /* Wild creature faces the player, with a matching shadow and grounded feet. */
@@ -2627,10 +2628,18 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 q = scene_rect(q, ex, 175, 5, 5, 255, 255, 220);
                 if (flash) q = scene_rect(q, 205, 128, 112, 62, 255, 255, 235);
             } else if (battle_anim_kind == 2 && battle_anim_tick > 0) {
-                q = scene_rect(q, 188, 281, 42, 4, 238, 239, 224);
-                q = scene_rect(q, 198, 270, 32, 3, 238, 239, 224);
-                if (battle_anim_tick < 9)
-                    q = scene_rect(q, 338 + wild_recoil, 139, 62, 38, 255, 245, 180);
+                q = scene_rect(q, 184, 286, 58, 5, 255, 248, 204);
+                q = scene_rect(q, 194, 272, 43, 4, 255, 248, 204);
+                q = scene_rect(q, 205, 258, 28, 4, 255, 248, 204);
+                if (battle_anim_tick <= 14) {
+                    q = scene_rect(q, 330 + wild_recoil, 132, 78, 48, 255, 244, 164);
+                    q = scene_rect(q, 345 + wild_recoil, 122, 50, 5, 255, 255, 235);
+                    q = scene_rect(q, 365 + wild_recoil, 180, 42, 5, 255, 255, 235);
+                }
+            } else if (battle_anim_kind == 3 && battle_anim_tick > 0) {
+                q = scene_rect(q, 86 - player_recoil, 235, 96, 64, 255, 210, 150);
+                q = scene_rect(q, 70 - player_recoil, 250, 5, 30, 255, 244, 220);
+                q = scene_rect(q, 178 - player_recoil, 250, 5, 30, 255, 244, 220);
             }
         }
     }
@@ -4320,7 +4329,7 @@ int main(void)
                             int damage = pokemon_move_damage(active_species, wild_species_id, 0) +
                                          strategy_bonus + bond_boost;
                             battle_anim_kind = 1;
-                            battle_anim_tick = 18;
+                            battle_anim_tick = 24;
                             wild_hp -= damage;
                             strategy_bonus = 0;
                             if (effectiveness == 2) message = "It's super effective!";
@@ -4378,7 +4387,7 @@ int main(void)
                         int damage = pokemon_move_damage(active_species, wild_species_id, 1) +
                                      strategy_bonus + bond_boost;
                         battle_anim_kind = 2;
-                        battle_anim_tick = 18;
+                        battle_anim_tick = 30;
                         strategy_bonus = 0;
                         wild_hp -= damage;
                         if (effectiveness == 2) message = "It's super effective!";
@@ -4723,6 +4732,10 @@ int main(void)
                     int incoming = (pokemon_enemy_power(wild_species_id) + 1) / 2;
                     shield_ready = 0;
                     if (pokemon_bond[0] >= 80 && incoming > 1) incoming--;
+                    battle_anim_kind = 3;
+                    battle_anim_tick = 20;
+                    battle_anim_kind = 3;
+                    battle_anim_tick = 20;
                     player_hp -= incoming;
                     pokemon_memory[0] |= 128u;
                     save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
