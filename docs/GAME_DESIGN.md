@@ -29,6 +29,21 @@ The PS2 test edition stages this as an approximately ten-second ASCII/text anima
 ### PS2 graphical identity prototype
 The first graphics pass uses the PS2 Graphics Synthesizer through PS2SDK `libgraph`, `libdraw`, DMA, and packet APIs. It draws a procedural starfield, expanding spiral, paired infinity loops, feather-like wing rays, halo, and a small maple-leaf spark in cool white and Aurora blues. The text wordmark appears immediately after the graphics pass. This is a native vector-drawn prototype, not yet the final imported logo texture, full nebula shader, or finished animation. A separate high-detail logo concept guides the final artwork.
 
+## New Game pre-start: retro handheld tribute
+
+The existing QUANTUM ANGEL startup identity and Ash Infinite Journey opening cinematic remain the normal boot sequence. They are not replaced by this feature.
+
+When the player chooses **New Game** from the title menu, play a separate, short, original retro handheld-era tribute before initializing the fresh Pallet Town save and beginning the story:
+
+1. A nostalgic pixel-era title card establishes the feeling of the earliest Pokémon adventures.
+2. Pikachu receives a dedicated reveal and companion moment.
+3. The presentation celebrates the leap from a small pixel world to the larger world of Ash Infinite Journey.
+4. A brief transition card leads directly into the new Pallet Town story.
+
+The first PS2 implementation is a lightweight text-console storyboard with timed cards. This is a temporary prototype, not the final visual treatment. The intended GBA foundation will replace it with original pixel-art animation, character poses, transitions, and original audio. The sequence should be skippable or replayable through an accessibility/title-menu option in a later presentation pass.
+
+This is a tribute to the feeling of the classic handheld opening, not a reproduction of Pokémon Yellow's exact footage, title graphics, or soundtrack. Keep the existing startup cinematic and its audio pipeline intact; the retro sequence is an additional New Game-only scene.
+
 ## Initial story and content timeline: Kanto through Hoenn
 
 For the first planned story scope, begin at the start of the Pokémon anime and follow Ash's journey through the Hoenn era. This is the initial content boundary for the PS2 Edition's regional roster and story planning.
