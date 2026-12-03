@@ -51,7 +51,7 @@ jobs:
             -v "${{ github.workspace }}:/src" \
             -w /src \
             ghcr.io/ps2dev/ps2dev:latest \
-            sh -lc 'export PS2DEV=/usr/local/ps2dev; export PS2SDK=$PS2DEV/ps2sdk; export GSKIT=$PS2DEV/gsKit; export PATH="$PATH:$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin"; apk add --no-cache make; echo "PS2DEV=$PS2DEV"; command -v mips64r5900el-ps2-elf-gcc; mips64r5900el-ps2-elf-gcc --version; make clean; make; test -s ash-infinite-journey.elf; IRX=$(find "$PS2DEV" -type f -iname audsrv.irx | head -n 1); if [ -n "$IRX" ]; then mkdir -p /src/build; cp "$IRX" /src/build/AUDSRV.IRX; else echo "audsrv.irx was not found in PS2DEV"; exit 1; fi'
+            sh -lc 'export PS2DEV=/usr/local/ps2dev; export PS2SDK=$PS2DEV/ps2sdk; export GSKIT=$PS2DEV/gsKit; export PATH="$PATH:$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin"; apk add --no-cache make; echo "PS2DEV=$PS2DEV"; command -v mips64r5900el-ps2-elf-gcc; mips64r5900el-ps2-elf-gcc --version; make clean; make; test -s ash-infinite-journey.elf; echo "Available audsrv IRX candidates:"; find "$PS2DEV" -type f -iname audsrv.irx -print | sort; IRX=$(find "$PS2SDK" -type f -path "*/iop/sound/audsrv/audsrv.irx" -print -quit); if [ -z "$IRX" ]; then IRX=$(find "$PS2DEV" -type f -iname audsrv.irx -print | sort | head -n 1); fi; if [ -n "$IRX" ]; then echo "Using audsrv IRX: $IRX"; mkdir -p /src/build; cp "$IRX" /src/build/AUDSRV.IRX; else echo "audsrv.irx was not found in PS2DEV"; exit 1; fi'
 
       - name: Assemble bootable PS2 disc image
         run: |
