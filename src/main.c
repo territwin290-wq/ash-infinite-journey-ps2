@@ -492,6 +492,8 @@ static int load_move_pp(const unsigned int individual_id[PARTY_CAPACITY])
     return 1;
 }
 
+static int pokemon_max_hp(int species);
+
 static int save_pokemon_hp(const unsigned int individual_id[PARTY_CAPACITY],
                            const unsigned int species[PARTY_CAPACITY])
 {
