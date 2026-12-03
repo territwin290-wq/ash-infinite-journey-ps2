@@ -37,6 +37,12 @@ The opening sequence begins with the QUANTUM ANGEL identity after the PS2 BIOS t
 
 These are incremental prototypes, not claims of a finished commercial game. The current interface is text-mode; final 3D visuals, animation, audio, expanded Pokémon data, and original hardware/emulator playtesting remain outstanding.
 
+### Overworld visual pass and forest harvests
+
+The PS2 renderer now has a first visual-detail pass for the overworld: extra species-specific highlights and markings on roaming and following Pokémon, more distinctive town-resident clothing and accessories, and additional roof, timber, window and flower-box details on buildings. These remain native PlayStation 2 GS rectangle sprites, keeping the art lightweight for the prototype rather than requiring large texture packs or 3D models.
+
+The Viridian Forest now contains five additional harvestable berry trees alongside the original berry bush. Their fruit clusters are visible in the world, they block movement like other trees, and interacting beside one gathers three berries that are saved to the supply inventory.
+
 ## Modern-edition ambitions
 - Larger connected regions, towns, routes, caves, and story areas.
 - Character creation, outfits, trainer progression, and companions.
