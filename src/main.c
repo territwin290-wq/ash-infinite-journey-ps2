@@ -2683,15 +2683,38 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     q = scene_rect(q, 356, 413, connected ? 42 : 12, 5,
                    connected ? 86 : 180, connected ? 202 : 90, connected ? 124 : 90);
 
-    /* Aurora Classic battle command guide: always-visible temporary controls. */
+    /* Aurora Classic battle HUD: both HP displays and clear controller guidance. */
     if (in_battle) {
+        int enemy_max_hp = pokemon_max_hp(wild_species_id);
+        int partner_species = party_count > 0 ? (int)party_species[0] : 1;
+        int partner_max_hp = pokemon_max_hp(partner_species);
+        int enemy_bar = enemy_max_hp > 0 ? 142 * clamp(wild_hp, 0, enemy_max_hp) / enemy_max_hp : 0;
+        int partner_bar = partner_max_hp > 0 ? 142 * clamp(player_hp, 0, partner_max_hp) / partner_max_hp : 0;
+
+        /* Opponent status, upper left. */
+        q = scene_rect(q, 12, 12, 214, 48, 12, 23, 40);
+        q = scene_rect(q, 12, 12, 214, 2, 238, 197, 105);
+        q = scene_text(q, 20, 19, pokemon_name(wild_species_id), 2, 255, 238, 211);
+        q = scene_rect(q, 20, 42, 150, 7, 62, 70, 82);
+        q = scene_rect(q, 20, 42, enemy_bar, 7, 103, 220, 119);
+        q = scene_text(q, 178, 40, "HP", 1, 220, 230, 238);
+
+        /* Active partner status, upper right. */
+        q = scene_rect(q, 286, 12, 214, 48, 12, 23, 40);
+        q = scene_rect(q, 286, 12, 214, 2, 238, 197, 105);
+        q = scene_text(q, 294, 19, pokemon_name(partner_species), 2, 255, 238, 211);
+        q = scene_rect(q, 294, 42, 150, 7, 62, 70, 82);
+        q = scene_rect(q, 294, 42, partner_bar, 7, 103, 220, 119);
+        q = scene_text(q, 452, 40, "HP", 1, 220, 230, 238);
+
+        /* Bottom command panel remains visible during the whole 2D battle. */
         q = scene_rect(q, 0, 352, 512, 96, 17, 29, 49);
         q = scene_rect(q, 12, 361, 488, 2, 238, 197, 105);
-        q = scene_text(q, 20, 369, "BATTLE COMMANDS", 2, 255, 226, 166);
-        q = scene_text(q, 20, 391, "UP DOWN SELECT  SQUARE QUICK ATTACK", 1, 230, 240, 250);
-        q = scene_text(q, 20, 405, "CROSS POWER ATTACK  L1 POKEMON BAG", 1, 230, 240, 250);
-        q = scene_text(q, 20, 419, "CIRCLE CAPTURE  TRIANGLE RUN", 1, 230, 240, 250);
-        q = scene_text(q, 20, 433, "L1: SWITCH OR USE ITEM BY MENU", 1, 177, 211, 224);
+        q = scene_text(q, 20, 369, "AURORA CLASSIC BATTLE", 2, 255, 226, 166);
+        q = scene_text(q, 20, 391, "UP / DOWN: CHOOSE  SQUARE: QUICK ATTACK", 1, 230, 240, 250);
+        q = scene_text(q, 20, 405, "CROSS: POWER ATTACK  L1: SWITCH / POTION", 1, 230, 240, 250);
+        q = scene_text(q, 20, 419, "CIRCLE: CAPSULE (BAG)  TRIANGLE: RUN", 1, 230, 240, 250);
+        q = scene_text(q, 20, 433, "SELECT: STRATEGY  R1: ISSUE STRATEGY", 1, 177, 211, 224);
     }
 
     /* Compact field clock and weather indicator, kept clear of dialogue panels. */
