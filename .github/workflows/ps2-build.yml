@@ -32,7 +32,7 @@ jobs:
             build/media/AIJ_OPENING.PCM
           test -s build/media/AIJ_OPENING.M2V
           test -s build/media/AIJ_OPENING.PCM
-          ls -lh build/media/AIJ_OPENING.M2V build/media/AIJ_OPENING.WAV
+          ls -lh build/media/AIJ_OPENING.M2V build/media/AIJ_OPENING.PCM
 
       - name: Build PS2 executable
         run: |
@@ -47,7 +47,7 @@ jobs:
           mkdir -p build/disc
           cp ash-infinite-journey.elf build/disc/BOOT.ELF
           cp build/media/AIJ_OPENING.M2V build/disc/AIJ_OPENING.M2V
-          cp build/media/AIJ_OPENING.WAV build/disc/AIJ_OPENING.PCM
+          cp build/media/AIJ_OPENING.PCM build/disc/AIJ_OPENING.PCM
           cp build/AUDSRV.IRX build/disc/AUDSRV.IRX
           cat > build/disc/SYSTEM.CNF <<'EOF'
           BOOT2 = cdrom0:\\BOOT.ELF;1
@@ -74,5 +74,5 @@ jobs:
           path: |
             ash-infinite-journey-ps2.iso
             build/media/AIJ_OPENING.M2V
-            build/media/AIJ_OPENING.WAV
+            build/media/AIJ_OPENING.PCM
           if-no-files-found: error
