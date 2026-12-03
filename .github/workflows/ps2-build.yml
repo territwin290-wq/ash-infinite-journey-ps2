@@ -45,6 +45,14 @@ jobs:
 
       - name: Assemble bootable PS2 disc image
         run: |
+          set -euxo pipefail
+          echo "Checking files produced by the PS2 build..."
+          ls -lah ash-infinite-journey.elf build build/media
+          test -s ash-infinite-journey.elf
+          test -s build/AUDSRV.IRX
+          test -s build/media/AIJ_OPENING.M2V
+          test -s build/media/AIJ_OPENING.PCM
+          genisoimage --version
           mkdir -p build/disc
           cp ash-infinite-journey.elf build/disc/BOOT.ELF
           cp build/media/AIJ_OPENING.M2V build/disc/AIJ_OPENING.M2V
