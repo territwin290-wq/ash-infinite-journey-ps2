@@ -30,6 +30,7 @@ static int pokemon_power_pp[PARTY_CAPACITY];
 static int pokemon_hp[PARTY_CAPACITY];
 static unsigned int pokemon_level[PARTY_CAPACITY];
 static unsigned int pokemon_exp[PARTY_CAPACITY];
+static int battle_level_up_notice = 0;
 #define SAVE_FILE "mc0:/AIJ_SAVE.DAT"
 #define SAVE_MAGIC 0x41494A31
 #define SAVE_VERSION 2
@@ -616,6 +617,7 @@ static int award_pokemon_experience(int slot, unsigned int amount,
     if (pokemon_level[slot] >= 100) pokemon_exp[slot] = 0;
     save_pokemon_levels(individual_id);
     save_pokemon_hp(individual_id, species);
+    if (gained > 0) battle_level_up_notice = gained;
     return gained;
 }
 
@@ -2867,11 +2869,13 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     if (in_battle) {
         int enemy_max_hp = pokemon_max_hp(wild_species_id);
         int partner_species = party_count > 0 ? (int)party_species[0] : 1;
-        int partner_max_hp = pokemon_max_hp(partner_species);
+        int partner_max_hp = pokemon_max_hp_for_level(partner_species, pokemon_level[0]);
         char quick_pp_text[16];
         char power_pp_text[16];
+        char level_text[16];
         snprintf(quick_pp_text, sizeof(quick_pp_text), "%d/35 PP", pokemon_quick_pp[0]);
         snprintf(power_pp_text, sizeof(power_pp_text), "%d/25 PP", pokemon_power_pp[0]);
+        snprintf(level_text, sizeof(level_text), "LV %02u", pokemon_level[0]);
         int enemy_bar = enemy_max_hp > 0 ? 142 * clamp(wild_hp, 0, enemy_max_hp) / enemy_max_hp : 0;
         int partner_bar = partner_max_hp > 0 ? 142 * clamp(player_hp, 0, partner_max_hp) / partner_max_hp : 0;
 
@@ -2887,6 +2891,7 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         q = scene_rect(q, 286, 12, 214, 48, 12, 23, 40);
         q = scene_rect(q, 286, 12, 214, 2, 238, 197, 105);
         q = scene_text(q, 294, 19, pokemon_name(partner_species), 2, 255, 238, 211);
+        q = scene_text(q, 450, 19, level_text, 1, 255, 226, 166);
         q = scene_rect(q, 294, 42, 150, 7, 62, 70, 82);
         q = scene_rect(q, 294, 42, partner_bar, 7, 103, 220, 119);
         q = scene_text(q, 452, 40, "HP", 1, 220, 230, 238);
@@ -4541,7 +4546,7 @@ int main(void)
                                (!(pressed & PAD_DOWN) && (previous_buttons & PAD_DOWN))) {
                         dodge_ticks = 45;
                         message = "Dodge command! Your Pokémon is repositioning.";
-                    } else if (l1_pressed && (battle_style != 0 || classic_menu_selection == 2) && potions > 0 && player_hp < pokemon_max_hp((int)party_species[0])) {
+                    } else if (l1_pressed && (battle_style != 0 || classic_menu_selection == 2) && potions > 0 && player_hp < pokemon_max_hp_for_level((int)party_species[0], pokemon_level[0])) {
                         player_hp = clamp(player_hp + 6, 0, pokemon_max_hp_for_level((int)party_species[0], pokemon_level[0]));
                         pokemon_hp[0] = player_hp;
                         save_pokemon_hp(party_individual_id, party_species);
@@ -4624,7 +4629,15 @@ int main(void)
                                     pokemon_hp[0] = 0;
                                     save_pokemon_hp(party_individual_id, party_species);
                                     in_battle = 0;
-                                    trainer_battle = 0;
+                                    if (battle_level_up_notice > 0) {
+                                message = "LEVEL UP! Your partner gained HP and stronger attacks.";
+                                battle_level_up_notice = 0;
+                            }
+                            if (battle_level_up_notice > 0) {
+                                message = "LEVEL UP! Your partner gained HP and stronger attacks.";
+                                battle_level_up_notice = 0;
+                            }
+                            trainer_battle = 0;
                                     message = "The Pokemon broke free. Your partner needs rest at the Pokemon Center.";
                                 } else {
                                     pokemon_hp[0] = player_hp;
