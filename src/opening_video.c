@@ -51,7 +51,6 @@ void play_opening_video(void)
     s64 pts = 0, curPTS = 0;
     int decoderReady = 0;
     int audioReady = 0;
-    int videoFrameCount = 0;
     FILE *audioFile = NULL;
     unsigned short previous = 0xFFFF;
 
@@ -86,7 +85,7 @@ void play_opening_video(void)
     close(fd);
     fd = -1;
 
-    /* Start the PS2 audio service and prepare synchronized PCM streaming. */
+    /* Start the PS2 audio service and prepare PCM streaming. */
     SifLoadModule("rom0:LIBSD", 0, NULL);
     if (SifLoadModule(OPENING_AUDIO_IRX, 0, NULL) >= 0 && audsrv_init() == 0) {
         struct audsrv_fmt_t format;
@@ -136,19 +135,24 @@ void play_opening_video(void)
         dma_channel_send_chain(DMA_CHANNEL_GIF, info.m_XFerPck->data, info.m_XFerPck->qwc, 0, 0);
         graph_wait_vsync();
         graph_wait_vsync();
-        /* The MPEG is 25 fps: pace 48 kHz stereo PCM in matching 40 ms blocks. */
-        ++videoFrameCount;
-        if ((videoFrameCount % 5) == 0) {
-            graph_wait_vsync();
-            graph_wait_vsync();
-        }
         dma_channel_send_normal(DMA_CHANNEL_GIF, info.m_DrawPck->data, info.m_DrawPck->qwc, 0, 0);
         if (audioReady && audioFile) {
+            /* 7,680 bytes = 40 ms of 48 kHz, 16-bit stereo PCM. */
             unsigned char audioChunk[7680];
             int audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile);
             if (audioBytes > 0) {
-                audsrv_wait_audio(audioBytes);
-                audsrv_play_audio((const char *)audioChunk, audioBytes);
+                int waitResult = audsrv_wait_audio(audioBytes);
+                if (waitResult == 0) {
+                    int sent = audsrv_play_audio((const char *)audioChunk, audioBytes);
+                    if (sent != audioBytes) {
+                        /* Avoid silently continuing with a truncated/corrupt stream. */
+                        audioReady = 0;
+                    }
+                } else {
+                    audioReady = 0;
+                }
+            } else if (ferror(audioFile)) {
+                audioReady = 0;
             }
         }
     }
