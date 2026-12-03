@@ -187,9 +187,18 @@ void play_opening_video(void)
             fclose(audioFile);
             audioFile = fopen(audioFileTest ? OPENING_TEST_AUDIO_FILE : OPENING_AUDIO_FILE, "rb");
             if (!audioFile) goto cleanup;
+            /* Feed the IOP ring buffer in fixed 2048-byte blocks, matching
+             * the official PS2SDK audsrv sample. Do not enqueue the final
+             * short read: keep every transfer on a complete 16-bit stereo
+             * frame boundary and report any truncated/unaligned asset. */
             while ((audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile)) > 0) {
-                if (audsrv_wait_audio(audioBytes) != 0 ||
-                    audsrv_play_audio((const char *)audioChunk, audioBytes) != audioBytes) {
+                if ((audioBytes & 3) != 0) {
+                    break;
+                }
+                if (audsrv_wait_audio(audioBytes) != 0) {
+                    break;
+                }
+                if (audsrv_play_audio((const char *)audioChunk, audioBytes) != audioBytes) {
                     break;
                 }
             }
