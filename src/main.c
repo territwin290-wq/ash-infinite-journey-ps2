@@ -1103,6 +1103,10 @@ static char world_tile(int region, int x, int z)
     }
     if (region == REGION_FOREST) {
         if (x == 0 || x == MAP_WIDTH - 1 || (z == 0 && (x < 8 || x > 12))) return 'T';
+        /* Flower beds brighten the quieter clearings without blocking travel. */
+        if ((x == 7 && z == 3) || (x == 10 && z == 4) ||
+            (x == 19 && z == 4) || (x == 21 && z == 8) ||
+            (x == 12 && z == 10) || (x == 26 && z == 9)) return 'f';
         if ((x >= 2 && x <= 6 && z >= 1 && z <= 8) ||
             (x >= 14 && x <= 18 && z >= 2 && z <= 9)) return 'g';
         if ((x == 8 || x == 12) && z >= 2 && z <= 8) return 'T';
@@ -1524,7 +1528,7 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
             int dir = (choice + tries) % 4;
             int nx = x + dx[dir], nz = z + dz[dir];
             char tile = world_tile(region, nx, nz);
-            if ((tile == '.' || tile == 'g') &&
+            if ((tile == '.' || tile == 'g' || tile == 'f') &&
                 !((species == 4 || species == 5) && tile != 'g' && tries < 3) &&
                 !(species == 3 && tile != '.' && tries < 2) &&
                 !is_blocked(region, nx, nz) &&
@@ -1584,6 +1588,13 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
             (abs(player_x - 17) + abs(player_z - 10) == 1) ||
             (abs(player_x - 24) + abs(player_z - 5) == 1))
             return "Berry tree";
+        if ((abs(player_x - 7) + abs(player_z - 3) == 1) ||
+            (abs(player_x - 10) + abs(player_z - 4) == 1) ||
+            (abs(player_x - 19) + abs(player_z - 4) == 1) ||
+            (abs(player_x - 21) + abs(player_z - 8) == 1) ||
+            (abs(player_x - 12) + abs(player_z - 10) == 1) ||
+            (abs(player_x - 26) + abs(player_z - 9) == 1))
+            return "Wildflowers";
         if (abs(player_x - 10) + abs(player_z - 11) == 1) return "Forest sign";
     }
     return 0;
@@ -1617,6 +1628,8 @@ static const char *interact_with_landmark(int region, int player_x, int player_z
         return "Viridian City: rest at the Pokemon Center, shop for supplies, and take the north road toward Route 2 and the forest.";
     if (landmark[0] == 'R' && landmark[6] == '2')
         return "Route 2: train your team and follow the northern trail toward Viridian Forest.";
+    if (landmark[0] == 'W')
+        return "A patch of wildflowers sways in the forest breeze. Small Pokemon enjoy resting among the blooms.";
     if (landmark[0] == 'B')
         return "A wild berry bush grows beside the trail. Press CIRCLE to pick two fresh berries.";
     if (landmark[0] == 'U')
@@ -2383,11 +2396,43 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 q = scene_rect(q, sx + 8, sy + 1, 16, 9, 53, 145, 66);
                 q = scene_rect(q, sx + 8, sy + 8, 5, 4, 83, 166, 82);
                 q = scene_rect(q, sx + 19, sy + 5, 5, 4, 87, 174, 84);
-                q = scene_rect(q, sx + 7, sy + 14, 4, 4, 205, 45, 61);
-                q = scene_rect(q, sx + 21, sy + 13, 4, 4, 205, 45, 61);
-                q = scene_rect(q, sx + 15, sy + 19, 4, 4, 225, 58, 70);
+                /* Fruit colour varies by tree, hinting at several berry varieties. */
+                q = scene_rect(q, sx + 7, sy + 14, 4, 4,
+                    ((cam_x + tx * 3 + cam_z + tz) % 3 == 0) ? 205 :
+                    (((cam_x + tx * 3 + cam_z + tz) % 3 == 1) ? 238 : 82),
+                    ((cam_x + tx * 3 + cam_z + tz) % 3 == 0) ? 45 :
+                    (((cam_x + tx * 3 + cam_z + tz) % 3 == 1) ? 178 : 112),
+                    ((cam_x + tx * 3 + cam_z + tz) % 3 == 0) ? 61 :
+                    (((cam_x + tx * 3 + cam_z + tz) % 3 == 1) ? 65 : 190));
+                q = scene_rect(q, sx + 21, sy + 13, 4, 4,
+                    ((cam_x + tx * 3 + cam_z + tz) % 3 == 0) ? 205 :
+                    (((cam_x + tx * 3 + cam_z + tz) % 3 == 1) ? 238 : 82),
+                    ((cam_x + tx * 3 + cam_z + tz) % 3 == 0) ? 45 :
+                    (((cam_x + tx * 3 + cam_z + tz) % 3 == 1) ? 178 : 112),
+                    ((cam_x + tx * 3 + cam_z + tz) % 3 == 0) ? 61 :
+                    (((cam_x + tx * 3 + cam_z + tz) % 3 == 1) ? 65 : 190));
+                q = scene_rect(q, sx + 15, sy + 19, 4, 4,
+                    ((cam_x + tx * 3 + cam_z + tz) % 3 == 0) ? 225 :
+                    (((cam_x + tx * 3 + cam_z + tz) % 3 == 1) ? 250 : 104),
+                    ((cam_x + tx * 3 + cam_z + tz) % 3 == 0) ? 58 :
+                    (((cam_x + tx * 3 + cam_z + tz) % 3 == 1) ? 192 : 132),
+                    ((cam_x + tx * 3 + cam_z + tz) % 3 == 0) ? 70 :
+                    (((cam_x + tx * 3 + cam_z + tz) % 3 == 1) ? 78 : 210));
                 q = scene_rect(q, sx + 8, sy + 18, 3, 3, 244, 105, 115);
                 q = scene_rect(q, sx + 22, sy + 17, 3, 3, 244, 105, 115);
+            } else if (t == 'f') {
+                /* A compact four-colour flower patch with stems and leafy bases. */
+                q = scene_rect(q, sx + 7, sy + 20, 3, 8, 48, 111, 48);
+                q = scene_rect(q, sx + 21, sy + 18, 3, 10, 48, 111, 48);
+                q = scene_rect(q, sx + 4, sy + 26, 9, 3, 56, 133, 58);
+                q = scene_rect(q, sx + 18, sy + 25, 10, 3, 56, 133, 58);
+                q = scene_rect(q, sx + 5, sy + 14, 7, 5,
+                    season == 3 ? 232 : 238, season == 3 ? 238 : 154, 190);
+                q = scene_rect(q, sx + 19, sy + 12, 7, 5,
+                    season == 3 ? 220 : 246, season == 3 ? 232 : 208, 95);
+                q = scene_rect(q, sx + 12, sy + 22, 5, 4, 115, 174, 220);
+                q = scene_rect(q, sx + 7, sy + 15, 3, 3, 248, 225, 150);
+                q = scene_rect(q, sx + 21, sy + 13, 3, 3, 255, 242, 170);
             } else if (t == 'I') {
                 /* Wooden trail sign with a bright direction board. */
                 q = scene_rect(q, sx + 14, sy + 16, 4, 15, 105, 70, 42);
