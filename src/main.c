@@ -2538,6 +2538,35 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                         if ((npc_clock / 45u + (unsigned int)actor) % 7u == 0u)
                             q = scene_rect(q, px + 4, py + 7 - bob, 3, 3, 250, 226, 120);
                     }
+                    /* Extra highlights, outlines and markings give each species a
+                       more sculpted silhouette without expensive 3D meshes. */
+                    q = scene_rect(q, px + 10, py + 9 - bob, 3, 2, 255, 235, 185);
+                    q = scene_rect(q, px + 14 + gaze_x, py + 12 - bob + gaze_z, 1, 1, 245, 245, 235);
+                    q = scene_rect(q, px + 21 + gaze_x, py + 12 - bob + gaze_z, 1, 1, 245, 245, 235);
+                    if (species == 1) {
+                        q = scene_rect(q, px + 13, py + 19 - bob, 7, 2, 255, 226, 145);
+                        q = scene_rect(q, px + 7, py + 5 - bob, 3, 5, 190, 153, 42);
+                        q = scene_rect(q, px + 23, py + 5 - bob, 3, 5, 190, 153, 42);
+                    } else if (species == 2) {
+                        q = scene_rect(q, px + 9, py + 19 - bob, 5, 2, 110, 83, 55);
+                        q = scene_rect(q, px + 16, py + 19 - bob, 5, 2, 110, 83, 55);
+                        q = scene_rect(q, px + 23, py + 13 - bob, 4, 2, 225, 174, 55);
+                    } else if (species == 3) {
+                        q = scene_rect(q, px + 5, py + 15 - bob, 4, 2, 235, 190, 195);
+                        q = scene_rect(q, px + 23, py + 15 - bob, 4, 2, 235, 190, 195);
+                        q = scene_rect(q, px + 12, py + 21 - bob, 7, 2, 245, 220, 210);
+                    } else if (species == 4) {
+                        q = scene_rect(q, px + 9, py + 20 - bob, 4, 2, 235, 205, 120);
+                        q = scene_rect(q, px + 15, py + 21 - bob, 4, 2, 235, 205, 120);
+                        q = scene_rect(q, px + 21, py + 20 - bob, 4, 2, 235, 205, 120);
+                    } else if (species == 5) {
+                        q = scene_rect(q, px + 9, py + 20 - bob, 4, 2, 245, 225, 190);
+                        q = scene_rect(q, px + 16, py + 20 - bob, 4, 2, 245, 225, 190);
+                        q = scene_rect(q, px + 22, py + 20 - bob, 3, 2, 245, 225, 190);
+                    } else if (species == 6 || species == 7) {
+                        q = scene_rect(q, px + 11, py + 7 - bob, 2, 12, 255, 229, 160);
+                        q = scene_rect(q, px + 19, py + 7 - bob, 2, 12, 255, 229, 160);
+                    }
                     /* Tiny overhead cues communicate what the wild resident is doing. */
                     if (wild_actor_activity_until[region][actor] > npc_clock) {
                         int activity = wild_actor_activity[region][actor];
@@ -2730,6 +2759,10 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         q = scene_rect(q, partner_x + 8, partner_y + 7 - partner_bob, 4, 2, 45, 42, 39);
         q = scene_rect(q, partner_x + 2, partner_y + 20 - partner_bob, 3, 3, 210, 63, 53);
         q = scene_rect(q, partner_x + 9, partner_y + 20 - partner_bob, 3, 3, 210, 63, 53);
+        q = scene_rect(q, partner_x + 3, partner_y + 10 - partner_bob, 2, 2, 255, 239, 200);
+        q = scene_rect(q, partner_x + 10, partner_y + 9 - partner_bob, 2, 2, 255, 239, 200);
+        q = scene_rect(q, partner_x + 2, partner_y + 26, 4, 2, 35, 45, 48);
+        q = scene_rect(q, partner_x + 10, partner_y + 26, 4, 2, 35, 45, 48);
         if (partner_species == 1 || partner_species == 25) {
             q = scene_rect(q, partner_x + 12, partner_y + 18 - partner_bob, 4, 2, 45, 42, 39);
             q = scene_rect(q, partner_x + 14, partner_y + 19 - partner_bob, 4, 3,
@@ -2737,6 +2770,19 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         } else {
             q = scene_rect(q, partner_x + 12, partner_y + 20 - partner_bob, 4, 3,
                            partner_r, partner_g, partner_b);
+        }
+        if (partner_species == 1 || partner_species == 25) {
+            q = scene_rect(q, partner_x + 13, partner_y + 15 - partner_bob, 5, 3, 190, 153, 42);
+            q = scene_rect(q, partner_x + 16, partner_y + 12 - partner_bob, 4, 5, 235, 196, 48);
+        } else if (partner_species == 2) {
+            q = scene_rect(q, partner_x - 3, partner_y + 17 - partner_bob, 5, 5, 190, 158, 91);
+            q = scene_rect(q, partner_x + 12, partner_y + 17 - partner_bob, 5, 5, 190, 158, 91);
+        } else if (partner_species == 3) {
+            q = scene_rect(q, partner_x + 13, partner_y + 23 - partner_bob, 5, 2, 112, 72, 94);
+            q = scene_rect(q, partner_x + 16, partner_y + 21 - partner_bob, 3, 3, 205, 150, 165);
+        } else if (partner_species == 4 || partner_species == 5) {
+            q = scene_rect(q, partner_x + 5, partner_y + 4 - partner_bob, 2, 5, 220, 190, 120);
+            q = scene_rect(q, partner_x + 10, partner_y + 4 - partner_bob, 2, 5, 220, 190, 120);
         }
         /* High-bond partners occasionally show a tiny heart while exploring. */
         if (party_count > 0 && pokemon_bond[0] >= 75 &&
