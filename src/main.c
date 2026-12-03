@@ -4303,8 +4303,8 @@ int main(void)
                         unsigned int id_swap = party_individual_id[0];
                         int quick_pp_swap = pokemon_quick_pp[0];
                         int power_pp_swap = pokemon_power_pp[0];
-                        int hp_swap = pokemon_hp[0];
                         pokemon_hp[0] = player_hp;
+                        int hp_swap = pokemon_hp[0];
                         party_species[0] = party_species[party_selection];
                         party_species[party_selection] = swap;
                         pokemon_bond[0] = pokemon_bond[party_selection];
