@@ -2015,6 +2015,9 @@ static int battle_anim_kind = 0; /* 1 = electric attack, 2 = physical lunge */
 static int battle_anim_tick = 0;
 static float battle_display_wild_hp = -1.0f;
 static float battle_display_player_hp = -1.0f;
+/* Classic two-move PP counters for the current lead Pokemon. */
+static int battle_quick_pp = 35;
+static int battle_power_pp = 25;
 
 static void draw_world_graphics(int region, int player_x, int player_z,
                                 int connected, int sprinting, int in_battle,
@@ -2713,8 +2716,10 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         q = scene_text(q, 20, 369, "AURORA CLASSIC BATTLE", 2, 255, 226, 166);
         q = scene_text(q, 20, 391, "SQUARE:", 1, 255, 226, 166);
         q = scene_text(q, 76, 391, pokemon_move_name(partner_species, 0), 1, 230, 240, 250);
+        q = scene_text(q, 190, 391, battle_quick_pp > 0 ? "35 PP" : "0 PP", 1, 177, 211, 224);
         q = scene_text(q, 258, 391, "CROSS:", 1, 255, 226, 166);
         q = scene_text(q, 310, 391, pokemon_move_name(partner_species, 1), 1, 230, 240, 250);
+        q = scene_text(q, 444, 391, battle_power_pp > 0 ? "25 PP" : "0 PP", 1, 177, 211, 224);
         q = scene_text(q, 20, 405, "UP / DOWN: CHOOSE  L1: SWITCH / POTION", 1, 230, 240, 250);
         q = scene_text(q, 20, 419, "CIRCLE: CAPSULE  TRIANGLE: RUN", 1, 230, 240, 250);
         q = scene_text(q, 20, 433, "SELECT: STRATEGY  R1: ISSUE STRATEGY", 1, 177, 211, 224);
@@ -4320,6 +4325,8 @@ int main(void)
                         unsigned int id_out = party_individual_id[0];
                         party_species[0] = incoming;
                         party_species[1] = outgoing;
+                        battle_quick_pp = 35;
+                        battle_power_pp = 25;
                         pokemon_bond[0] = pokemon_bond[1];
                         pokemon_bond[1] = bond_out;
                         pokemon_memory[0] = pokemon_memory[1];
@@ -4369,7 +4376,7 @@ int main(void)
                             }
                             save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
                         }
-                    } else if (square_pressed && (battle_style != 0 || classic_menu_selection == 0)) {
+                    } else if (square_pressed && (battle_style != 0 || classic_menu_selection == 0) && battle_quick_pp > 0) {
                         {
                             int active_species = (int)party_species[0];
                             int effectiveness = pokemon_type_effectiveness(active_species, wild_species_id);
@@ -4377,6 +4384,7 @@ int main(void)
                                              (pokemon_bond[0] >= 40 ? 1 : 0);
                             int damage = pokemon_move_damage(active_species, wild_species_id, 0) +
                                          strategy_bonus + bond_boost;
+                            battle_quick_pp--;
                             battle_anim_kind = 1;
                             battle_anim_tick = 24;
                             wild_hp -= damage;
@@ -4428,7 +4436,9 @@ int main(void)
                         } else {
                             message = "Your Pokémon attacks! Keep moving and prepare for the opponent's next move.";
                         }
-                    } else if (cross_pressed) {
+                    } else if (square_pressed && (battle_style != 0 || classic_menu_selection == 0) && battle_quick_pp <= 0) {
+                        message = "No PP left for this move! Switch partners or visit a Pokemon Center.";
+                    } else if (cross_pressed && battle_power_pp > 0) {
                         if (battle_style == 0) classic_menu_selection = 0;
                         int active_species = (int)party_species[0];
                         int effectiveness = pokemon_type_effectiveness(active_species, wild_species_id);
@@ -4436,6 +4446,7 @@ int main(void)
                                          (pokemon_bond[0] >= 40 ? 1 : 0);
                         int damage = pokemon_move_damage(active_species, wild_species_id, 1) +
                                      strategy_bonus + bond_boost;
+                        battle_power_pp--;
                         battle_anim_kind = 2;
                         battle_anim_tick = 30;
                         strategy_bonus = 0;
@@ -4489,6 +4500,8 @@ int main(void)
                                 "Pikachu used Thunder Shock! Watch the opponent's next move." :
                                 "Your Pokémon used its special move! Stay mobile.";
                         }
+                    } else if (cross_pressed && battle_power_pp <= 0) {
+                        message = "No PP left for this move! Switch partners or visit a Pokemon Center.";
                     } else if (triangle_pressed) {
                         in_battle = 0;
                         trainer_battle = 0;
@@ -4686,6 +4699,8 @@ int main(void)
                         }
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'N') {
                         player_hp = pokemon_max_hp((int)party_species[0]);
+                        battle_quick_pp = 35;
+                        battle_power_pp = 25;
                         save_available = save_game(helped_villager, declined_villager,
                             village_trust, lucy_relationship, brock_comedy_count,
                             friendship_memory, battle_victories, battle_escapes);
