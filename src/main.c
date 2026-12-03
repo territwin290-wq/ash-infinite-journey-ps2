@@ -25,6 +25,8 @@ void play_opening_video(void);
 #define PLAYER_START_Z 8
 
 static char padBuf[256] __attribute__((aligned(64)));
+static int pokemon_quick_pp[PARTY_CAPACITY];
+static int pokemon_power_pp[PARTY_CAPACITY];
 #define SAVE_FILE "mc0:/AIJ_SAVE.DAT"
 #define SAVE_MAGIC 0x41494A31
 #define SAVE_VERSION 2
@@ -2070,8 +2072,6 @@ static int battle_anim_tick = 0;
 static float battle_display_wild_hp = -1.0f;
 static float battle_display_player_hp = -1.0f;
 /* PP belongs to each party member and follows it when the party is reordered. */
-static int pokemon_quick_pp[PARTY_CAPACITY];
-static int pokemon_power_pp[PARTY_CAPACITY];
 
 static void draw_world_graphics(int region, int player_x, int player_z,
                                 int connected, int sprinting, int in_battle,
@@ -4405,13 +4405,13 @@ int main(void)
                         pokemon_quick_pp[1] = quick_pp_out;
                         pokemon_power_pp[0] = pokemon_power_pp[1];
                         pokemon_power_pp[1] = power_pp_out;
-                        save_move_pp(party_individual_id);
                         pokemon_bond[0] = pokemon_bond[1];
                         pokemon_bond[1] = bond_out;
                         pokemon_memory[0] = pokemon_memory[1];
                         pokemon_memory[1] = memory_out;
                         party_individual_id[0] = party_individual_id[1];
                         party_individual_id[1] = id_out;
+                        save_move_pp(party_individual_id);
                         pokemon_memory[0] |= 32u;
                         save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                         player_hp = clamp(player_hp, 1, pokemon_max_hp((int)incoming));
