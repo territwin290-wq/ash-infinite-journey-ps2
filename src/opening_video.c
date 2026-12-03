@@ -91,7 +91,7 @@ void play_opening_video(void)
     if (SifLoadModule(OPENING_AUDIO_IRX, 0, NULL) >= 0 && audsrv_init() == 0) {
         struct audsrv_fmt_t format;
         format.bits = 16;
-        format.freq = 22050;
+        format.freq = 48000;
         format.channels = 2;
         if (audsrv_set_format(&format) == 0) {
             audsrv_set_volume(MAX_VOLUME);
@@ -136,7 +136,7 @@ void play_opening_video(void)
         dma_channel_send_chain(DMA_CHANNEL_GIF, info.m_XFerPck->data, info.m_XFerPck->qwc, 0, 0);
         graph_wait_vsync();
         graph_wait_vsync();
-        /* The MPEG is 25 fps: 12 refresh intervals per five frames (60 Hz). */
+        /* The MPEG is 25 fps: pace 48 kHz stereo PCM in matching 40 ms blocks. */
         ++videoFrameCount;
         if ((videoFrameCount % 5) == 0) {
             graph_wait_vsync();
@@ -144,7 +144,7 @@ void play_opening_video(void)
         }
         dma_channel_send_normal(DMA_CHANNEL_GIF, info.m_DrawPck->data, info.m_DrawPck->qwc, 0, 0);
         if (audioReady && audioFile) {
-            unsigned char audioChunk[3528];
+            unsigned char audioChunk[7680];
             int audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile);
             if (audioBytes > 0) {
                 audsrv_wait_audio(audioBytes);
