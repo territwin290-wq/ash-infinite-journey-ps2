@@ -51,6 +51,7 @@ void play_opening_video(void)
     s64 pts = 0, curPTS = 0;
     int decoderReady = 0;
     int audioReady = 0;
+    int videoFrameCount = 0;
     FILE *audioFile = NULL;
     unsigned short previous = 0xFFFF;
 
@@ -135,6 +136,12 @@ void play_opening_video(void)
         dma_channel_send_chain(DMA_CHANNEL_GIF, info.m_XFerPck->data, info.m_XFerPck->qwc, 0, 0);
         graph_wait_vsync();
         graph_wait_vsync();
+        /* The MPEG is 25 fps: 12 refresh intervals per five frames (60 Hz). */
+        ++videoFrameCount;
+        if ((videoFrameCount % 5) == 0) {
+            graph_wait_vsync();
+            graph_wait_vsync();
+        }
         dma_channel_send_normal(DMA_CHANNEL_GIF, info.m_DrawPck->data, info.m_DrawPck->qwc, 0, 0);
         if (audioReady && audioFile) {
             unsigned char audioChunk[3528];
