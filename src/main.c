@@ -1443,15 +1443,19 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
                     style != 1 && other_style != 1;
                 int shy_greeting = neighbour_distance == 2 &&
                     style == 1 && other_style == 1;
-                if ((friendly_greeting || shy_greeting) &&
+                int playful_invitation = neighbour_distance == 1 &&
+                    (style == 0 || other_style == 0);
+                if ((friendly_greeting || shy_greeting || playful_invitation) &&
                     ((npc_clock / 90u + (unsigned int)actor +
                       (unsigned int)region) % 3u == 0u)) {
-                    /* Confident residents greet nearby; two shy residents exchange
-                       a cautious greeting while keeping a little personal space. */
+                    /* Confident residents greet nearby; shy residents keep space;
+                       playful residents occasionally invite a neighbour to play. */
                     wild_actor_pause_until[region][actor] = npc_clock + 180u;
                     wild_actor_pause_until[region][other] = npc_clock + 180u;
-                    wild_actor_activity[region][actor] = 1;
-                    wild_actor_activity[region][other] = 1;
+                    wild_actor_activity[region][actor] =
+                        playful_invitation ? 4 : 1;
+                    wild_actor_activity[region][other] =
+                        playful_invitation ? 4 : 1;
                     wild_actor_activity_until[region][actor] = npc_clock + 180u;
                     wild_actor_activity_until[region][other] = npc_clock + 180u;
                     continue;
