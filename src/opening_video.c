@@ -114,15 +114,22 @@ void play_opening_video(void)
     q = draw_clear(q, 0, 0, 0, 640.0f, 512.0f, 0, 0, 0);
     dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data, q - packet->data, 0, 0);
 
-    /* Hold SELECT as the opening begins to run an isolated audio test.
-     * This uses the PS2SDK sample's 2,048-byte streaming block and bypasses
-     * MPEG/video playback, so we can distinguish audio-driver problems from
-     * audio/video scheduling problems without changing the normal opening.
+    /* Give the controller time to report a stable state. Poll for up to
+     * two seconds so SELECT can be detected reliably before MPEG playback.
+     * Hold SELECT while the opening starts to run the isolated audio test.
      */
-    if (padGetState(0, 0) == PAD_STATE_STABLE) {
-        struct padButtonStatus buttons;
-        if (padRead(0, 0, &buttons) > 0 && !(buttons.btns & PAD_SELECT)) {
-            audioOnlyTest = 1;
+    {
+        int poll;
+        for (poll = 0; poll < 120 && !audioOnlyTest; ++poll) {
+            int padState = padGetState(0, 0);
+            if (padState == PAD_STATE_STABLE) {
+                struct padButtonStatus buttons;
+                if (padRead(0, 0, &buttons) > 0 &&
+                    !(buttons.btns & PAD_SELECT)) {
+                    audioOnlyTest = 1;
+                }
+            }
+            if (!audioOnlyTest) DelayThread(16000);
         }
     }
 
