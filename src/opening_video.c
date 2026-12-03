@@ -21,6 +21,7 @@
 
 #define OPENING_VIDEO_FILE "cdrom0:\\AIJ_OPENING.M2V;1"
 #define OPENING_AUDIO_FILE "cdrom0:\\AIJ_OPENING.PCM;1"
+#define OPENING_TEST_AUDIO_FILE "cdrom0:\\AIJ_AUDIO_TEST.PCM;1"
 #define OPENING_AUDIO_IRX "cdrom0:\\AUDSRV.IRX;1"
 #define OPENING_MAX_SIZE (1024 * 1024 * 24)
 
@@ -173,7 +174,12 @@ void play_opening_video(void)
                 }
             }
         } else {
-            /* Diagnostic B: stream the original converted PCM file. */
+            /* Diagnostic B: stream a known-good generated PCM file from disc.
+             * This isolates CD/DVD file reading and audsrv streaming from the
+             * soundtrack conversion itself. */
+            fclose(audioFile);
+            audioFile = fopen(OPENING_TEST_AUDIO_FILE, "rb");
+            if (!audioFile) goto cleanup;
             while ((audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile)) > 0) {
                 if (audsrv_wait_audio(audioBytes) != 0 ||
                     audsrv_play_audio((const char *)audioChunk, audioBytes) != audioBytes) {
