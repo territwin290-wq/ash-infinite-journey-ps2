@@ -29,13 +29,14 @@ jobs:
           command -v ffmpeg
           command -v genisoimage
 
-      - name: Inspect source opening audio
+      - name: Inspect uploaded opening MP3
         run: |
           set -euxo pipefail
-          echo "=== Source stream metadata ==="
-          ffprobe -v error -show_entries stream=index,codec_type,codec_name,sample_fmt,sample_rate,channels,channel_layout,bits_per_sample,duration -show_entries format=duration -of json assets/opening/ash-opening-playable.mp4
-          echo "=== Decoded audio statistics ==="
-          ffmpeg -hide_banner -i assets/opening/ash-opening-playable.mp4 -map 0:a:0 -vn -af "astats=metadata=1:reset=0" -f null - 2>&1 | tail -n 45
+          echo "=== Uploaded MP3 stream metadata ==="
+          test -s Pokemon.mp3
+          ffprobe -v error -show_entries stream=index,codec_type,codec_name,sample_fmt,sample_rate,channels,channel_layout,bits_per_sample,duration -show_entries format=duration -of json Pokemon.mp3
+          echo "=== Decoded MP3 audio statistics ==="
+          ffmpeg -hide_banner -i Pokemon.mp3 -map 0:a:0 -vn -af "astats=metadata=1:reset=0" -f null - 2>&1 | tail -n 45
 
       - name: Convert opening video for PS2
         run: |
@@ -45,7 +46,7 @@ jobs:
             -c:v mpeg2video -pix_fmt yuv420p -b:v 1200k -maxrate 1600k \
             -bufsize 1835k -g 12 -bf 0 -f mpeg2video \
             build/media/AIJ_OPENING.M2V
-          ffmpeg -y -i assets/opening/ash-opening-playable.mp4 \
+          ffmpeg -y -i Pokemon.mp3 -map 0:a:0 \
             -vn -acodec pcm_s16le -ar 48000 -ac 2 -f s16le \
             build/media/AIJ_OPENING.PCM
           ffmpeg -y -f lavfi -i "sine=frequency=440:sample_rate=48000:duration=3" \
