@@ -71,6 +71,12 @@ Move PP is now tracked separately for every party Pokémon and stored in the ver
 
 Each party member now has an independent HP value saved in the versioned `AIJ_HP.DAT` memory-card file. HP follows the Pokémon through battle switching and party reordering, incoming damage and potion healing are saved, fainted partners cannot be switched into battle, newly caught partners start healthy, and the Pokémon Center restores the whole party. HP records are matched by stable individual Pokémon ID. This implementation is committed but still awaits a successful PS2 build and ARMSX2 test.
 
+### Individual Pokémon experience and leveling
+
+The active party lead now earns experience for defeating wild Pokémon and route trainers. Each Pokémon has its own level and experience total, capped at level 100, and progress is saved in the versioned `AIJ_LEVEL.DAT` memory-card file using stable individual Pokémon IDs. New captures and recruited partners begin at level 1; the opening Pikachu and existing party members default to level 5 when no level record exists. The experience threshold is 100 times the current level. Level-ups add 2 maximum HP per level and gradually increase attack damage, with the active partner's level shown in the battle HUD. Level-up feedback appears after a victory. Only the active lead currently receives battle experience; shared party experience, evolution, species growth curves, and a full stat system remain future work.
+
+This feature is committed but not yet compiler-verified or tested in ARMSX2 because GitHub Actions is still failing before its build job starts.
+
 ### Species-specific battle prototype
 The PS2 battle loop now uses species-specific prototype HP and attack values, supports Pikachu's Thunder Shock on Cross, basic attacks on Square, and L1 party-lead switching during an encounter. Pokémon Center healing uses the active species' maximum HP. These are early battle values, not the final type/PP/status/experience system. Trainer battles and route-specific trainer teams remain upcoming work.
 
