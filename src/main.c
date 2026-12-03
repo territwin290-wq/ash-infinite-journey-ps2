@@ -1943,7 +1943,7 @@ static void draw_story_scene(int scene_type, int scene_step,
         z.address = 0;
         z.mask = 0;
         z.zsm = 0;
-        packet = packet_init(4096, PACKET_NORMAL);
+        packet = packet_init(16384, PACKET_NORMAL);
         if (!packet) return;
         dma_channel_initialize(DMA_CHANNEL_GIF, NULL, 0);
         dma_channel_fast_waits(DMA_CHANNEL_GIF);
