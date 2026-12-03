@@ -3488,7 +3488,7 @@ static void draw_quantum_boot_animation(void)
         z.address = 0;
         z.mask = 0;
         z.zsm = 0;
-        packet = packet_init(4096, PACKET_NORMAL);
+        packet = packet_init(16384, PACKET_NORMAL);
         if (!packet) {
             scr_clear();
             scr_printf("QUANTUM ANGEL STARTUP MEMORY UNAVAILABLE\n");
