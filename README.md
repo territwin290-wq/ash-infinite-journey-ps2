@@ -46,6 +46,9 @@ These are incremental prototypes, not claims of a finished commercial game. The 
 - Offline-first single-player campaign and local save support.
 
 ## Development status
+
+The latest confirmed successful package is the video-only PS2 ISO from the earlier build. The MPEG-2 video and raw PCM audio integration is committed, but its combined build has not yet completed: recent GitHub Actions runs are ending with `startup_failure` before any job is created. The audio-enabled ISO is therefore **not yet verified**. The workflow includes a manual `workflow_dispatch` trigger as well as automatic builds on pushes to `main`.
+
 The cloud build workflow is being corrected and validated. A successful workflow must produce a non-empty PS2 ELF before an artifact is considered available. See [Development Guide](docs/DEVELOPMENT.md), [Game Design](docs/GAME_DESIGN.md), and [Online Architecture](docs/ONLINE_ARCHITECTURE.md).
 
 ## Important project note
