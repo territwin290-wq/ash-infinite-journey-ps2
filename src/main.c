@@ -2691,6 +2691,10 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         int enemy_max_hp = pokemon_max_hp(wild_species_id);
         int partner_species = party_count > 0 ? (int)party_species[0] : 1;
         int partner_max_hp = pokemon_max_hp(partner_species);
+        char quick_pp_text[16];
+        char power_pp_text[16];
+        snprintf(quick_pp_text, sizeof(quick_pp_text), "%d/35 PP", battle_quick_pp);
+        snprintf(power_pp_text, sizeof(power_pp_text), "%d/25 PP", battle_power_pp);
         int enemy_bar = enemy_max_hp > 0 ? 142 * clamp(wild_hp, 0, enemy_max_hp) / enemy_max_hp : 0;
         int partner_bar = partner_max_hp > 0 ? 142 * clamp(player_hp, 0, partner_max_hp) / partner_max_hp : 0;
 
@@ -2716,10 +2720,10 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         q = scene_text(q, 20, 369, "AURORA CLASSIC BATTLE", 2, 255, 226, 166);
         q = scene_text(q, 20, 391, "SQUARE:", 1, 255, 226, 166);
         q = scene_text(q, 76, 391, pokemon_move_name(partner_species, 0), 1, 230, 240, 250);
-        q = scene_text(q, 190, 391, battle_quick_pp > 0 ? "35 PP" : "0 PP", 1, 177, 211, 224);
+        q = scene_text(q, 190, 391, quick_pp_text, 1, 177, 211, 224);
         q = scene_text(q, 258, 391, "CROSS:", 1, 255, 226, 166);
         q = scene_text(q, 310, 391, pokemon_move_name(partner_species, 1), 1, 230, 240, 250);
-        q = scene_text(q, 444, 391, battle_power_pp > 0 ? "25 PP" : "0 PP", 1, 177, 211, 224);
+        q = scene_text(q, 444, 391, power_pp_text, 1, 177, 211, 224);
         q = scene_text(q, 20, 405, "UP / DOWN: CHOOSE  L1: SWITCH / POTION", 1, 230, 240, 250);
         q = scene_text(q, 20, 419, "CIRCLE: CAPSULE  TRIANGLE: RUN", 1, 230, 240, 250);
         q = scene_text(q, 20, 433, "SELECT: STRATEGY  R1: ISSUE STRATEGY", 1, 177, 211, 224);
