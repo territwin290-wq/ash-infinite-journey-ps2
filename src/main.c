@@ -35,6 +35,9 @@ static char padBuf[256] __attribute__((aligned(64)));
 #define PARTY_MAGIC 0x41495031
 #define PARTY_VERSION 2
 #define PARTY_CAPACITY 6
+#define MOVE_FILE "mc0:/AIJ_MOVES.DAT"
+#define MOVE_MAGIC 0x41494D31
+#define MOVE_VERSION 1
 #define WORLD_FILE "mc0:/AIJ_WORLD.DAT"
 #define BATTLE_STYLE_FILE "mc0:/AIJ_BATTLE.DAT"
 #define BATTLE_STYLE_MAGIC 0x41494253
@@ -96,6 +99,13 @@ typedef struct {
     unsigned int next_individual_id;
 } PartySave;
 typedef struct { unsigned int magic, version, count, capture_balls, species[PARTY_CAPACITY]; } PartySaveV1;
+
+typedef struct {
+    unsigned int magic, version;
+    unsigned int individual_id[PARTY_CAPACITY];
+    unsigned int quick_pp[PARTY_CAPACITY];
+    unsigned int power_pp[PARTY_CAPACITY];
+} MoveSave;
 
 typedef struct {
     unsigned int magic;
@@ -425,6 +435,48 @@ static int load_party(int *count, unsigned int species[PARTY_CAPACITY], unsigned
     *count = (int)data.count;
     *balls = (int)data.capture_balls;
     *next_individual_id = data.next_individual_id;
+    return 1;
+}
+
+static int save_move_pp(const unsigned int individual_id[PARTY_CAPACITY])
+{
+    MoveSave data;
+    int fd, written, i;
+    data.magic = MOVE_MAGIC;
+    data.version = MOVE_VERSION;
+    for (i = 0; i < PARTY_CAPACITY; ++i) {
+        data.individual_id[i] = individual_id[i];
+        data.quick_pp[i] = (unsigned int)clamp(pokemon_quick_pp[i], 0, 35);
+        data.power_pp[i] = (unsigned int)clamp(pokemon_power_pp[i], 0, 25);
+    }
+    fd = open(MOVE_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (fd < 0) return 0;
+    written = write(fd, &data, sizeof(data));
+    close(fd);
+    return written == (int)sizeof(data);
+}
+
+static int load_move_pp(const unsigned int individual_id[PARTY_CAPACITY])
+{
+    MoveSave data;
+    int fd = open(MOVE_FILE, O_RDONLY), received, i, j;
+    if (fd < 0) return 0;
+    received = read(fd, &data, sizeof(data));
+    close(fd);
+    if (received != (int)sizeof(data) || data.magic != MOVE_MAGIC ||
+        data.version != MOVE_VERSION) return 0;
+
+    /* Match by stable Pokemon identity, never by species or party position. */
+    for (i = 0; i < PARTY_CAPACITY; ++i) {
+        if (individual_id[i] == 0) continue;
+        for (j = 0; j < PARTY_CAPACITY; ++j) {
+            if (data.individual_id[j] != individual_id[i]) continue;
+            if (data.quick_pp[j] > 35 || data.power_pp[j] > 25) return 0;
+            pokemon_quick_pp[i] = (int)data.quick_pp[j];
+            pokemon_power_pp[i] = (int)data.power_pp[j];
+            break;
+        }
+    }
     return 1;
 }
 
@@ -3681,6 +3733,8 @@ int main(void)
         pokemon_quick_pp[i] = 35;
         pokemon_power_pp[i] = 25;
     }
+    load_move_pp(party_individual_id);
+    save_move_pp(party_individual_id);
     scr_printf("BOOT CHECK 9: PARTY DATA READ\\n");
     if (!load_bonds(party_individual_id, party_species, pokemon_bond, pokemon_memory, wild_trust))
         save_bonds(party_individual_id, pokemon_bond, pokemon_memory, wild_trust);
@@ -4046,6 +4100,7 @@ int main(void)
                                     pokemon_quick_pp[party_count] = 35;
                                     pokemon_power_pp[party_count] = 25;
                                     party_count++;
+                                    save_move_pp(party_individual_id);
                                     wild_trust[wild_species_id] = 0;
                                     dex_seen |= 1u << (joining_species - 1);
                                     dex_caught |= 1u << (joining_species - 1);
@@ -4191,6 +4246,7 @@ int main(void)
                         pokemon_quick_pp[party_selection] = quick_pp_swap;
                         pokemon_power_pp[0] = pokemon_power_pp[party_selection];
                         pokemon_power_pp[party_selection] = power_pp_swap;
+                        save_move_pp(party_individual_id);
                         party_selection = 0;
                         save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                         message = save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls) ?
@@ -4349,6 +4405,7 @@ int main(void)
                         pokemon_quick_pp[1] = quick_pp_out;
                         pokemon_power_pp[0] = pokemon_power_pp[1];
                         pokemon_power_pp[1] = power_pp_out;
+                        save_move_pp(party_individual_id);
                         pokemon_bond[0] = pokemon_bond[1];
                         pokemon_bond[1] = bond_out;
                         pokemon_memory[0] = pokemon_memory[1];
@@ -4377,6 +4434,7 @@ int main(void)
                                 pokemon_quick_pp[party_count] = 35;
                                 pokemon_power_pp[party_count] = 25;
                                 party_count++;
+                                save_move_pp(party_individual_id);
                                 save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                                 dex_seen |= 1u << (wild_species_id - 1);
                                 dex_caught |= 1u << (wild_species_id - 1);
@@ -4409,6 +4467,7 @@ int main(void)
                             int damage = pokemon_move_damage(active_species, wild_species_id, 0) +
                                          strategy_bonus + bond_boost;
                             pokemon_quick_pp[0]--;
+                            save_move_pp(party_individual_id);
                             battle_anim_kind = 1;
                             battle_anim_tick = 24;
                             wild_hp -= damage;
@@ -4471,6 +4530,7 @@ int main(void)
                         int damage = pokemon_move_damage(active_species, wild_species_id, 1) +
                                      strategy_bonus + bond_boost;
                         pokemon_power_pp[0]--;
+                        save_move_pp(party_individual_id);
                         battle_anim_kind = 2;
                         battle_anim_tick = 30;
                         strategy_bonus = 0;
@@ -4727,6 +4787,7 @@ int main(void)
                             pokemon_quick_pp[i] = 35;
                             pokemon_power_pp[i] = 25;
                         }
+                        save_move_pp(party_individual_id);
                         save_available = save_game(helped_villager, declined_villager,
                             village_trust, lucy_relationship, brock_comedy_count,
                             friendship_memory, battle_victories, battle_escapes);
