@@ -50,7 +50,7 @@ jobs:
           EOF
           genisoimage -quiet -o ash-infinite-journey-ps2.iso \
             -V ASHINFINITE -sysid PLAYSTATION -publisher TJ_NORTHEAST \
-            -application ASH_INFINITE_JOURNEY -iso-level 2 -l -r build/disc
+            -A ASH_INFINITE_JOURNEY -iso-level 2 -l -r build/disc
           test -s ash-infinite-journey-ps2.iso
           ls -lh ash-infinite-journey-ps2.iso
 
