@@ -67,6 +67,10 @@ The PS2 prototype now includes a Kanto Pokédex screen on R2, with separate seen
 
 Move PP is now tracked separately for every party Pokémon and stored in the versioned `AIJ_MOVES.DAT` memory-card file. PP follows a Pokémon through party rearrangement and battle lead switching, new captures start with full PP, and the Pokémon Center restores the whole party. Records are matched by stable individual Pokémon ID rather than species or party slot. This code is committed but still awaits a successful PS2 build and emulator test.
 
+### Individual Pokémon HP and recovery
+
+Each party member now has an independent HP value saved in the versioned `AIJ_HP.DAT` memory-card file. HP follows the Pokémon through battle switching and party reordering, incoming damage and potion healing are saved, fainted partners cannot be switched into battle, newly caught partners start healthy, and the Pokémon Center restores the whole party. HP records are matched by stable individual Pokémon ID. This implementation is committed but still awaits a successful PS2 build and ARMSX2 test.
+
 ### Species-specific battle prototype
 The PS2 battle loop now uses species-specific prototype HP and attack values, supports Pikachu's Thunder Shock on Cross, basic attacks on Square, and L1 party-lead switching during an encounter. Pokémon Center healing uses the active species' maximum HP. These are early battle values, not the final type/PP/status/experience system. Trainer battles and route-specific trainer teams remain upcoming work.
 
