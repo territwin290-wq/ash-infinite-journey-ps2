@@ -63,6 +63,10 @@ The PS2 blockout now connects **Pallet Town → Route 1 → Viridian City → Ro
 The PS2 prototype now includes a Kanto Pokédex screen on R2, with separate seen/caught records, a Kanto model identifier, persistent AIJ_DEX.DAT data, and correct National Dex numbers/order for seven Kanto sample entries. Route 1, Route 2 and Viridian Forest now use different encounter tables, including a rare forest Pikachu. The design now specifies later regional model/data upgrades, preserving old records, anime-accurate canonical route geography, and local map changes driven by player choices. Only the Kanto sample Pokédex is implemented so far; later regional devices and full anime map verification remain future work.
 
 
+### Individual move PP and recovery
+
+Move PP is now tracked separately for every party Pokémon and stored in the versioned `AIJ_MOVES.DAT` memory-card file. PP follows a Pokémon through party rearrangement and battle lead switching, new captures start with full PP, and the Pokémon Center restores the whole party. Records are matched by stable individual Pokémon ID rather than species or party slot. This code is committed but still awaits a successful PS2 build and emulator test.
+
 ### Species-specific battle prototype
 The PS2 battle loop now uses species-specific prototype HP and attack values, supports Pikachu's Thunder Shock on Cross, basic attacks on Square, and L1 party-lead switching during an encounter. Pokémon Center healing uses the active species' maximum HP. These are early battle values, not the final type/PP/status/experience system. Trainer battles and route-specific trainer teams remain upcoming work.
 
