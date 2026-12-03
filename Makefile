@@ -1,6 +1,6 @@
 EE_BIN = ash-infinite-journey.elf
-EE_OBJS = src/main.o
-EE_LIBS = -lpad -ldebug -ldraw -lgraph -ldma -lpacket
+EE_OBJS = src/main.o src/opening_video.o
+EE_LIBS = -lpad -ldebug -ldraw -lgraph -ldma -lpacket -lmpeg
 
 all: $(EE_BIN)
 
