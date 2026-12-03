@@ -28,6 +28,8 @@ static char padBuf[256] __attribute__((aligned(64)));
 static int pokemon_quick_pp[PARTY_CAPACITY];
 static int pokemon_power_pp[PARTY_CAPACITY];
 static int pokemon_hp[PARTY_CAPACITY];
+static unsigned int pokemon_level[PARTY_CAPACITY];
+static unsigned int pokemon_exp[PARTY_CAPACITY];
 #define SAVE_FILE "mc0:/AIJ_SAVE.DAT"
 #define SAVE_MAGIC 0x41494A31
 #define SAVE_VERSION 2
@@ -44,6 +46,9 @@ static int pokemon_hp[PARTY_CAPACITY];
 #define HP_FILE "mc0:/AIJ_HP.DAT"
 #define HP_MAGIC 0x41494831
 #define HP_VERSION 1
+#define LEVEL_FILE "mc0:/AIJ_LEVEL.DAT"
+#define LEVEL_MAGIC 0x41494C31
+#define LEVEL_VERSION 1
 #define WORLD_FILE "mc0:/AIJ_WORLD.DAT"
 #define BATTLE_STYLE_FILE "mc0:/AIJ_BATTLE.DAT"
 #define BATTLE_STYLE_MAGIC 0x41494253
@@ -118,6 +123,13 @@ typedef struct {
     unsigned int individual_id[PARTY_CAPACITY];
     unsigned int hp[PARTY_CAPACITY];
 } HPSave;
+
+typedef struct {
+    unsigned int magic, version;
+    unsigned int individual_id[PARTY_CAPACITY];
+    unsigned int level[PARTY_CAPACITY];
+    unsigned int experience[PARTY_CAPACITY];
+} LevelSave;
 
 typedef struct {
     unsigned int magic;
@@ -493,6 +505,40 @@ static int load_move_pp(const unsigned int individual_id[PARTY_CAPACITY])
 }
 
 static int pokemon_max_hp(int species);
+static int pokemon_max_hp_for_level(int species, unsigned int level);
+
+static int save_pokemon_levels(const unsigned int individual_id[PARTY_CAPACITY])
+{
+    LevelSave data;
+    int fd, written, i;
+    data.magic = LEVEL_MAGIC; data.version = LEVEL_VERSION;
+    for (i = 0; i < PARTY_CAPACITY; ++i) {
+        data.individual_id[i] = individual_id[i];
+        data.level[i] = individual_id[i] == 0 ? 0 : (pokemon_level[i] < 1 ? 1 : (pokemon_level[i] > 100 ? 100 : pokemon_level[i]));
+        data.experience[i] = individual_id[i] == 0 ? 0 : pokemon_exp[i];
+    }
+    fd = open(LEVEL_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (fd < 0) return 0;
+    written = write(fd, &data, sizeof(data)); close(fd);
+    return written == (int)sizeof(data);
+}
+
+static int load_pokemon_levels(const unsigned int individual_id[PARTY_CAPACITY])
+{
+    LevelSave data;
+    int fd = open(LEVEL_FILE, O_RDONLY), received, i, j;
+    if (fd < 0) return 0;
+    received = read(fd, &data, sizeof(data)); close(fd);
+    if (received != (int)sizeof(data) || data.magic != LEVEL_MAGIC || data.version != LEVEL_VERSION) return 0;
+    for (i = 0; i < PARTY_CAPACITY; ++i) {
+        if (individual_id[i] == 0) continue;
+        for (j = 0; j < PARTY_CAPACITY; ++j) if (data.individual_id[j] == individual_id[i]) {
+            if (data.level[j] < 1 || data.level[j] > 100 || data.experience[j] >= data.level[j] * 100u) return 0;
+            pokemon_level[i] = data.level[j]; pokemon_exp[i] = data.experience[j]; break;
+        }
+    }
+    return 1;
+}
 
 static int save_pokemon_hp(const unsigned int individual_id[PARTY_CAPACITY],
                            const unsigned int species[PARTY_CAPACITY])
@@ -503,7 +549,7 @@ static int save_pokemon_hp(const unsigned int individual_id[PARTY_CAPACITY],
     data.version = HP_VERSION;
     for (i = 0; i < PARTY_CAPACITY; ++i) {
         data.individual_id[i] = individual_id[i];
-        maximum = pokemon_max_hp((int)species[i]);
+        maximum = pokemon_max_hp_for_level((int)species[i], pokemon_level[i]);
         if (individual_id[i] == 0 || maximum <= 0) data.hp[i] = 0;
         else data.hp[i] = (unsigned int)(pokemon_hp[i] < 0 ? 0 :
             (pokemon_hp[i] > maximum ? maximum : pokemon_hp[i]));
@@ -542,15 +588,35 @@ static int load_pokemon_hp(const unsigned int individual_id[PARTY_CAPACITY],
 static int pokemon_max_hp(int species)
 {
     switch (species) {
-    case 1: return 12; /* Pikachu */
-    case 2: return 10; /* Pidgey */
-    case 3: return 11; /* Rattata */
-    case 4: return 12; /* Caterpie */
-    case 5: return 12; /* Weedle */
-    case 6: return 15; /* Metapod */
-    case 7: return 15; /* Kakuna */
-    default: return 10;
+    case 1: return 12; case 2: return 10; case 3: return 11;
+    case 4: return 12; case 5: return 12; case 6: return 15;
+    case 7: return 15; default: return 10;
     }
+}
+static int pokemon_max_hp_for_level(int species, unsigned int level)
+{
+    return pokemon_max_hp(species) + (level > 5 ? (int)(level - 5) * 2 : 0);
+}
+static int award_pokemon_experience(int slot, unsigned int amount,
+ const unsigned int individual_id[PARTY_CAPACITY], const unsigned int species[PARTY_CAPACITY])
+{
+    int gained = 0;
+    unsigned int old_max, new_max;
+    if (slot < 0 || slot >= PARTY_CAPACITY || individual_id[slot] == 0) return 0;
+    if (pokemon_level[slot] < 1) pokemon_level[slot] = 5;
+    if (pokemon_level[slot] < 100) pokemon_exp[slot] += amount;
+    while (pokemon_level[slot] < 100 && pokemon_exp[slot] >= pokemon_level[slot] * 100u) {
+        pokemon_exp[slot] -= pokemon_level[slot] * 100u;
+        old_max = (unsigned int)pokemon_max_hp_for_level((int)species[slot], pokemon_level[slot]);
+        pokemon_level[slot]++;
+        new_max = (unsigned int)pokemon_max_hp_for_level((int)species[slot], pokemon_level[slot]);
+        pokemon_hp[slot] += (int)(new_max - old_max);
+        gained++;
+    }
+    if (pokemon_level[slot] >= 100) pokemon_exp[slot] = 0;
+    save_pokemon_levels(individual_id);
+    save_pokemon_hp(individual_id, species);
+    return gained;
 }
 
 static int pokemon_attack_power(int species, int special_move)
@@ -3729,7 +3795,7 @@ int main(void)
     int helped_villager = 0;
     int declined_villager = 0;
     int village_trust = 0;
-    int player_hp = 12;
+    int player_hp = pokemon_max_hp_for_level(1, pokemon_level[0]);
     int wild_hp = 10;
     int wild_species_id = 2;
     int party_count = 0;
@@ -3793,7 +3859,12 @@ int main(void)
     load_move_pp(party_individual_id);
     save_move_pp(party_individual_id);
     for (int i = 0; i < PARTY_CAPACITY; ++i)
-        pokemon_hp[i] = i < party_count ? pokemon_max_hp((int)party_species[i]) : 0;
+        pokemon_level[i] = i < party_count ? 5u : 0u;
+        pokemon_exp[i] = 0;
+        pokemon_hp[i] = i < party_count ? pokemon_max_hp_for_level((int)party_species[i], pokemon_level[i]) : 0;
+    load_pokemon_levels(party_individual_id);
+    save_pokemon_levels(party_individual_id);
+    for (int i = 0; i < PARTY_CAPACITY; ++i) if (party_individual_id[i] == 0) { pokemon_level[i] = 0; pokemon_exp[i] = 0; }
     load_pokemon_hp(party_individual_id, party_species);
     player_hp = pokemon_hp[0];
     save_pokemon_hp(party_individual_id, party_species);
@@ -3966,9 +4037,12 @@ int main(void)
                     pokemon_memory[i] = 0;
                     pokemon_quick_pp[i] = 35;
                     pokemon_power_pp[i] = 25;
-                    pokemon_hp[i] = i == 0 ? 12 : 0;
+                    pokemon_level[i] = i == 0 ? 5u : 0u;
+                    pokemon_exp[i] = 0;
+                    pokemon_hp[i] = i == 0 ? pokemon_max_hp_for_level(1, 5) : 0;
                 }
                 save_move_pp(party_individual_id);
+                save_pokemon_levels(party_individual_id);
                 save_pokemon_hp(party_individual_id, party_species);
                 for (int i = 0; i < 8; ++i) wild_trust[i] = 0;
                 next_individual_id = 2;
@@ -4166,9 +4240,11 @@ int main(void)
                                     pokemon_memory[party_count] = 1u;
                                     pokemon_quick_pp[party_count] = 35;
                                     pokemon_power_pp[party_count] = 25;
-                                    pokemon_hp[party_count] = pokemon_max_hp((int)joining_species);
+                                    pokemon_level[party_count] = 1; pokemon_exp[party_count] = 0;
+                                    pokemon_hp[party_count] = pokemon_max_hp_for_level((int)joining_species, 1);
                                     party_count++;
                                     save_move_pp(party_individual_id);
+                                    save_pokemon_levels(party_individual_id);
                                     save_pokemon_hp(party_individual_id, party_species);
                                     wild_trust[wild_species_id] = 0;
                                     dex_seen |= 1u << (joining_species - 1);
@@ -4201,7 +4277,7 @@ int main(void)
                                 if (pokemon_memory[0] & 16u)
                                     message = "Your partner remembers the victories you have shared. It gives you a proud, trusting look.";
                             } else if (conversation_selection == 1) {
-                                if (player_hp < pokemon_max_hp((int)party_species[0]))
+                                if (player_hp < pokemon_max_hp_for_level((int)party_species[0], pokemon_level[0]))
                                     message = "Your partner looks worn out. A rest at the Pokemon Center may help.";
                                 else {
                                     switch (pokemon_personality_style((int)party_species[0], party_individual_id[0])) {
@@ -4305,6 +4381,7 @@ int main(void)
                         int power_pp_swap = pokemon_power_pp[0];
                         pokemon_hp[0] = player_hp;
                         int hp_swap = pokemon_hp[0];
+                        unsigned int level_swap = pokemon_level[0], exp_swap = pokemon_exp[0];
                         party_species[0] = party_species[party_selection];
                         party_species[party_selection] = swap;
                         pokemon_bond[0] = pokemon_bond[party_selection];
@@ -4317,8 +4394,9 @@ int main(void)
                         pokemon_quick_pp[party_selection] = quick_pp_swap;
                         pokemon_power_pp[0] = pokemon_power_pp[party_selection];
                         pokemon_power_pp[party_selection] = power_pp_swap;
-                        pokemon_hp[0] = pokemon_hp[party_selection];
-                        pokemon_hp[party_selection] = hp_swap;
+                        pokemon_hp[0] = pokemon_hp[party_selection]; pokemon_hp[party_selection] = hp_swap;
+                        pokemon_level[0] = pokemon_level[party_selection]; pokemon_level[party_selection] = level_swap;
+                        pokemon_exp[0] = pokemon_exp[party_selection]; pokemon_exp[party_selection] = exp_swap;
                         player_hp = pokemon_hp[0];
                         save_move_pp(party_individual_id);
                         save_pokemon_hp(party_individual_id, party_species);
@@ -4462,7 +4540,7 @@ int main(void)
                         dodge_ticks = 45;
                         message = "Dodge command! Your Pokémon is repositioning.";
                     } else if (l1_pressed && (battle_style != 0 || classic_menu_selection == 2) && potions > 0 && player_hp < pokemon_max_hp((int)party_species[0])) {
-                        player_hp = clamp(player_hp + 6, 0, pokemon_max_hp((int)party_species[0]));
+                        player_hp = clamp(player_hp + 6, 0, pokemon_max_hp_for_level((int)party_species[0], pokemon_level[0]));
                         pokemon_hp[0] = player_hp;
                         save_pokemon_hp(party_individual_id, party_species);
                         potions--;
@@ -4480,14 +4558,16 @@ int main(void)
                         int quick_pp_out = pokemon_quick_pp[0];
                         int power_pp_out = pokemon_power_pp[0];
                         int hp_out = pokemon_hp[0];
+                        unsigned int level_out = pokemon_level[0], exp_out = pokemon_exp[0];
                         party_species[0] = incoming;
                         party_species[1] = outgoing;
                         pokemon_quick_pp[0] = pokemon_quick_pp[1];
                         pokemon_quick_pp[1] = quick_pp_out;
                         pokemon_power_pp[0] = pokemon_power_pp[1];
                         pokemon_power_pp[1] = power_pp_out;
-                        pokemon_hp[0] = pokemon_hp[1];
-                        pokemon_hp[1] = hp_out;
+                        pokemon_hp[0] = pokemon_hp[1]; pokemon_hp[1] = hp_out;
+                        pokemon_level[0] = pokemon_level[1]; pokemon_level[1] = level_out;
+                        pokemon_exp[0] = pokemon_exp[1]; pokemon_exp[1] = exp_out;
                         player_hp = pokemon_hp[0];
                         pokemon_bond[0] = pokemon_bond[1];
                         pokemon_bond[1] = bond_out;
@@ -4499,7 +4579,7 @@ int main(void)
                         save_pokemon_hp(party_individual_id, party_species);
                         pokemon_memory[0] |= 32u;
                         save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
-                        player_hp = clamp(player_hp, 1, pokemon_max_hp((int)incoming));
+                        player_hp = clamp(player_hp, 1, pokemon_max_hp_for_level((int)incoming, pokemon_level[0]));
                         save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls);
                         message = "You called your next partner into battle! L1 rotates your party lead.";
                     } else if (circle_pressed && (battle_style != 0 || classic_menu_selection == 2)) {
@@ -4518,9 +4598,11 @@ int main(void)
                                 pokemon_memory[party_count] = 0;
                                 pokemon_quick_pp[party_count] = 35;
                                 pokemon_power_pp[party_count] = 25;
-                                pokemon_hp[party_count] = pokemon_max_hp(wild_species_id);
+                                pokemon_level[party_count] = 1; pokemon_exp[party_count] = 0;
+                                pokemon_hp[party_count] = pokemon_max_hp_for_level(wild_species_id, 1);
                                 party_count++;
                                 save_move_pp(party_individual_id);
+                                save_pokemon_levels(party_individual_id);
                                 save_pokemon_hp(party_individual_id, party_species);
                                 save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                                 dex_seen |= 1u << (wild_species_id - 1);
@@ -4556,7 +4638,7 @@ int main(void)
                             int bond_boost = pokemon_bond[0] >= 80 ? 2 :
                                              (pokemon_bond[0] >= 40 ? 1 : 0);
                             int damage = pokemon_move_damage(active_species, wild_species_id, 0) +
-                                         strategy_bonus + bond_boost;
+                                         strategy_bonus + bond_boost + (int)(pokemon_level[0] > 5 ? (pokemon_level[0] - 5) / 5 : 0);
                             pokemon_quick_pp[0]--;
                             save_move_pp(party_individual_id);
                             battle_anim_kind = 1;
@@ -4571,6 +4653,12 @@ int main(void)
                         if (wild_hp <= 0) {
                             wild_hp = 0;
                             in_battle = 0;
+                            {
+                                unsigned int reward = 20u + (unsigned int)wild_species_id * 5u + (trainer_battle ? 30u : 0u);
+                                int gained = award_pokemon_experience(0, reward, party_individual_id, party_species);
+                                if (gained > 0) message = gained == 1 ? "Your partner gained experience and grew to the next level!" : "Your partner gained experience and several levels!";
+                            }
+                            player_hp = pokemon_hp[0];
                             battle_victories = clamp(battle_victories + 1, 0, 9999);
                             pokemon_memory[0] |= 16u;
                             if (pokemon_bond[0] < 100) pokemon_bond[0] += 3;
@@ -4637,6 +4725,12 @@ int main(void)
                         if (wild_hp <= 0) {
                             wild_hp = 0;
                             in_battle = 0;
+                            {
+                                unsigned int reward = 20u + (unsigned int)wild_species_id * 5u + (trainer_battle ? 30u : 0u);
+                                int gained = award_pokemon_experience(0, reward, party_individual_id, party_species);
+                                if (gained > 0) message = gained == 1 ? "Your partner gained experience and grew to the next level!" : "Your partner gained experience and several levels!";
+                            }
+                            player_hp = pokemon_hp[0];
                             battle_victories = clamp(battle_victories + 1, 0, 9999);
                             pokemon_memory[0] |= 16u;
                             if (pokemon_bond[0] < 100) pokemon_bond[0] += 3;
@@ -4873,9 +4967,9 @@ int main(void)
                                 (route2_trainer_wins == 1 ? "Route 2 rematch! I learned from last time. My Weedle is ready!" : "The Route 2 youngster laughs. One more race to the finish?");
                         }
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'N') {
-                        player_hp = pokemon_max_hp((int)party_species[0]);
+                        player_hp = pokemon_max_hp_for_level((int)party_species[0], pokemon_level[0]);
                         for (int i = 0; i < party_count; ++i) {
-                            pokemon_hp[i] = pokemon_max_hp((int)party_species[i]);
+                            pokemon_hp[i] = pokemon_max_hp_for_level((int)party_species[i], pokemon_level[i]);
                             pokemon_quick_pp[i] = 35;
                             pokemon_power_pp[i] = 25;
                         }
