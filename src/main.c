@@ -1105,8 +1105,8 @@ static char world_tile(int region, int x, int z)
         if (x == 0 || x == MAP_WIDTH - 1 || (z == 0 && (x < 8 || x > 12))) return 'T';
         /* Flower beds brighten the quieter clearings without blocking travel. */
         if ((x == 7 && z == 3) || (x == 10 && z == 4) ||
-            (x == 19 && z == 4) || (x == 21 && z == 8) ||
-            (x == 12 && z == 10) || (x == 26 && z == 9)) return 'f';
+            (x == 19 && z == 4) || (x == 20 && z == 3) ||
+            (x == 12 && z == 10) || (x == 9 && z == 10)) return 'f';
         if ((x >= 2 && x <= 6 && z >= 1 && z <= 8) ||
             (x >= 14 && x <= 18 && z >= 2 && z <= 9)) return 'g';
         if ((x == 8 || x == 12) && z >= 2 && z <= 8) return 'T';
@@ -1591,9 +1591,9 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
         if ((abs(player_x - 7) + abs(player_z - 3) == 1) ||
             (abs(player_x - 10) + abs(player_z - 4) == 1) ||
             (abs(player_x - 19) + abs(player_z - 4) == 1) ||
-            (abs(player_x - 21) + abs(player_z - 8) == 1) ||
+            (abs(player_x - 20) + abs(player_z - 3) == 1) ||
             (abs(player_x - 12) + abs(player_z - 10) == 1) ||
-            (abs(player_x - 26) + abs(player_z - 9) == 1))
+            (abs(player_x - 9) + abs(player_z - 10) == 1))
             return "Wildflowers";
         if (abs(player_x - 10) + abs(player_z - 11) == 1) return "Forest sign";
     }
