@@ -4225,8 +4225,11 @@ int main(void)
                             "You declined, but the memory-card save failed.";
                     }
                 } else if (in_battle) {
+                    /* In Aurora Classic, Cross is a direct attack confirm.
+                       Do not let a stale menu selection turn it into another command. */
                     if (battle_style == 0 &&
-                        ((classic_menu_selection == 0 && (square_pressed || cross_pressed)) ||
+                        (cross_pressed ||
+                         (classic_menu_selection == 0 && square_pressed) ||
                          (classic_menu_selection == 1 && l1_pressed) ||
                          (classic_menu_selection == 2 && (circle_pressed || l1_pressed))))
                         classic_enemy_pending = 1;
@@ -4388,7 +4391,8 @@ int main(void)
                         } else {
                             message = "Your Pokémon attacks! Keep moving and prepare for the opponent's next move.";
                         }
-                    } else if (cross_pressed && (battle_style != 0 || classic_menu_selection == 0)) {
+                    } else if (cross_pressed) {
+                        if (battle_style == 0) classic_menu_selection = 0;
                         int active_species = (int)party_species[0];
                         int effectiveness = pokemon_type_effectiveness(active_species, wild_species_id);
                         int bond_boost = pokemon_bond[0] >= 80 ? 2 :
