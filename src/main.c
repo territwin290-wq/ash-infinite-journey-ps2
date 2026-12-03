@@ -574,7 +574,7 @@ static int load_pokemon_hp(const unsigned int individual_id[PARTY_CAPACITY],
 
     for (i = 0; i < PARTY_CAPACITY; ++i) {
         if (individual_id[i] == 0) continue;
-        maximum = pokemon_max_hp((int)species[i]);
+        maximum = pokemon_max_hp_for_level((int)species[i], pokemon_level[i]);
         for (j = 0; j < PARTY_CAPACITY; ++j) {
             if (data.individual_id[j] != individual_id[i]) continue;
             if (data.hp[j] > (unsigned int)maximum) return 0;
@@ -3858,10 +3858,11 @@ int main(void)
     }
     load_move_pp(party_individual_id);
     save_move_pp(party_individual_id);
-    for (int i = 0; i < PARTY_CAPACITY; ++i)
+    for (int i = 0; i < PARTY_CAPACITY; ++i) {
         pokemon_level[i] = i < party_count ? 5u : 0u;
         pokemon_exp[i] = 0;
         pokemon_hp[i] = i < party_count ? pokemon_max_hp_for_level((int)party_species[i], pokemon_level[i]) : 0;
+    }
     load_pokemon_levels(party_individual_id);
     save_pokemon_levels(party_individual_id);
     for (int i = 0; i < PARTY_CAPACITY; ++i) if (party_individual_id[i] == 0) { pokemon_level[i] = 0; pokemon_exp[i] = 0; }
@@ -4047,7 +4048,7 @@ int main(void)
                 for (int i = 0; i < 8; ++i) wild_trust[i] = 0;
                 next_individual_id = 2;
                 capture_balls = 5;
-                player_hp = 12;
+                player_hp = pokemon_max_hp_for_level(1, pokemon_level[0]);
                 money = 3000;
                 potions = antidotes = food_packs = hygiene_kits = home_crates = 0;
                 berries = herbs = fiber = wood = mushrooms = ore = 0;
@@ -4399,6 +4400,7 @@ int main(void)
                         pokemon_exp[0] = pokemon_exp[party_selection]; pokemon_exp[party_selection] = exp_swap;
                         player_hp = pokemon_hp[0];
                         save_move_pp(party_individual_id);
+                        save_pokemon_levels(party_individual_id);
                         save_pokemon_hp(party_individual_id, party_species);
                         party_selection = 0;
                         save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
@@ -4576,6 +4578,7 @@ int main(void)
                         party_individual_id[0] = party_individual_id[1];
                         party_individual_id[1] = id_out;
                         save_move_pp(party_individual_id);
+                        save_pokemon_levels(party_individual_id);
                         save_pokemon_hp(party_individual_id, party_species);
                         pokemon_memory[0] |= 32u;
                         save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
@@ -4707,7 +4710,7 @@ int main(void)
                         int bond_boost = pokemon_bond[0] >= 80 ? 2 :
                                          (pokemon_bond[0] >= 40 ? 1 : 0);
                         int damage = pokemon_move_damage(active_species, wild_species_id, 1) +
-                                     strategy_bonus + bond_boost;
+                                     strategy_bonus + bond_boost + (int)(pokemon_level[0] > 5 ? (pokemon_level[0] - 5) / 5 : 0);
                         pokemon_power_pp[0]--;
                         save_move_pp(party_individual_id);
                         battle_anim_kind = 2;
