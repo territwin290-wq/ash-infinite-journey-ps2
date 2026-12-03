@@ -4,6 +4,7 @@
 #include <gs_psm.h>
 #include <gs_gp.h>
 #include <kernel.h>
+#include <delaythread.h>
 #include <dma.h>
 #include <draw.h>
 #include <fcntl.h>
