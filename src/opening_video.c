@@ -55,6 +55,7 @@ void play_opening_video(void)
     int audioReady = 0;
     int audioOnlyTest = 0;
     int audioToneTest = 0;
+    int audioFileTest = 0;
     FILE *audioFile = NULL;
     unsigned short previous = 0xFFFF;
 
@@ -133,6 +134,9 @@ void play_opening_video(void)
                         audioToneTest = 1;
                     } else if (!(buttons.btns & PAD_L1)) {
                         audioOnlyTest = 1;
+                    } else if (!(buttons.btns & PAD_R1)) {
+                        audioOnlyTest = 1;
+                        audioFileTest = 1;
                     }
                 }
             }
@@ -178,7 +182,7 @@ void play_opening_video(void)
              * same audio service, but without MPEG video timing. This isolates
              * the PCM asset from synchronization in the normal video loop. */
             fclose(audioFile);
-            audioFile = fopen(OPENING_AUDIO_FILE, "rb");
+            audioFile = fopen(audioFileTest ? OPENING_TEST_AUDIO_FILE : OPENING_AUDIO_FILE, "rb");
             if (!audioFile) goto cleanup;
             while ((audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile)) > 0) {
                 if (audsrv_wait_audio(audioBytes) != 0 ||
