@@ -4629,15 +4629,7 @@ int main(void)
                                     pokemon_hp[0] = 0;
                                     save_pokemon_hp(party_individual_id, party_species);
                                     in_battle = 0;
-                                    if (battle_level_up_notice > 0) {
-                                message = "LEVEL UP! Your partner gained HP and stronger attacks.";
-                                battle_level_up_notice = 0;
-                            }
-                            if (battle_level_up_notice > 0) {
-                                message = "LEVEL UP! Your partner gained HP and stronger attacks.";
-                                battle_level_up_notice = 0;
-                            }
-                            trainer_battle = 0;
+                                    trainer_battle = 0;
                                     message = "The Pokemon broke free. Your partner needs rest at the Pokemon Center.";
                                 } else {
                                     pokemon_hp[0] = player_hp;
@@ -4710,6 +4702,10 @@ int main(void)
                                 message = save_available ? "Victory remembered and saved. The village may hear about it." :
                                     "Victory remembered this session; memory-card save failed.";
                             }
+                            if (battle_level_up_notice > 0) {
+                                message = "LEVEL UP! Your partner gained HP and stronger attacks.";
+                                battle_level_up_notice = 0;
+                            }
                             trainer_battle = 0;
                         } else {
                             message = "Your Pokémon attacks! Keep moving and prepare for the opponent's next move.";
@@ -4778,6 +4774,10 @@ int main(void)
                                 message = save_available ?
                                     (active_species == 1 ? "Thunder Shock wins the battle! Victory saved." : "Quick Attack wins the battle! Victory saved.") :
                                     "The battle is won, but the memory-card save failed.";
+                            }
+                            if (battle_level_up_notice > 0) {
+                                message = "LEVEL UP! Your partner gained HP and stronger attacks.";
+                                battle_level_up_notice = 0;
                             }
                             trainer_battle = 0;
                         } else {
