@@ -1,0 +1,218 @@
+#include <libmpeg.h>
+#include <dma_tags.h>
+#include <gif_tags.h>
+#include <gs_psm.h>
+#include <gs_gp.h>
+#include <kernel.h>
+#include <dma.h>
+#include <draw.h>
+#include <fcntl.h>
+#include <stdlib.h>
+#include <graph.h>
+#include <packet.h>
+#include <stdio.h>
+#include <unistd.h>
+#include <malloc.h>
+#include <libpad.h>
+
+#define OPENING_VIDEO_FILE "cdrom0:\\AIJ_OPENING.M2V;1"
+#define OPENING_MAX_SIZE (1024 * 1024 * 24)
+
+typedef struct InitCBParam {
+    MPEGSequenceInfo *m_pInfo;
+    void *m_pData;
+    packet_t *m_XFerPck;
+    packet_t *m_DrawPck;
+    int m_TexAddr;
+} InitCBParam;
+
+static unsigned char *s_pMPEGData;
+static unsigned char *s_pTransferPtr;
+static unsigned int s_MPEGDataSize;
+static int s_OpeningSkip;
+
+static int SetDMA(void *userdata);
+static void *InitCB(void *userdata, MPEGSequenceInfo *info);
+
+void play_opening_video(void)
+{
+    packet_t *packet = NULL;
+    qword_t *q;
+    framebuffer_t frame;
+    zbuffer_t z;
+    InitCBParam info;
+    int fd = -1;
+    long fileSize;
+    s64 pts = 0, curPTS = 0;
+    int decoderReady = 0;
+    unsigned short previous = 0xFFFF;
+
+    s_OpeningSkip = 0;
+    frame.width = 640;
+    frame.height = 512;
+    frame.mask = 0;
+    frame.psm = GS_PSM_32;
+    frame.address = graph_vram_allocate(frame.width, frame.height, frame.psm, GRAPH_ALIGN_PAGE);
+    if (frame.address < 0) return;
+
+    z.enable = 0;
+    z.mask = 0;
+    z.method = 0;
+    z.zsm = 0;
+    z.address = 0;
+
+    packet = packet_init(100, PACKET_NORMAL);
+    if (!packet) return;
+
+    fd = open(OPENING_VIDEO_FILE, O_RDONLY);
+    if (fd < 0) goto cleanup;
+    fileSize = lseek(fd, 0, SEEK_END);
+    if (fileSize <= 0 || fileSize > OPENING_MAX_SIZE) goto cleanup;
+    if (lseek(fd, 0, SEEK_SET) < 0) goto cleanup;
+
+    s_pMPEGData = (unsigned char *)memalign(64, fileSize);
+    if (!s_pMPEGData) goto cleanup;
+    s_pTransferPtr = s_pMPEGData;
+    s_MPEGDataSize = (unsigned int)fileSize;
+    if (read(fd, s_pMPEGData, fileSize) != fileSize) goto cleanup;
+    close(fd);
+    fd = -1;
+
+    dma_channel_initialize(DMA_CHANNEL_toIPU, NULL, 0);
+    dma_channel_initialize(DMA_CHANNEL_GIF, NULL, 0);
+    dma_channel_fast_waits(DMA_CHANNEL_GIF);
+    graph_initialize(0, 640, 512, GS_PSM_32, 0, 0);
+    info.m_TexAddr = graph_vram_allocate(0, 0, GS_PSM_32, GRAPH_ALIGN_BLOCK);
+    if (info.m_TexAddr < 0) goto cleanup;
+
+    q = packet->data;
+    q = draw_setup_environment(q, 0, &frame, &z);
+    q = draw_clear(q, 0, 0, 0, 640.0f, 512.0f, 0, 0, 0);
+    dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data, q - packet->data, 0, 0);
+
+    MPEG_Initialize(SetDMA, NULL, InitCB, &info, &curPTS);
+    decoderReady = 1;
+
+    while (!s_OpeningSkip) {
+        int state = padGetState(0, 0);
+        if (state == PAD_STATE_STABLE) {
+            struct padButtonStatus buttons;
+            if (padRead(0, 0, &buttons) > 0) {
+                int skip = (!(buttons.btns & PAD_START) && (previous & PAD_START)) ||
+                           (!(buttons.btns & PAD_TRIANGLE) && (previous & PAD_TRIANGLE));
+                previous = buttons.btns;
+                if (skip) { s_OpeningSkip = 1; break; }
+            }
+        }
+
+        if (!MPEG_Picture(info.m_pData, &pts)) {
+            break;
+        }
+        dma_wait_fast();
+        dma_channel_send_chain(DMA_CHANNEL_GIF, info.m_XFerPck->data, info.m_XFerPck->qwc, 0, 0);
+        graph_wait_vsync();
+        graph_wait_vsync();
+        dma_channel_send_normal(DMA_CHANNEL_GIF, info.m_DrawPck->data, info.m_DrawPck->qwc, 0, 0);
+    }
+
+cleanup:
+    if (fd >= 0) close(fd);
+    if (decoderReady) MPEG_Destroy();
+    if (s_pMPEGData) { free(s_pMPEGData); s_pMPEGData = NULL; }
+    s_pTransferPtr = NULL;
+    s_MPEGDataSize = 0;
+}
+
+static int SetDMA(void *userdata)
+{
+    if (!s_pMPEGData || s_pTransferPtr - s_pMPEGData >= s_MPEGDataSize) return 0;
+    dma_channel_wait(DMA_CHANNEL_toIPU, 0);
+    dma_channel_send_normal(DMA_CHANNEL_toIPU, s_pTransferPtr, 2048 >> 4, 0, 0);
+    s_pTransferPtr += 2048;
+    return 1;
+}
+
+static void *InitCB(void *userdata, MPEGSequenceInfo *apInfo)
+{
+
+    int lDataSize        = apInfo->m_Width * apInfo->m_Height * 4;
+    char *retVal         = (char *)memalign(64, lDataSize);
+    InitCBParam *lpParam = (InitCBParam *)userdata;
+    int lMBW             = (apInfo->m_Width) >> 4;
+    int lMBH             = (apInfo->m_Height) >> 4;
+    int lTBW             = (apInfo->m_Width + 63) >> 6;
+    int lTW              = draw_log2(apInfo->m_Width);
+    int lTH              = draw_log2(apInfo->m_Height);
+    int lX, lY;
+    char *lpImg;
+    qword_t *q;
+
+    lpParam->m_TexAddr >>= 6;
+
+    lpParam->m_pData = lpImg = retVal;
+    lpParam->m_pInfo         = apInfo;
+    SyncDCache(retVal, retVal + lDataSize);
+    /* This initializes picture transfer packet.      */
+    /* Decoded picture is a sequence of 16x16 pixels  */
+    /* 'subpictures' (macroblocks) and DMA controller */
+    /* will transfer them all at once using source    */
+    /* chain transfer mode.                           */
+    lpParam->m_XFerPck = packet_init((10 + 12 * lMBW * lMBH) >> 1, PACKET_NORMAL);
+
+    q = lpParam->m_XFerPck->data;
+
+    DMATAG_CNT(q, 3, 0, 0, 0);
+    q++;
+    PACK_GIFTAG(q, GIF_SET_TAG(2, 0, 0, 0, 0, 1), GIF_REG_AD);
+    q++;
+    PACK_GIFTAG(q, GS_SET_TRXREG(16, 16), GS_REG_TRXREG);
+    q++;
+    PACK_GIFTAG(q, GS_SET_BITBLTBUF(0, 0, 0, lpParam->m_TexAddr, lTBW, GS_PSM_32), GS_REG_BITBLTBUF);
+    q++;
+
+    for (lY = 0; lY < apInfo->m_Height; lY += 16) {
+        for (lX = 0; lX < apInfo->m_Width; lX += 16, lpImg += 1024) {
+            DMATAG_CNT(q, 4, 0, 0, 0);
+            q++;
+            PACK_GIFTAG(q, GIF_SET_TAG(2, 0, 0, 0, 0, 1), GIF_REG_AD);
+            q++;
+            PACK_GIFTAG(q, GS_SET_TRXPOS(0, 0, lX, lY, 0), GS_REG_TRXPOS);
+            q++;
+            PACK_GIFTAG(q, GS_SET_TRXDIR(0), GS_REG_TRXDIR);
+            q++;
+            PACK_GIFTAG(q, GIF_SET_TAG(64, 1, 0, 0, 2, 0), 0);
+            q++;
+            DMATAG_REF(q, 64, (unsigned)lpImg, 0, 0, 0);
+            q++;
+        }
+    }
+
+    // DMATAG_END(q,0,0,0,0);
+    // q++;
+
+    lpParam->m_XFerPck->qwc = q - lpParam->m_XFerPck->data;
+
+    /* This initializes picture drawing packet. Just textrured sprite */
+    /* that occupies the whole screen (no aspect ratio is taken into  */
+    /* account for simplicity.                                        */
+    lpParam->m_DrawPck = packet_init(7, PACKET_NORMAL);
+    q                  = lpParam->m_DrawPck->data;
+    PACK_GIFTAG(q, GIF_SET_TAG(6, 1, 0, 0, 0, 1), GIF_REG_AD);
+    q++;
+    PACK_GIFTAG(q, GS_SET_TEX0(lpParam->m_TexAddr, lTBW, GS_PSM_32, lTW, lTH, 1, 1, 0, 0, 0, 0, 0), GS_REG_TEX0_1);
+    q++;
+    PACK_GIFTAG(q, GS_SET_PRIM(6, 0, 1, 0, 0, 0, 1, 0, 0), GS_REG_PRIM);
+    q++;
+    PACK_GIFTAG(q, GS_SET_UV(0, 0), GS_REG_UV);
+    q++;
+    PACK_GIFTAG(q, GS_SET_XYZ((2048 << 4), (2048 << 4), 0), GS_REG_XYZ2);
+    q++;
+    PACK_GIFTAG(q, GS_SET_UV(apInfo->m_Width << 4, apInfo->m_Height << 4), GS_REG_UV);
+    q++;
+    PACK_GIFTAG(q, GS_SET_XYZ((640 << 4) + (2048 << 4), (512 << 4) + (2048 << 4), 0), GS_REG_XYZ2);
+    q++;
+
+    lpParam->m_DrawPck->qwc = q - lpParam->m_DrawPck->data;
+
+    return retVal;
+}
