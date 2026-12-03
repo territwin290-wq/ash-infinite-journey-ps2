@@ -1565,12 +1565,16 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
             int target_z = berry_distance <= mushroom_distance ? 9 : 6;
             int target_distance = berry_distance <= mushroom_distance ? berry_distance : mushroom_distance;
             int fx, fz;
-            /* Prefer the nearest flower clearing when one is within a short stroll. */
+            /* Caterpie and Weedle favour flower clearings; Rattata favours food patches.
+               Other residents choose whichever gathering spot is closest. */
             for (fx = 1; fx < MAP_WIDTH - 1; ++fx) {
                 for (fz = 1; fz < MAP_HEIGHT - 1; ++fz) {
                     int flower_distance = abs(x - fx) + abs(z - fz);
+                    int flower_preferred = (species == 4 || species == 5) &&
+                        flower_distance <= 6;
                     if (world_tile(region, fx, fz) == 'f' &&
-                        flower_distance <= 6 && flower_distance < target_distance) {
+                        flower_distance <= 6 &&
+                        (flower_distance < target_distance || flower_preferred)) {
                         target_x = fx;
                         target_z = fz;
                         target_distance = flower_distance;
@@ -1595,7 +1599,7 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
             int nx = x + dx[dir], nz = z + dz[dir];
             char tile = world_tile(region, nx, nz);
             if ((tile == '.' || tile == 'g' || tile == 'f') &&
-                !((species == 4 || species == 5) && tile != 'g' && tries < 3) &&
+                !((species == 4 || species == 5) && tile != 'g' && tile != 'f' && tries < 3) &&
                 !(species == 3 && tile != '.' && tries < 2) &&
                 !is_blocked(region, nx, nz) &&
                 !(nx == player_x && nz == player_z) &&
