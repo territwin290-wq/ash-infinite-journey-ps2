@@ -4140,7 +4140,12 @@ int main(void)
     /* Play the identity sequence, then explicitly restore the PS2 text console.
      * The GS intro leaves its own framebuffer active, so merely clearing the
      * text buffer can leave the final "JOURNEY CONTINUES" frame on screen. */
+    /* QUANTUM ANGEL boot animation temporarily disabled for stability testing.
+     * Keep the implementation intact so it can be restored with one switch. */
+#define AIJ_ENABLE_QUANTUM_BOOT_ANIMATION 0
+#if AIJ_ENABLE_QUANTUM_BOOT_ANIMATION
     draw_quantum_boot_animation();
+#endif
     play_opening_video();
     init_scr();
     scr_clear();
