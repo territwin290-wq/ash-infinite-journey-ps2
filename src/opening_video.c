@@ -121,7 +121,7 @@ void play_opening_video(void)
      */
     if (padGetState(0, 0) == PAD_STATE_STABLE) {
         struct padButtonStatus buttons;
-        if (padRead(0, 0, &buttons) > 0 && (buttons.btns & PAD_SELECT)) {
+        if (padRead(0, 0, &buttons) > 0 && !(buttons.btns & PAD_SELECT)) {
             audioOnlyTest = 1;
         }
     }
