@@ -1,0 +1,27 @@
+name: Actions Runner Smoke Test
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start a clean GitHub-hosted runner
+        run: |
+          echo "GitHub Actions runner started successfully."
+          echo "Repository: ${GITHUB_REPOSITORY}"
+          echo "Commit: ${GITHUB_SHA}"
+      - name: Verify the PS2 build workflow is present
+        uses: actions/checkout@v4
+      - name: Confirm PS2 workflow and source files exist
+        run: |
+          test -s .github/workflows/ps2-build.yml
+          test -s src/main.c
+          test -s src/opening_video.c
+          echo "PS2 workflow and source files are present."
