@@ -174,11 +174,11 @@ void play_opening_video(void)
                 }
             }
         } else {
-            /* Diagnostic B: stream a known-good generated PCM file from disc.
-             * This isolates CD/DVD file reading and audsrv streaming from the
-             * soundtrack conversion itself. */
+            /* Diagnostic B: play the ACTUAL opening soundtrack through the
+             * same audio service, but without MPEG video timing. This isolates
+             * the PCM asset from synchronization in the normal video loop. */
             fclose(audioFile);
-            audioFile = fopen(OPENING_TEST_AUDIO_FILE, "rb");
+            audioFile = fopen(OPENING_AUDIO_FILE, "rb");
             if (!audioFile) goto cleanup;
             while ((audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile)) > 0) {
                 if (audsrv_wait_audio(audioBytes) != 0 ||
