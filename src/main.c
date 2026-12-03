@@ -23,6 +23,7 @@ void play_opening_video(void);
 #define MAP_HEIGHT 17
 #define PLAYER_START_X 10
 #define PLAYER_START_Z 8
+#define PARTY_CAPACITY 6
 
 static char padBuf[256] __attribute__((aligned(64)));
 static int pokemon_quick_pp[PARTY_CAPACITY];
@@ -40,7 +41,6 @@ static int battle_level_up_notice = 0;
 #define PARTY_FILE "mc0:/AIJ_PARTY.DAT"
 #define PARTY_MAGIC 0x41495031
 #define PARTY_VERSION 2
-#define PARTY_CAPACITY 6
 #define MOVE_FILE "mc0:/AIJ_MOVES.DAT"
 #define MOVE_MAGIC 0x41494D31
 #define MOVE_VERSION 1
