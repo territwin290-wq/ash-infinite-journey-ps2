@@ -95,7 +95,7 @@ void play_opening_video(void)
     if (SifLoadModule(OPENING_AUDIO_IRX, 0, NULL) >= 0 && audsrv_init() == 0) {
         struct audsrv_fmt_t format;
         format.bits = 16;
-        format.freq = 48000;
+        format.freq = 22050;
         format.channels = 2;
         if (audsrv_set_format(&format) == 0) {
             audsrv_set_volume(MAX_VOLUME);
@@ -138,8 +138,9 @@ void play_opening_video(void)
                         audioOnlyTest = 1;
                         audioFileTest = 1;
                     } else if (!(buttons.btns & PAD_R1)) {
+                        /* R1 plays the converted opening soundtrack directly. */
                         audioOnlyTest = 1;
-                        audioFileTest = 1;
+                        audioFileTest = 0;
                     }
                 }
             }
@@ -237,27 +238,21 @@ void play_opening_video(void)
         dma_channel_send_normal(DMA_CHANNEL_GIF, info.m_DrawPck->data, info.m_DrawPck->qwc, 0, 0);
         if (audioReady && audioFile) {
             /*
-             * Test native 48 kHz stereo PCM to bypass audsrv resampling.
-             * Each 3,840-byte block is 20 ms.
+             * Stream 22.05 kHz stereo PCM in 40 ms blocks, synchronized
+             * with the two-vsync 25 fps video presentation interval.
              */
-            unsigned char audioChunk[3840];
-            int audioPart;
-            for (audioPart = 0; audioPart < 2 && audioReady; audioPart++) {
-                int audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile);
-                if (audioBytes > 0) {
-                    int waitResult = audsrv_wait_audio(audioBytes);
-                    if (waitResult == 0) {
-                        int sent = audsrv_play_audio((const char *)audioChunk, audioBytes);
-                        if (sent != audioBytes) {
-                            audioReady = 0;
-                        }
-                    } else {
-                        audioReady = 0;
-                    }
+            unsigned char audioChunk[1764];
+            int audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile);
+            if (audioBytes > 0) {
+                int waitResult = audsrv_wait_audio(audioBytes);
+                if (waitResult == 0) {
+                    int sent = audsrv_play_audio((const char *)audioChunk, audioBytes);
+                    if (sent != audioBytes) audioReady = 0;
                 } else {
-                    if (ferror(audioFile)) audioReady = 0;
-                    break;
+                    audioReady = 0;
                 }
+            } else if (ferror(audioFile)) {
+                audioReady = 0;
             }
         }
     }
