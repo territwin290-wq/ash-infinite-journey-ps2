@@ -47,7 +47,7 @@ jobs:
             -bufsize 1835k -g 12 -bf 0 -f mpeg2video \
             build/media/AIJ_OPENING.M2V
           ffmpeg -y -i Pokemon.mp3 -map 0:a:0 \
-            -vn -acodec pcm_s16le -ar 48000 -ac 2 -f s16le \
+            -vn -acodec pcm_s16le -ar 22050 -ac 2 -f s16le \
             build/media/AIJ_OPENING.PCM
           ffmpeg -y -f lavfi -i "sine=frequency=440:sample_rate=22050:duration=3" \
             -ar 22050 -ac 2 -c:a pcm_s16le -f s16le build/media/AIJ_AUDIO_TEST.PCM
