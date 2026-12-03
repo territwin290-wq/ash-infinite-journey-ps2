@@ -40,9 +40,11 @@ jobs:
           ffmpeg -y -i assets/opening/ash-opening-playable.mp4 \
             -vn -acodec pcm_s16le -ar 44100 -ac 2 -f s16le \
             build/media/AIJ_OPENING.PCM
+            build/media/AIJ_AUDIO_TEST.PCM
           test -s build/media/AIJ_OPENING.M2V
           test -s build/media/AIJ_OPENING.PCM
-          ls -lh build/media/AIJ_OPENING.M2V build/media/AIJ_OPENING.PCM
+          test -s build/media/AIJ_AUDIO_TEST.PCM
+          ls -lh build/media/AIJ_OPENING.M2V build/media/AIJ_OPENING.PCM build/media/AIJ_AUDIO_TEST.PCM
 
       - name: Build PS2 executable
         run: |
@@ -62,11 +64,13 @@ jobs:
           test -s build/AUDSRV.IRX
           test -s build/media/AIJ_OPENING.M2V
           test -s build/media/AIJ_OPENING.PCM
+          test -s build/media/AIJ_AUDIO_TEST.PCM
           genisoimage --version
           mkdir -p build/disc
           cp ash-infinite-journey.elf build/disc/BOOT.ELF
           cp build/media/AIJ_OPENING.M2V build/disc/AIJ_OPENING.M2V
           cp build/media/AIJ_OPENING.PCM build/disc/AIJ_OPENING.PCM
+          cp build/media/AIJ_AUDIO_TEST.PCM build/disc/AIJ_AUDIO_TEST.PCM
           cp build/AUDSRV.IRX build/disc/AUDSRV.IRX
           cat > build/disc/SYSTEM.CNF <<'EOF'
           BOOT2 = cdrom0:\\BOOT.ELF;1
