@@ -93,7 +93,7 @@ void play_opening_video(void)
     if (SifLoadModule(OPENING_AUDIO_IRX, 0, NULL) >= 0 && audsrv_init() == 0) {
         struct audsrv_fmt_t format;
         format.bits = 16;
-        format.freq = 22050;
+        format.freq = 44100;
         format.channels = 2;
         if (audsrv_set_format(&format) == 0) {
             audsrv_set_volume(MAX_VOLUME);
@@ -155,17 +155,17 @@ void play_opening_video(void)
                 int frameIndex;
                 for (frameIndex = 0; frameIndex < 512; ++frameIndex) {
                     int sample;
-                    if (phase < 5512) {
-                        sample = -8000 + (phase * 16000) / 5512;
-                    } else if (phase < 16537) {
-                        sample = 8000 - ((phase - 5512) * 16000) / 11025;
+                    if (phase < 11025) {
+                        sample = -8000 + (phase * 16000) / 11025;
+                    } else if (phase < 33075) {
+                        sample = 8000 - ((phase - 11025) * 16000) / 22050;
                     } else {
-                        sample = -8000 + ((phase - 16537) * 16000) / 5513;
+                        sample = -8000 + ((phase - 33075) * 16000) / 11025;
                     }
                     samples[frameIndex * 2] = (short)sample;
                     samples[frameIndex * 2 + 1] = (short)sample;
                     phase += 440;
-                    if (phase >= 22050) phase -= 22050;
+                    if (phase >= 44100) phase -= 44100;
                 }
                 if (audsrv_wait_audio(sizeof(audioChunk)) != 0 ||
                     audsrv_play_audio((const char *)audioChunk, sizeof(audioChunk)) != sizeof(audioChunk)) {
@@ -209,11 +209,10 @@ void play_opening_video(void)
         dma_channel_send_normal(DMA_CHANNEL_GIF, info.m_DrawPck->data, info.m_DrawPck->qwc, 0, 0);
         if (audioReady && audioFile) {
             /*
-             * Use the PS2SDK sample's 22.05 kHz stereo format.
-             * Each 1,764-byte block is 20 ms of 16-bit stereo PCM.
-             * Queue two small blocks per 25 fps video frame.
+             * Test native 44.1 kHz stereo PCM to bypass 22.05 kHz
+             * upsampling. Each 3,528-byte block is 20 ms.
              */
-            unsigned char audioChunk[1764];
+            unsigned char audioChunk[3528];
             int audioPart;
             for (audioPart = 0; audioPart < 2 && audioReady; audioPart++) {
                 int audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile);
