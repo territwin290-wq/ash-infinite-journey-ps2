@@ -14,8 +14,13 @@
 #include <unistd.h>
 #include <malloc.h>
 #include <libpad.h>
+#include <sifrpc.h>
+#include <loadfile.h>
+#include <audsrv.h>
 
 #define OPENING_VIDEO_FILE "cdrom0:\\AIJ_OPENING.M2V;1"
+#define OPENING_AUDIO_FILE "cdrom0:\\AIJ_OPENING.WAV;1"
+#define OPENING_AUDIO_IRX "cdrom0:\\AUDSRV.IRX;1"
 #define OPENING_MAX_SIZE (1024 * 1024 * 24)
 
 typedef struct InitCBParam {
@@ -45,6 +50,8 @@ void play_opening_video(void)
     long fileSize;
     s64 pts = 0, curPTS = 0;
     int decoderReady = 0;
+    int audioReady = 0;
+    FILE *audioFile = NULL;
     unsigned short previous = 0xFFFF;
 
     s_OpeningSkip = 0;
@@ -77,6 +84,23 @@ void play_opening_video(void)
     if (read(fd, s_pMPEGData, fileSize) != fileSize) goto cleanup;
     close(fd);
     fd = -1;
+
+    /* Start the PS2 audio service and prepare synchronized PCM streaming. */
+    SifLoadModule("rom0:LIBSD", 0, NULL);
+    if (SifLoadModule(OPENING_AUDIO_IRX, 0, NULL) >= 0 && audsrv_init() == 0) {
+        struct audsrv_fmt_t format;
+        format.bits = 16;
+        format.freq = 22050;
+        format.channels = 2;
+        if (audsrv_set_format(&format) == 0) {
+            audsrv_set_volume(MAX_VOLUME);
+            audioFile = fopen(OPENING_AUDIO_FILE, "rb");
+            if (audioFile) {
+                fseek(audioFile, 44, SEEK_SET);
+                audioReady = 1;
+            }
+        }
+    }
 
     dma_channel_initialize(DMA_CHANNEL_toIPU, NULL, 0);
     dma_channel_initialize(DMA_CHANNEL_GIF, NULL, 0);
@@ -113,11 +137,24 @@ void play_opening_video(void)
         graph_wait_vsync();
         graph_wait_vsync();
         dma_channel_send_normal(DMA_CHANNEL_GIF, info.m_DrawPck->data, info.m_DrawPck->qwc, 0, 0);
+        if (audioReady && audioFile) {
+            unsigned char audioChunk[3528];
+            int audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile);
+            if (audioBytes > 0) {
+                audsrv_wait_audio(audioBytes);
+                audsrv_play_audio((const char *)audioChunk, audioBytes);
+            }
+        }
     }
 
 cleanup:
     if (fd >= 0) close(fd);
     if (decoderReady) MPEG_Destroy();
+    if (audioFile) fclose(audioFile);
+    if (audioReady) {
+        audsrv_stop_audio();
+        audsrv_quit();
+    }
     if (s_pMPEGData) { free(s_pMPEGData); s_pMPEGData = NULL; }
     s_pTransferPtr = NULL;
     s_MPEGDataSize = 0;
