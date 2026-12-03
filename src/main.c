@@ -1435,16 +1435,27 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
         {
             int other = 1 - actor;
             int ox, oz, other_species;
-            if (wild_actor_position_at(region, other, &ox, &oz, &other_species) &&
-                abs(x - ox) + abs(z - oz) == 1 && style != 1 &&
-                ((npc_clock / 90u + (unsigned int)actor + (unsigned int)region) % 3u == 0u)) {
-                wild_actor_pause_until[region][actor] = npc_clock + 180u;
-                wild_actor_pause_until[region][other] = npc_clock + 180u;
-                wild_actor_activity[region][actor] = 1;
-                wild_actor_activity[region][other] = 1;
-                wild_actor_activity_until[region][actor] = npc_clock + 180u;
-                wild_actor_activity_until[region][other] = npc_clock + 180u;
-                continue;
+            if (wild_actor_position_at(region, other, &ox, &oz, &other_species)) {
+                int neighbour_distance = abs(x - ox) + abs(z - oz);
+                int other_style = pokemon_personality_style(other_species,
+                    actor_ids[region][other]);
+                int friendly_greeting = neighbour_distance == 1 &&
+                    style != 1 && other_style != 1;
+                int shy_greeting = neighbour_distance == 2 &&
+                    style == 1 && other_style == 1;
+                if ((friendly_greeting || shy_greeting) &&
+                    ((npc_clock / 90u + (unsigned int)actor +
+                      (unsigned int)region) % 3u == 0u)) {
+                    /* Confident residents greet nearby; two shy residents exchange
+                       a cautious greeting while keeping a little personal space. */
+                    wild_actor_pause_until[region][actor] = npc_clock + 180u;
+                    wild_actor_pause_until[region][other] = npc_clock + 180u;
+                    wild_actor_activity[region][actor] = 1;
+                    wild_actor_activity[region][other] = 1;
+                    wild_actor_activity_until[region][actor] = npc_clock + 180u;
+                    wild_actor_activity_until[region][other] = npc_clock + 180u;
+                    continue;
+                }
             }
         }
         if (((npc_clock / 90u) + (unsigned int)(actor * 3 + region * 5)) % 13u == 0u) {
