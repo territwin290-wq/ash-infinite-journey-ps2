@@ -90,7 +90,7 @@ void play_opening_video(void)
     if (SifLoadModule(OPENING_AUDIO_IRX, 0, NULL) >= 0 && audsrv_init() == 0) {
         struct audsrv_fmt_t format;
         format.bits = 16;
-        format.freq = 48000;
+        format.freq = 22050;
         format.channels = 2;
         if (audsrv_set_format(&format) == 0) {
             audsrv_set_volume(MAX_VOLUME);
@@ -137,22 +137,29 @@ void play_opening_video(void)
         graph_wait_vsync();
         dma_channel_send_normal(DMA_CHANNEL_GIF, info.m_DrawPck->data, info.m_DrawPck->qwc, 0, 0);
         if (audioReady && audioFile) {
-            /* 7,680 bytes = 40 ms of 48 kHz, 16-bit stereo PCM. */
-            unsigned char audioChunk[7680];
-            int audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile);
-            if (audioBytes > 0) {
-                int waitResult = audsrv_wait_audio(audioBytes);
-                if (waitResult == 0) {
-                    int sent = audsrv_play_audio((const char *)audioChunk, audioBytes);
-                    if (sent != audioBytes) {
-                        /* Avoid silently continuing with a truncated/corrupt stream. */
+            /*
+             * Use the PS2SDK sample's 22.05 kHz stereo format.
+             * Each 1,764-byte block is 20 ms of 16-bit stereo PCM.
+             * Queue two small blocks per 25 fps video frame.
+             */
+            unsigned char audioChunk[1764];
+            int audioPart;
+            for (audioPart = 0; audioPart < 2 && audioReady; audioPart++) {
+                int audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile);
+                if (audioBytes > 0) {
+                    int waitResult = audsrv_wait_audio(audioBytes);
+                    if (waitResult == 0) {
+                        int sent = audsrv_play_audio((const char *)audioChunk, audioBytes);
+                        if (sent != audioBytes) {
+                            audioReady = 0;
+                        }
+                    } else {
                         audioReady = 0;
                     }
                 } else {
-                    audioReady = 0;
+                    if (ferror(audioFile)) audioReady = 0;
+                    break;
                 }
-            } else if (ferror(audioFile)) {
-                audioReady = 0;
             }
         }
     }
