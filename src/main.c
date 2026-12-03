@@ -3709,7 +3709,6 @@ int main(void)
      * text buffer can leave the final "JOURNEY CONTINUES" frame on screen. */
     draw_quantum_boot_animation();
     play_opening_video();
-    draw_pokemon_intro_32bit();
     init_scr();
     scr_clear();
 
