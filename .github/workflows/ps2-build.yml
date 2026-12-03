@@ -27,8 +27,12 @@ jobs:
             -c:v mpeg2video -pix_fmt yuv420p -b:v 1200k -maxrate 1600k \
             -bufsize 1835k -g 12 -bf 0 -f mpeg2video \
             build/media/AIJ_OPENING.M2V
+          ffmpeg -y -i assets/opening/ash-opening-playable.mp4 \
+            -vn -acodec pcm_s16le -ar 22050 -ac 2 \
+            build/media/AIJ_OPENING.WAV
           test -s build/media/AIJ_OPENING.M2V
-          ls -lh build/media/AIJ_OPENING.M2V
+          test -s build/media/AIJ_OPENING.WAV
+          ls -lh build/media/AIJ_OPENING.M2V build/media/AIJ_OPENING.WAV
 
       - name: Build PS2 executable
         run: |
@@ -36,13 +40,15 @@ jobs:
             -v "${{ github.workspace }}:/src" \
             -w /src \
             ghcr.io/ps2dev/ps2dev:latest \
-            sh -lc 'export PS2DEV=/usr/local/ps2dev; export PS2SDK=$PS2DEV/ps2sdk; export GSKIT=$PS2DEV/gsKit; export PATH="$PATH:$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin"; apk add --no-cache make; echo "PS2DEV=$PS2DEV"; command -v mips64r5900el-ps2-elf-gcc; mips64r5900el-ps2-elf-gcc --version; make clean; make; test -s ash-infinite-journey.elf'
+            sh -lc 'export PS2DEV=/usr/local/ps2dev; export PS2SDK=$PS2DEV/ps2sdk; export GSKIT=$PS2DEV/gsKit; export PATH="$PATH:$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin"; apk add --no-cache make; echo "PS2DEV=$PS2DEV"; command -v mips64r5900el-ps2-elf-gcc; mips64r5900el-ps2-elf-gcc --version; make clean; make; test -s ash-infinite-journey.elf; IRX=$(find "$PS2DEV" -type f -name audsrv.irx | head -n 1); test -n "$IRX"; mkdir -p /src/build; cp "$IRX" /src/build/AUDSRV.IRX'
 
       - name: Assemble bootable PS2 disc image
         run: |
           mkdir -p build/disc
           cp ash-infinite-journey.elf build/disc/BOOT.ELF
           cp build/media/AIJ_OPENING.M2V build/disc/AIJ_OPENING.M2V
+          cp build/media/AIJ_OPENING.WAV build/disc/AIJ_OPENING.WAV
+          cp build/AUDSRV.IRX build/disc/AUDSRV.IRX
           cat > build/disc/SYSTEM.CNF <<'EOF'
           BOOT2 = cdrom0:\\BOOT.ELF;1
           VER = 1.00
@@ -68,4 +74,5 @@ jobs:
           path: |
             ash-infinite-journey-ps2.iso
             build/media/AIJ_OPENING.M2V
+            build/media/AIJ_OPENING.WAV
           if-no-files-found: error
