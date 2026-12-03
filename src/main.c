@@ -1268,11 +1268,54 @@ static int town_npc_adjacent(int region, int x, int z)
 
 static const char *town_npc_dialogue(int region, int index)
 {
-    if (region == REGION_PALLET)
-        return index == 0 ? "A Pallet neighbour smiles: Professor Oak says the world is full of wonders. Keep your partner close!" : "The gardener offers fresh berries. Pokemon love a thoughtful trainer!";
-    if (index == 0) return "A Viridian resident says: The forest path can be confusing. Watch for the signs and take your time.";
-    if (index == 1) return "A shopper checks their bag: I never travel without potions and a few extra Poke Balls.";
-    return "A traveller waves: I came from the next town. Every route has a story waiting on it.";
+    int time = world_time_phase();
+    int weather = world_weather(region);
+    int season = world_season();
+
+    /* Residents remember the living world around them. These short greetings
+       change with the clock, weather and season without altering save data. */
+    if (weather == 4) {
+        if (region == REGION_PALLET && index == 1)
+            return "The gardener laughs: Snow is resting on my berry patch. Spring will bring it back!";
+        if (index == 1)
+            return "The shopper hugs their coat: A cold day is perfect for checking your supplies.";
+        if (index == 2)
+            return "The traveller brushes off their jacket: The forest is beautiful under fresh snow.";
+        return "The resident points ahead: Take care on the snowy path. The forest can look different today.";
+    }
+    if (weather == 2) {
+        if (index == 1)
+            return "The shopper says: Rainy weather is a good reminder to pack extra supplies.";
+        if (index == 2)
+            return "The traveller grins: A little rain makes every road feel like an adventure.";
+        return "The resident says: The forest smells fresh after rain. Watch your footing!";
+    }
+    if (time == 3) {
+        if (index == 0)
+            return "The resident speaks softly: The town is quiet tonight. Your Pokemon must be tired.";
+        if (index == 1)
+            return "The shopper yawns: I always check my bag before turning in for the night.";
+        if (index == 2)
+            return "The traveller says: I should find an inn soon. Tomorrow brings another road.";
+    }
+    if (region == REGION_PALLET) {
+        if (index == 0)
+            return time == 0 ?
+                "A Pallet neighbour waves: A new morning means new discoveries. Keep your partner close!" :
+                "A Pallet neighbour smiles: Professor Oak says the world is full of wonders. Keep your partner close!";
+        if (season == 2)
+            return "The gardener offers berries: Autumn has been kind to the garden this year!";
+        return "The gardener offers fresh berries. Pokemon love a thoughtful trainer!";
+    }
+    if (index == 0)
+        return time == 0 ?
+            "A Viridian resident says: The forest is waking up. Take your time and enjoy the path." :
+            "A Viridian resident says: The forest path can be confusing. Watch for the signs and take your time.";
+    if (index == 1)
+        return "A shopper checks their bag: I never travel without potions and a few extra Poke Balls.";
+    return time == 2 ?
+        "A traveller waves: The sunset makes the road home look golden. Every route has a story." :
+        "A traveller waves: I came from the next town. Every route has a story waiting on it.";
 }
 
 static int is_blocked(int region, int x, int z)
