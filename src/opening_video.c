@@ -53,6 +53,7 @@ void play_opening_video(void)
     int decoderReady = 0;
     int audioReady = 0;
     int audioOnlyTest = 0;
+    int audioToneTest = 0;
     FILE *audioFile = NULL;
     unsigned short previous = 0xFFFF;
 
@@ -116,8 +117,8 @@ void play_opening_video(void)
     dma_channel_send_normal(DMA_CHANNEL_GIF, packet->data, q - packet->data, 0, 0);
 
     /* Give the controller time to report a stable state. Poll for up to
-     * two seconds so SELECT can be detected reliably before MPEG playback.
-     * Hold SELECT while the opening starts to run the isolated audio test.
+     * two seconds so diagnostic button holds can be detected before MPEG.
+     * Hold SELECT for a generated 440 Hz tone test, or L1 for the PCM test.
      */
     {
         int poll;
@@ -125,9 +126,13 @@ void play_opening_video(void)
             int padState = padGetState(0, 0);
             if (padState == PAD_STATE_STABLE) {
                 struct padButtonStatus buttons;
-                if (padRead(0, 0, &buttons) > 0 &&
-                    !(buttons.btns & PAD_SELECT)) {
-                    audioOnlyTest = 1;
+                if (padRead(0, 0, &buttons) > 0) {
+                    if (!(buttons.btns & PAD_SELECT)) {
+                        audioOnlyTest = 1;
+                        audioToneTest = 1;
+                    } else if (!(buttons.btns & PAD_L1)) {
+                        audioOnlyTest = 1;
+                    }
                 }
             }
             if (!audioOnlyTest) DelayThread(16000);
@@ -137,10 +142,43 @@ void play_opening_video(void)
     if (audioOnlyTest && audioReady && audioFile) {
         unsigned char audioChunk[2048];
         int audioBytes;
-        while ((audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile)) > 0) {
-            if (audsrv_wait_audio(audioBytes) != 0 ||
-                audsrv_play_audio((const char *)audioChunk, audioBytes) != audioBytes) {
-                break;
+        if (audioToneTest) {
+            /*
+             * Diagnostic A: generate a 440 Hz tone in memory.
+             * This bypasses the opening PCM file completely. If this sounds
+             * clean, the audio driver is working and the PCM asset is suspect.
+             */
+            int phase = 0;
+            int chunkIndex;
+            for (chunkIndex = 0; chunkIndex < 130; ++chunkIndex) {
+                short *samples = (short *)audioChunk;
+                int frameIndex;
+                for (frameIndex = 0; frameIndex < 512; ++frameIndex) {
+                    int sample;
+                    if (phase < 5512) {
+                        sample = -8000 + (phase * 16000) / 5512;
+                    } else if (phase < 16537) {
+                        sample = 8000 - ((phase - 5512) * 16000) / 11025;
+                    } else {
+                        sample = -8000 + ((phase - 16537) * 16000) / 5513;
+                    }
+                    samples[frameIndex * 2] = (short)sample;
+                    samples[frameIndex * 2 + 1] = (short)sample;
+                    phase += 440;
+                    if (phase >= 22050) phase -= 22050;
+                }
+                if (audsrv_wait_audio(sizeof(audioChunk)) != 0 ||
+                    audsrv_play_audio((const char *)audioChunk, sizeof(audioChunk)) != sizeof(audioChunk)) {
+                    break;
+                }
+            }
+        } else {
+            /* Diagnostic B: stream the original converted PCM file. */
+            while ((audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile)) > 0) {
+                if (audsrv_wait_audio(audioBytes) != 0 ||
+                    audsrv_play_audio((const char *)audioChunk, audioBytes) != audioBytes) {
+                    break;
+                }
             }
         }
         goto cleanup;
