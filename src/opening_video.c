@@ -133,7 +133,10 @@ void play_opening_video(void)
                         audioOnlyTest = 1;
                         audioToneTest = 1;
                     } else if (!(buttons.btns & PAD_L1)) {
+                        /* L1 is the known-working PCM diagnostic control.
+                         * Play the generated clean PCM asset, not the soundtrack. */
                         audioOnlyTest = 1;
+                        audioFileTest = 1;
                     } else if (!(buttons.btns & PAD_R1)) {
                         audioOnlyTest = 1;
                         audioFileTest = 1;
