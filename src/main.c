@@ -448,8 +448,8 @@ static int save_move_pp(const unsigned int individual_id[PARTY_CAPACITY])
     data.version = MOVE_VERSION;
     for (i = 0; i < PARTY_CAPACITY; ++i) {
         data.individual_id[i] = individual_id[i];
-        data.quick_pp[i] = (unsigned int)clamp(pokemon_quick_pp[i], 0, 35);
-        data.power_pp[i] = (unsigned int)clamp(pokemon_power_pp[i], 0, 25);
+        data.quick_pp[i] = (unsigned int)(pokemon_quick_pp[i] < 0 ? 0 : (pokemon_quick_pp[i] > 35 ? 35 : pokemon_quick_pp[i]));
+        data.power_pp[i] = (unsigned int)(pokemon_power_pp[i] < 0 ? 0 : (pokemon_power_pp[i] > 25 ? 25 : pokemon_power_pp[i]));
     }
     fd = open(MOVE_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
     if (fd < 0) return 0;
