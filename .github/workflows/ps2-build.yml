@@ -28,10 +28,10 @@ jobs:
             -bufsize 1835k -g 12 -bf 0 -f mpeg2video \
             build/media/AIJ_OPENING.M2V
           ffmpeg -y -i assets/opening/ash-opening-playable.mp4 \
-            -vn -acodec pcm_s16le -ar 22050 -ac 2 \
-            build/media/AIJ_OPENING.WAV
+            -vn -acodec pcm_s16le -ar 22050 -ac 2 -f s16le \
+            build/media/AIJ_OPENING.PCM
           test -s build/media/AIJ_OPENING.M2V
-          test -s build/media/AIJ_OPENING.WAV
+          test -s build/media/AIJ_OPENING.PCM
           ls -lh build/media/AIJ_OPENING.M2V build/media/AIJ_OPENING.WAV
 
       - name: Build PS2 executable
@@ -47,7 +47,7 @@ jobs:
           mkdir -p build/disc
           cp ash-infinite-journey.elf build/disc/BOOT.ELF
           cp build/media/AIJ_OPENING.M2V build/disc/AIJ_OPENING.M2V
-          cp build/media/AIJ_OPENING.WAV build/disc/AIJ_OPENING.WAV
+          cp build/media/AIJ_OPENING.WAV build/disc/AIJ_OPENING.PCM
           cp build/AUDSRV.IRX build/disc/AUDSRV.IRX
           cat > build/disc/SYSTEM.CNF <<'EOF'
           BOOT2 = cdrom0:\\BOOT.ELF;1
