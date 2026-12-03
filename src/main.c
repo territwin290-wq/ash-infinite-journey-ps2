@@ -1494,12 +1494,22 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
                 activity = 2;             /* Pidgey rests longer in the cold. */
                 activity_duration = 240u;
             }
-            /* Forest residents sometimes investigate the nearby berry and mushroom patches. */
-            if (region == REGION_FOREST &&
-                ((abs(x - 20) + abs(z - 9) <= 8) || (abs(x - 22) + abs(z - 6) <= 8)) &&
-                activity_roll >= 2u) {
-                activity = 3;
-                activity_duration = 360u;
+            /* Forest residents investigate real flower clearings as well as food patches. */
+            if (region == REGION_FOREST && activity_roll >= 2u) {
+                int fx, fz, flower_nearby = 0;
+                for (fx = 1; fx < MAP_WIDTH - 1 && !flower_nearby; ++fx)
+                    for (fz = 1; fz < MAP_HEIGHT - 1; ++fz)
+                        if (world_tile(region, fx, fz) == 'f' &&
+                            abs(x - fx) + abs(z - fz) <= 6) {
+                            flower_nearby = 1;
+                            break;
+                        }
+                if (flower_nearby ||
+                    abs(x - 20) + abs(z - 9) <= 8 ||
+                    abs(x - 22) + abs(z - 6) <= 8) {
+                    activity = 3;
+                    activity_duration = 360u;
+                }
             }
             wild_actor_activity[region][actor] = activity;
             wild_actor_activity_until[region][actor] = npc_clock + activity_duration;
@@ -1554,6 +1564,19 @@ static void update_wild_actor(int region, int player_x, int player_z, int partne
             int target_x = berry_distance <= mushroom_distance ? 20 : 22;
             int target_z = berry_distance <= mushroom_distance ? 9 : 6;
             int target_distance = berry_distance <= mushroom_distance ? berry_distance : mushroom_distance;
+            int fx, fz;
+            /* Prefer the nearest flower clearing when one is within a short stroll. */
+            for (fx = 1; fx < MAP_WIDTH - 1; ++fx) {
+                for (fz = 1; fz < MAP_HEIGHT - 1; ++fz) {
+                    int flower_distance = abs(x - fx) + abs(z - fz);
+                    if (world_tile(region, fx, fz) == 'f' &&
+                        flower_distance <= 6 && flower_distance < target_distance) {
+                        target_x = fx;
+                        target_z = fz;
+                        target_distance = flower_distance;
+                    }
+                }
+            }
             if (target_distance <= 1) {
                 /* The resident reaches the patch and settles into a short feeding/grazing pause. */
                 wild_actor_activity[region][actor] = 5;
