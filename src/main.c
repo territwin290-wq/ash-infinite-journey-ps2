@@ -4301,6 +4301,8 @@ int main(void)
                         unsigned int id_swap = party_individual_id[0];
                         int quick_pp_swap = pokemon_quick_pp[0];
                         int power_pp_swap = pokemon_power_pp[0];
+                        int hp_swap = pokemon_hp[0];
+                        pokemon_hp[0] = player_hp;
                         party_species[0] = party_species[party_selection];
                         party_species[party_selection] = swap;
                         pokemon_bond[0] = pokemon_bond[party_selection];
@@ -4313,7 +4315,11 @@ int main(void)
                         pokemon_quick_pp[party_selection] = quick_pp_swap;
                         pokemon_power_pp[0] = pokemon_power_pp[party_selection];
                         pokemon_power_pp[party_selection] = power_pp_swap;
+                        pokemon_hp[0] = pokemon_hp[party_selection];
+                        pokemon_hp[party_selection] = hp_swap;
+                        player_hp = pokemon_hp[0];
                         save_move_pp(party_individual_id);
+                        save_pokemon_hp(party_individual_id, party_species);
                         party_selection = 0;
                         save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                         message = save_party(party_count, party_species, party_individual_id, next_individual_id, capture_balls) ?
