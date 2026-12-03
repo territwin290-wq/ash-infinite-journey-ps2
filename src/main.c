@@ -2683,6 +2683,17 @@ static void draw_world_graphics(int region, int player_x, int player_z,
     q = scene_rect(q, 356, 413, connected ? 42 : 12, 5,
                    connected ? 86 : 180, connected ? 202 : 90, connected ? 124 : 90);
 
+    /* Aurora Classic battle command guide: always-visible temporary controls. */
+    if (in_battle) {
+        q = scene_rect(q, 0, 352, 512, 96, 17, 29, 49);
+        q = scene_rect(q, 12, 361, 488, 2, 238, 197, 105);
+        q = scene_text(q, 20, 369, "BATTLE COMMANDS", 2, 255, 226, 166);
+        q = scene_text(q, 20, 391, "UP DOWN SELECT  SQUARE QUICK ATTACK", 1, 230, 240, 250);
+        q = scene_text(q, 20, 405, "CROSS POWER ATTACK  L1 POKEMON BAG", 1, 230, 240, 250);
+        q = scene_text(q, 20, 419, "CIRCLE CAPTURE  TRIANGLE RUN", 1, 230, 240, 250);
+        q = scene_text(q, 20, 433, "L1: SWITCH OR USE ITEM BY MENU", 1, 177, 211, 224);
+    }
+
     /* Compact field clock and weather indicator, kept clear of dialogue panels. */
     if (!conversation_open && !in_battle) {
         int phase = world_time_phase();
