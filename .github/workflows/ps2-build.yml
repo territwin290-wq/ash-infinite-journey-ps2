@@ -14,7 +14,23 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Build PS2 ELF
+      - name: Install media and disc-image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg genisoimage
+
+      - name: Convert opening video for PS2
+        run: |
+          mkdir -p build/media
+          ffmpeg -y -i assets/opening/ash-opening-playable.mp4 \
+            -an -vf "scale=640:448:force_original_aspect_ratio=decrease,pad=640:448:(ow-iw)/2:(oh-ih)/2,fps=25" \
+            -c:v mpeg2video -pix_fmt yuv420p -b:v 1200k -maxrate 1600k \
+            -bufsize 1835k -g 12 -bf 0 -f mpeg2video \
+            build/media/AIJ_OPENING.M2V
+          test -s build/media/AIJ_OPENING.M2V
+          ls -lh build/media/AIJ_OPENING.M2V
+
+      - name: Build PS2 executable
         run: |
           docker run --rm \
             -v "${{ github.workspace }}:/src" \
@@ -22,9 +38,34 @@ jobs:
             ghcr.io/ps2dev/ps2dev:latest \
             sh -lc 'export PS2DEV=/usr/local/ps2dev; export PS2SDK=$PS2DEV/ps2sdk; export GSKIT=$PS2DEV/gsKit; export PATH="$PATH:$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin"; apk add --no-cache make; echo "PS2DEV=$PS2DEV"; command -v mips64r5900el-ps2-elf-gcc; mips64r5900el-ps2-elf-gcc --version; make clean; make; test -s ash-infinite-journey.elf'
 
+      - name: Assemble bootable PS2 disc image
+        run: |
+          mkdir -p build/disc
+          cp ash-infinite-journey.elf build/disc/BOOT.ELF
+          cp build/media/AIJ_OPENING.M2V build/disc/AIJ_OPENING.M2V
+          cat > build/disc/SYSTEM.CNF <<'EOF'
+          BOOT2 = cdrom0:\\BOOT.ELF;1
+          VER = 1.00
+          VMODE = NTSC
+          EOF
+          genisoimage -quiet -o ash-infinite-journey-ps2.iso \
+            -V ASHINFINITE -sysid PLAYSTATION -publisher TJ_NORTHEAST \
+            -application ASH_INFINITE_JOURNEY -iso-level 2 -l -r build/disc
+          test -s ash-infinite-journey-ps2.iso
+          ls -lh ash-infinite-journey-ps2.iso
+
       - name: Upload ELF
         uses: actions/upload-artifact@v4
         with:
           name: ash-infinite-journey-ps2-elf
           path: ash-infinite-journey.elf
+          if-no-files-found: error
+
+      - name: Upload bootable disc image and converted opening
+        uses: actions/upload-artifact@v4
+        with:
+          name: ash-infinite-journey-ps2-disc-image
+          path: |
+            ash-infinite-journey-ps2.iso
+            build/media/AIJ_OPENING.M2V
           if-no-files-found: error
