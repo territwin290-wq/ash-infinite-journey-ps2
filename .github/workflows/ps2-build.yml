@@ -38,7 +38,7 @@ jobs:
             -bufsize 1835k -g 12 -bf 0 -f mpeg2video \
             build/media/AIJ_OPENING.M2V
           ffmpeg -y -i assets/opening/ash-opening-playable.mp4 \
-            -vn -acodec pcm_s16le -ar 22050 -ac 2 -f s16le \
+            -vn -acodec pcm_s16le -ar 44100 -ac 2 -f s16le \
             build/media/AIJ_OPENING.PCM
           test -s build/media/AIJ_OPENING.M2V
           test -s build/media/AIJ_OPENING.PCM
