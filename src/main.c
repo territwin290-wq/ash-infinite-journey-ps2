@@ -2628,13 +2628,22 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 q = scene_rect(q, ex, 175, 5, 5, 255, 255, 220);
                 if (flash) q = scene_rect(q, 205, 128, 112, 62, 255, 255, 235);
             } else if (battle_anim_kind == 2 && battle_anim_tick > 0) {
-                q = scene_rect(q, 184, 286, 58, 5, 255, 248, 204);
-                q = scene_rect(q, 194, 272, 43, 4, 255, 248, 204);
-                q = scene_rect(q, 205, 258, 28, 4, 255, 248, 204);
+                /* Speed streaks travel with Pikachu, staying just behind the lunge. */
+                if (battle_anim_tick > 12) {
+                    int streak_x = 70 + player_lunge;
+                    q = scene_rect(q, streak_x, 260, 35, 4, 255, 248, 204);
+                    q = scene_rect(q, streak_x - 10, 274, 48, 4, 255, 248, 204);
+                    q = scene_rect(q, streak_x + 4, 288, 27, 4, 255, 248, 204);
+                }
+                /* A compact starburst marks the moment the attack connects. */
                 if (battle_anim_tick <= 14) {
-                    q = scene_rect(q, 330 + wild_recoil, 132, 78, 48, 255, 244, 164);
-                    q = scene_rect(q, 345 + wild_recoil, 122, 50, 5, 255, 255, 235);
-                    q = scene_rect(q, 365 + wild_recoil, 180, 42, 5, 255, 255, 235);
+                    int impact_x = 365 + wild_recoil;
+                    int impact_y = 151;
+                    q = scene_rect(q, impact_x - 34, impact_y - 3, 68, 6, 255, 244, 164);
+                    q = scene_rect(q, impact_x - 3, impact_y - 30, 6, 60, 255, 244, 164);
+                    q = scene_rect(q, impact_x - 22, impact_y - 22, 44, 5, 255, 255, 235);
+                    q = scene_rect(q, impact_x - 22, impact_y + 17, 44, 5, 255, 255, 235);
+                    q = scene_rect(q, impact_x - 12, impact_y - 12, 24, 24, 255, 250, 205);
                 }
             } else if (battle_anim_kind == 3 && battle_anim_tick > 0) {
                 q = scene_rect(q, 86 - player_recoil, 235, 96, 64, 255, 210, 150);
