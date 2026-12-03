@@ -1051,6 +1051,11 @@ static char world_tile(int region, int x, int z)
         (region == REGION_FOREST && x == 10 && z == 11)) return 'I';
     if (region == REGION_FOREST && x == 22 && z == 6) return 'u';
     if (region == REGION_FOREST && x == 20 && z == 9) return 'b';
+    /* Five new fruit trees add harvest stops throughout the forest. */
+    if (region == REGION_FOREST &&
+        ((x == 3 && z == 2) || (x == 5 && z == 9) ||
+         (x == 15 && z == 1) || (x == 17 && z == 10) ||
+         (x == 24 && z == 5))) return 'Y';
 
     /* Deterministic outer-area scenery keeps the expanded maps from feeling empty. */
     if ((x >= 21 || z >= 11) && ((x * 13 + z * 7 + region * 5) % 19 == 0))
@@ -1271,7 +1276,7 @@ static int is_blocked(int region, int x, int z)
     char tile = world_tile(region, x, z);
     return tile == 'C' || tile == 'P' || tile == 'H' || tile == 'N' ||
            tile == 'M' || tile == 'G' || tile == 'B' || tile == 'I' ||
-           tile == 'T' || tile == '~' || tile == 'b' || town_npc_at(region, x, z) >= 0;
+           tile == 'T' || tile == '~' || tile == 'b' || tile == 'Y' || town_npc_at(region, x, z) >= 0;
 }
 
 static void update_wild_actor(int region, int player_x, int player_z, int partner_style)
@@ -1573,6 +1578,12 @@ static const char *nearby_landmark(int region, int player_x, int player_z)
     } else if (region == REGION_FOREST) {
         if (abs(player_x - 20) + abs(player_z - 9) == 1) return "Berry bush";
         if (abs(player_x - 22) + abs(player_z - 6) == 1) return "Understory patch";
+        if ((abs(player_x - 3) + abs(player_z - 2) == 1) ||
+            (abs(player_x - 5) + abs(player_z - 9) == 1) ||
+            (abs(player_x - 15) + abs(player_z - 1) == 1) ||
+            (abs(player_x - 17) + abs(player_z - 10) == 1) ||
+            (abs(player_x - 24) + abs(player_z - 5) == 1))
+            return "Berry tree";
         if (abs(player_x - 10) + abs(player_z - 11) == 1) return "Forest sign";
     }
     return 0;
@@ -2364,6 +2375,19 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                     q = scene_rect(q, sx + 19, sy + 5, 5, 3, 87, 174, 84);
                 else
                     q = scene_rect(q, sx + 5, sy + 10, 4, 3, 65, 148, 72);
+            } else if (t == 'Y') {
+                /* Fruit tree: layered canopy, sturdy trunk and visible berry clusters. */
+                q = scene_rect(q, sx + 13, sy + 18, 7, 14, 105, 67, 39);
+                q = scene_rect(q, sx + 5, sy + 8, 22, 17, 24, 91, 43);
+                q = scene_rect(q, sx + 2, sy + 5, 28, 17, 36, 119, 52);
+                q = scene_rect(q, sx + 8, sy + 1, 16, 9, 53, 145, 66);
+                q = scene_rect(q, sx + 8, sy + 8, 5, 4, 83, 166, 82);
+                q = scene_rect(q, sx + 19, sy + 5, 5, 4, 87, 174, 84);
+                q = scene_rect(q, sx + 7, sy + 14, 4, 4, 205, 45, 61);
+                q = scene_rect(q, sx + 21, sy + 13, 4, 4, 205, 45, 61);
+                q = scene_rect(q, sx + 15, sy + 19, 4, 4, 225, 58, 70);
+                q = scene_rect(q, sx + 8, sy + 18, 3, 3, 244, 105, 115);
+                q = scene_rect(q, sx + 22, sy + 17, 3, 3, 244, 105, 115);
             } else if (t == 'I') {
                 /* Wooden trail sign with a bright direction board. */
                 q = scene_rect(q, sx + 14, sy + 16, 4, 15, 105, 70, 42);
@@ -2388,6 +2412,15 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 q = scene_rect(q, sx + 21, sy + 15, 6, 6, 100, 190, 211);
                 q = scene_rect(q, sx + 13, sy + 21, 7, 9, 92, 62, 43);
                 q = scene_rect(q, sx + 14, sy + 24, 2, 2, 231, 194, 93);
+                /* Eaves, roof tiles, timber trim and flower boxes add depth. */
+                q = scene_rect(q, sx + 2, sy + 14, 28, 2, 115, 55, 45);
+                q = scene_rect(q, sx + 4, sy + 7, 5, 2, rr > 180 ? 248 : rr + 48, gg + 22, bb + 18);
+                q = scene_rect(q, sx + 13, sy + 7, 5, 2, rr > 180 ? 248 : rr + 48, gg + 22, bb + 18);
+                q = scene_rect(q, sx + 22, sy + 7, 5, 2, rr > 180 ? 248 : rr + 48, gg + 22, bb + 18);
+                q = scene_rect(q, sx + 4, sy + 22, 8, 2, 90, 65, 45);
+                q = scene_rect(q, sx + 20, sy + 22, 8, 2, 90, 65, 45);
+                q = scene_rect(q, sx + 6, sy + 21, 4, 2, 230, 100, 120);
+                q = scene_rect(q, sx + 22, sy + 21, 4, 2, 230, 100, 120);
             } else if (t == 'g') {
                 int wx = cam_x + tx;
                 int wz = cam_z + tz;
@@ -2579,6 +2612,31 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 q = scene_rect(q, px + 8, py + 19, 18, 9, 55, coat, 116);
                 q = scene_rect(q, px + 10, py + 27, 6, 4, 48, 49, 58);
                 q = scene_rect(q, px + 19, py + 27, 6, 4, 48, 49, 58);
+                /* Give each resident a distinct silhouette and a few readable details. */
+                if (ni == 0) {
+                    q = scene_rect(q, px + 9, py + 4, 16, 3, 105, 67, 42);
+                    q = scene_rect(q, px + 7, py + 7, 4, 5, 105, 67, 42);
+                    q = scene_rect(q, px + 24, py + 7, 3, 5, 105, 67, 42);
+                    q = scene_rect(q, px + 13, py + 13, 2, 2, 40, 45, 50);
+                    q = scene_rect(q, px + 20, py + 13, 2, 2, 40, 45, 50);
+                    q = scene_rect(q, px + 9, py + 19, 16, 3, 245, 220, 160);
+                } else if (ni == 1) {
+                    q = scene_rect(q, px + 10, py + 4, 14, 4, 65, 48, 35);
+                    q = scene_rect(q, px + 8, py + 8, 3, 4, 65, 48, 35);
+                    q = scene_rect(q, px + 23, py + 8, 3, 4, 65, 48, 35);
+                    q = scene_rect(q, px + 13, py + 13, 2, 2, 40, 45, 50);
+                    q = scene_rect(q, px + 20, py + 13, 2, 2, 40, 45, 50);
+                    q = scene_rect(q, px + 12, py + 19, 10, 3, 235, 205, 110);
+                    q = scene_rect(q, px + 23, py + 20, 4, 6, 135, 85, 55);
+                } else {
+                    q = scene_rect(q, px + 10, py + 3, 14, 3, 220, 190, 145);
+                    q = scene_rect(q, px + 8, py + 7, 4, 4, 220, 190, 145);
+                    q = scene_rect(q, px + 23, py + 7, 4, 4, 220, 190, 145);
+                    q = scene_rect(q, px + 13, py + 13, 2, 2, 40, 45, 50);
+                    q = scene_rect(q, px + 20, py + 13, 2, 2, 40, 45, 50);
+                    q = scene_rect(q, px + 13, py + 19, 8, 3, 225, 225, 218);
+                    q = scene_rect(q, px + 5, py + 20, 4, 5, 65, 100, 145);
+                }
             }
         }
     }
@@ -5008,9 +5066,9 @@ int main(void)
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'G') {
                         message = "The Viridian Gym is part of the later Kanto challenge. Its doors remain closed for now.";
                     } else if (region == REGION_FOREST && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'B') {
-                        berries = clamp(berries + 2, 0, 999);
+                        berries = clamp(berries + 3, 0, 999);
                         save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
-                        message = "You pick two fresh forest berries. They have been added to your saved supplies.";
+                        message = "You gather three ripe berries from the forest. Your supplies have been saved.";
                     } else if (region == REGION_FOREST && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'U') {
                         mushrooms = clamp(mushrooms + 2, 0, 999);
                         save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
