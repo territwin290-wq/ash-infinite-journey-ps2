@@ -99,4 +99,5 @@ jobs:
             ash-infinite-journey-ps2.iso
             build/media/AIJ_OPENING.M2V
             build/media/AIJ_OPENING.PCM
+            build/media/AIJ_AUDIO_TEST.PCM
           if-no-files-found: error
