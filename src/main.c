@@ -17,6 +17,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+void play_opening_video(void);
+
 #define MAP_WIDTH  31
 #define MAP_HEIGHT 17
 #define PLAYER_START_X 10
@@ -3706,6 +3708,7 @@ int main(void)
      * The GS intro leaves its own framebuffer active, so merely clearing the
      * text buffer can leave the final "JOURNEY CONTINUES" frame on screen. */
     draw_quantum_boot_animation();
+    play_opening_video();
     draw_pokemon_intro_32bit();
     init_scr();
     scr_clear();
