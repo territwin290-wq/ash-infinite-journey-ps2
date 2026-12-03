@@ -3902,7 +3902,10 @@ int main(void)
                 for (int i = 0; i < PARTY_CAPACITY; ++i) {
                     pokemon_bond[i] = 0;
                     pokemon_memory[i] = 0;
+                    pokemon_quick_pp[i] = 35;
+                    pokemon_power_pp[i] = 25;
                 }
+                save_move_pp(party_individual_id);
                 for (int i = 0; i < 8; ++i) wild_trust[i] = 0;
                 next_individual_id = 2;
                 capture_balls = 5;
