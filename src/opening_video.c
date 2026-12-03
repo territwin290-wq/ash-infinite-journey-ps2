@@ -187,10 +187,16 @@ void play_opening_video(void)
             fclose(audioFile);
             audioFile = fopen(audioFileTest ? OPENING_TEST_AUDIO_FILE : OPENING_AUDIO_FILE, "rb");
             if (!audioFile) goto cleanup;
-            /* Feed the IOP ring buffer in fixed 2048-byte blocks, matching
-             * the official PS2SDK audsrv sample. Do not enqueue the final
-             * short read: keep every transfer on a complete 16-bit stereo
-             * frame boundary and report any truncated/unaligned asset. */
+            /* Test the PS2SDK sample's known 22.05 kHz stereo path.
+             * This exercises the IOP upsampler rather than native 48 kHz. */
+            {
+                struct audsrv_fmt_t testFormat;
+                testFormat.bits = 16;
+                testFormat.freq = 22050;
+                testFormat.channels = 2;
+                if (audsrv_set_format(&testFormat) != 0) goto cleanup;
+            }
+            /* Feed complete 16-bit stereo frames in 2048-byte blocks. */
             while ((audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile)) > 0) {
                 if ((audioBytes & 3) != 0) {
                     break;
