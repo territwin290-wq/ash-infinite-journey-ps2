@@ -3973,6 +3973,47 @@ static void draw_pokemon_intro_32bit(void)
     }
 }
 
+/* A short, original retro-era tribute shown only after New Game is
+ * selected. Keep the existing QUANTUM ANGEL / cinematic startup untouched.
+ * This text-mode sequence is a PS2 prototype placeholder for the later
+ * GBA-style pixel-art animation and original audio. */
+static void play_retro_new_game_intro(void)
+{
+    scr_clear();
+    scr_printf("\n\n");
+    scr_printf("       A WORLD OF ADVENTURE...\n\n");
+    scr_printf("       Long ago, every journey\n");
+    scr_printf("       began with one small step.\n\n");
+    scr_printf("       -------------------------\n");
+    DelayThread(1100000);
+
+    scr_clear();
+    scr_printf("\n\n");
+    scr_printf("             P I K A C H U !\n\n");
+    scr_printf("                 /\\_/\\\n");
+    scr_printf("                ( o   o )\n");
+    scr_printf("                 >  ^  <\n");
+    scr_printf("               /|  ___  |\\\n");
+    scr_printf("              /_|_/   \\_|_\\\n\n");
+    scr_printf("          Your first friend awaits.\n");
+    DelayThread(1500000);
+
+    scr_clear();
+    scr_printf("\n\n");
+    scr_printf("       THE ADVENTURE IS YOURS\n\n");
+    scr_printf("       From a little pixel world...\n");
+    scr_printf("       to a journey without limits.\n\n");
+    scr_printf("       ASH: INFINITE JOURNEY\n");
+    scr_printf("       ---------------------\n\n");
+    scr_printf("          GET READY, TRAINER!\n");
+    DelayThread(1300000);
+
+    scr_clear();
+    scr_printf("\n\n");
+    scr_printf("       THE JOURNEY BEGINS...\n");
+    DelayThread(700000);
+}
+
 int main(void)
 {
     int region = REGION_PALLET;
@@ -4266,6 +4307,9 @@ int main(void)
                 message = "Welcome back! Your saved journey continues.";
                 break;
             } else if (title_selection == 0) {
+                /* Play the retro tribute after New Game is chosen, before
+                   initializing the fresh Pallet Town adventure. */
+                play_retro_new_game_intro();
                 region = REGION_PALLET;
                 player_x = PLAYER_START_X;
                 player_z = PLAYER_START_Z;
