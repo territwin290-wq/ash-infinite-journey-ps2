@@ -38,9 +38,9 @@ jobs:
             -bufsize 1835k -g 12 -bf 0 -f mpeg2video \
             build/media/AIJ_OPENING.M2V
           ffmpeg -y -i assets/opening/ash-opening-playable.mp4 \
-            -vn -acodec pcm_s16le -ar 44100 -ac 2 -f s16le \
+            -vn -acodec pcm_s16le -ar 48000 -ac 2 -f s16le \
             build/media/AIJ_OPENING.PCM
-          ffmpeg -y -f lavfi -i "sine=frequency=440:sample_rate=44100:duration=3" \
+          ffmpeg -y -f lavfi -i "sine=frequency=440:sample_rate=48000:duration=3" \
             -ac 2 -c:a pcm_s16le -f s16le build/media/AIJ_AUDIO_TEST.PCM
           test -s build/media/AIJ_OPENING.M2V
           test -s build/media/AIJ_OPENING.PCM
