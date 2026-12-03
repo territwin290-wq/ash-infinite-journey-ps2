@@ -27,6 +27,7 @@ void play_opening_video(void);
 static char padBuf[256] __attribute__((aligned(64)));
 static int pokemon_quick_pp[PARTY_CAPACITY];
 static int pokemon_power_pp[PARTY_CAPACITY];
+static int pokemon_hp[PARTY_CAPACITY];
 #define SAVE_FILE "mc0:/AIJ_SAVE.DAT"
 #define SAVE_MAGIC 0x41494A31
 #define SAVE_VERSION 2
@@ -40,6 +41,9 @@ static int pokemon_power_pp[PARTY_CAPACITY];
 #define MOVE_FILE "mc0:/AIJ_MOVES.DAT"
 #define MOVE_MAGIC 0x41494D31
 #define MOVE_VERSION 1
+#define HP_FILE "mc0:/AIJ_HP.DAT"
+#define HP_MAGIC 0x41494831
+#define HP_VERSION 1
 #define WORLD_FILE "mc0:/AIJ_WORLD.DAT"
 #define BATTLE_STYLE_FILE "mc0:/AIJ_BATTLE.DAT"
 #define BATTLE_STYLE_MAGIC 0x41494253
@@ -108,6 +112,12 @@ typedef struct {
     unsigned int quick_pp[PARTY_CAPACITY];
     unsigned int power_pp[PARTY_CAPACITY];
 } MoveSave;
+
+typedef struct {
+    unsigned int magic, version;
+    unsigned int individual_id[PARTY_CAPACITY];
+    unsigned int hp[PARTY_CAPACITY];
+} HPSave;
 
 typedef struct {
     unsigned int magic;
@@ -476,6 +486,51 @@ static int load_move_pp(const unsigned int individual_id[PARTY_CAPACITY])
             if (data.quick_pp[j] > 35 || data.power_pp[j] > 25) return 0;
             pokemon_quick_pp[i] = (int)data.quick_pp[j];
             pokemon_power_pp[i] = (int)data.power_pp[j];
+            break;
+        }
+    }
+    return 1;
+}
+
+static int save_pokemon_hp(const unsigned int individual_id[PARTY_CAPACITY],
+                           const unsigned int species[PARTY_CAPACITY])
+{
+    HPSave data;
+    int fd, written, i, maximum;
+    data.magic = HP_MAGIC;
+    data.version = HP_VERSION;
+    for (i = 0; i < PARTY_CAPACITY; ++i) {
+        data.individual_id[i] = individual_id[i];
+        maximum = pokemon_max_hp((int)species[i]);
+        if (individual_id[i] == 0 || maximum <= 0) data.hp[i] = 0;
+        else data.hp[i] = (unsigned int)(pokemon_hp[i] < 0 ? 0 :
+            (pokemon_hp[i] > maximum ? maximum : pokemon_hp[i]));
+    }
+    fd = open(HP_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (fd < 0) return 0;
+    written = write(fd, &data, sizeof(data));
+    close(fd);
+    return written == (int)sizeof(data);
+}
+
+static int load_pokemon_hp(const unsigned int individual_id[PARTY_CAPACITY],
+                           const unsigned int species[PARTY_CAPACITY])
+{
+    HPSave data;
+    int fd = open(HP_FILE, O_RDONLY), received, i, j, maximum;
+    if (fd < 0) return 0;
+    received = read(fd, &data, sizeof(data));
+    close(fd);
+    if (received != (int)sizeof(data) || data.magic != HP_MAGIC ||
+        data.version != HP_VERSION) return 0;
+
+    for (i = 0; i < PARTY_CAPACITY; ++i) {
+        if (individual_id[i] == 0) continue;
+        maximum = pokemon_max_hp((int)species[i]);
+        for (j = 0; j < PARTY_CAPACITY; ++j) {
+            if (data.individual_id[j] != individual_id[i]) continue;
+            if (data.hp[j] > (unsigned int)maximum) return 0;
+            pokemon_hp[i] = (int)data.hp[j];
             break;
         }
     }
@@ -3735,6 +3790,11 @@ int main(void)
     }
     load_move_pp(party_individual_id);
     save_move_pp(party_individual_id);
+    for (int i = 0; i < PARTY_CAPACITY; ++i)
+        pokemon_hp[i] = i < party_count ? pokemon_max_hp((int)party_species[i]) : 0;
+    load_pokemon_hp(party_individual_id, party_species);
+    player_hp = pokemon_hp[0];
+    save_pokemon_hp(party_individual_id, party_species);
     scr_printf("BOOT CHECK 9: PARTY DATA READ\\n");
     if (!load_bonds(party_individual_id, party_species, pokemon_bond, pokemon_memory, wild_trust))
         save_bonds(party_individual_id, pokemon_bond, pokemon_memory, wild_trust);
@@ -3904,8 +3964,10 @@ int main(void)
                     pokemon_memory[i] = 0;
                     pokemon_quick_pp[i] = 35;
                     pokemon_power_pp[i] = 25;
+                    pokemon_hp[i] = i == 0 ? 12 : 0;
                 }
                 save_move_pp(party_individual_id);
+                save_pokemon_hp(party_individual_id, party_species);
                 for (int i = 0; i < 8; ++i) wild_trust[i] = 0;
                 next_individual_id = 2;
                 capture_balls = 5;
@@ -4102,8 +4164,10 @@ int main(void)
                                     pokemon_memory[party_count] = 1u;
                                     pokemon_quick_pp[party_count] = 35;
                                     pokemon_power_pp[party_count] = 25;
+                                    pokemon_hp[party_count] = pokemon_max_hp((int)joining_species);
                                     party_count++;
                                     save_move_pp(party_individual_id);
+                                    save_pokemon_hp(party_individual_id, party_species);
                                     wild_trust[wild_species_id] = 0;
                                     dex_seen |= 1u << (joining_species - 1);
                                     dex_caught |= 1u << (joining_species - 1);
@@ -4391,10 +4455,15 @@ int main(void)
                         message = "Dodge command! Your Pokémon is repositioning.";
                     } else if (l1_pressed && (battle_style != 0 || classic_menu_selection == 2) && potions > 0 && player_hp < pokemon_max_hp((int)party_species[0])) {
                         player_hp = clamp(player_hp + 6, 0, pokemon_max_hp((int)party_species[0]));
+                        pokemon_hp[0] = player_hp;
+                        save_pokemon_hp(party_individual_id, party_species);
                         potions--;
                         save_shop(money,potions,antidotes,food_packs,hygiene_kits,home_crates,berries,herbs,fiber,wood,mushrooms,ore);
                         message = "Potion used! Your partner recovered up to 6 HP.";
+                    } else if (l1_pressed && (battle_style != 0 || classic_menu_selection == 1) && party_count > 1 && pokemon_hp[1] <= 0) {
+                        message = "That partner has fainted. Visit the Pokemon Center first.";
                     } else if (l1_pressed && (battle_style != 0 || classic_menu_selection == 1) && party_count > 1) {
+                        pokemon_hp[0] = player_hp;
                         unsigned int outgoing = party_species[0];
                         unsigned int incoming = party_species[1];
                         unsigned int bond_out = pokemon_bond[0];
@@ -4402,12 +4471,16 @@ int main(void)
                         unsigned int id_out = party_individual_id[0];
                         int quick_pp_out = pokemon_quick_pp[0];
                         int power_pp_out = pokemon_power_pp[0];
+                        int hp_out = pokemon_hp[0];
                         party_species[0] = incoming;
                         party_species[1] = outgoing;
                         pokemon_quick_pp[0] = pokemon_quick_pp[1];
                         pokemon_quick_pp[1] = quick_pp_out;
                         pokemon_power_pp[0] = pokemon_power_pp[1];
                         pokemon_power_pp[1] = power_pp_out;
+                        pokemon_hp[0] = pokemon_hp[1];
+                        pokemon_hp[1] = hp_out;
+                        player_hp = pokemon_hp[0];
                         pokemon_bond[0] = pokemon_bond[1];
                         pokemon_bond[1] = bond_out;
                         pokemon_memory[0] = pokemon_memory[1];
@@ -4415,6 +4488,7 @@ int main(void)
                         party_individual_id[0] = party_individual_id[1];
                         party_individual_id[1] = id_out;
                         save_move_pp(party_individual_id);
+                        save_pokemon_hp(party_individual_id, party_species);
                         pokemon_memory[0] |= 32u;
                         save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                         player_hp = clamp(player_hp, 1, pokemon_max_hp((int)incoming));
@@ -4436,8 +4510,10 @@ int main(void)
                                 pokemon_memory[party_count] = 0;
                                 pokemon_quick_pp[party_count] = 35;
                                 pokemon_power_pp[party_count] = 25;
+                                pokemon_hp[party_count] = pokemon_max_hp(wild_species_id);
                                 party_count++;
                                 save_move_pp(party_individual_id);
+                                save_pokemon_hp(party_individual_id, party_species);
                                 save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                                 dex_seen |= 1u << (wild_species_id - 1);
                                 dex_caught |= 1u << (wild_species_id - 1);
@@ -4452,10 +4528,14 @@ int main(void)
                                 player_hp -= pokemon_enemy_power(wild_species_id);
                                 if (player_hp <= 0) {
                                     player_hp = 0;
+                                    pokemon_hp[0] = 0;
+                                    save_pokemon_hp(party_individual_id, party_species);
                                     in_battle = 0;
                                     trainer_battle = 0;
                                     message = "The Pokemon broke free. Your partner needs rest at the Pokemon Center.";
                                 } else {
+                                    pokemon_hp[0] = player_hp;
+                                    save_pokemon_hp(party_individual_id, party_species);
                                     message = "The Pokemon broke free and counterattacked. Weaken it before trying again.";
                                 }
                             }
@@ -4787,10 +4867,12 @@ int main(void)
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'N') {
                         player_hp = pokemon_max_hp((int)party_species[0]);
                         for (int i = 0; i < party_count; ++i) {
+                            pokemon_hp[i] = pokemon_max_hp((int)party_species[i]);
                             pokemon_quick_pp[i] = 35;
                             pokemon_power_pp[i] = 25;
                         }
                         save_move_pp(party_individual_id);
+                        save_pokemon_hp(party_individual_id, party_species);
                         save_available = save_game(helped_villager, declined_villager,
                             village_trust, lucy_relationship, brock_comedy_count,
                             friendship_memory, battle_victories, battle_escapes);
@@ -4892,6 +4974,8 @@ int main(void)
                     battle_anim_kind = 3;
                     battle_anim_tick = 20;
                     player_hp -= incoming;
+                    pokemon_hp[0] = player_hp > 0 ? player_hp : 0;
+                    save_pokemon_hp(party_individual_id, party_species);
                     pokemon_memory[0] |= 128u;
                     save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                     message = "Countershield! Your Pokémon reduced the impact.";
@@ -4903,6 +4987,8 @@ int main(void)
                     int incoming = pokemon_enemy_power(wild_species_id);
                     if (pokemon_bond[0] >= 80 && incoming > 1) incoming--;
                     player_hp -= incoming;
+                    pokemon_hp[0] = player_hp > 0 ? player_hp : 0;
+                    save_pokemon_hp(party_individual_id, party_species);
                     pokemon_memory[0] |= 128u;
                     save_bonds(party_individual_id,pokemon_bond,pokemon_memory,wild_trust);
                     message = "Opponent attacks! Move, dodge, or prepare a counter!";
@@ -4913,6 +4999,8 @@ int main(void)
                 }
                 if (player_hp <= 0) {
                     player_hp = 0;
+                    pokemon_hp[0] = 0;
+                    save_pokemon_hp(party_individual_id, party_species);
                     in_battle = 0;
                     trainer_battle = 0;
                     message = "Your Pokémon needs rest. Visit the Pokémon Center.";
