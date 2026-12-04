@@ -2307,6 +2307,8 @@ static int battle_anim_kind = 0; /* 1 = electric attack, 2 = physical lunge */
 static int battle_anim_tick = 0;
 static float battle_display_wild_hp = -1.0f;
 static float battle_display_player_hp = -1.0f;
+static int building_interior = 0; /* 0 outside, 1 home, 2 Pokemon Center, 3 Mart */
+static int interior_x = 8, interior_z = 7;
 /* PP belongs to each party member and follows it when the party is reordered. */
 
 static void draw_world_graphics(int region, int player_x, int player_z,
@@ -4209,8 +4211,6 @@ int main(void)
     int pause_screen = 0;
     int achievement_room = 0;
     int room_selection = 0;
-    int building_interior = 0; /* 0 outside, 1 home, 2 Pokemon Center, 3 Mart */
-    int interior_x = 8, interior_z = 7;
     int party_screen = 0;
     int shop_screen = 0;
     int shop_selection = 0;
