@@ -240,8 +240,9 @@ void play_opening_video(void)
             /*
              * Stream 22.05 kHz stereo PCM in 40 ms blocks, synchronized
              * with the two-vsync 25 fps video presentation interval.
+             * 22,050 frames/sec * 0.040 sec * 4 bytes/frame = 3,528 bytes.
              */
-            unsigned char audioChunk[1764];
+            unsigned char audioChunk[3528];
             int audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile);
             if (audioBytes > 0) {
                 int waitResult = audsrv_wait_audio(audioBytes);
