@@ -54,10 +54,14 @@ jobs:
           ffmpeg -y -i Pokemon.mp3 -map 0:a:0 -t 3 \
             -vn -acodec pcm_s16le -ar 22050 -ac 2 -f s16le \
             build/media/AIJ_OPENING_SAMPLE.PCM
+          ffmpeg -y -i Pokemon.mp3 -map 0:a:0 -t 10 \
+            -vn -acodec pcm_s16le -ar 22050 -ac 2 -f s16le \
+            build/media/AIJ_OPENING_10SEC.PCM
           test -s build/media/AIJ_OPENING.M2V
           test -s build/media/AIJ_OPENING.PCM
           test -s build/media/AIJ_AUDIO_TEST.PCM
           test -s build/media/AIJ_OPENING_SAMPLE.PCM
+          test -s build/media/AIJ_OPENING_10SEC.PCM
           ls -lh build/media/AIJ_OPENING.M2V build/media/AIJ_OPENING.PCM build/media/AIJ_AUDIO_TEST.PCM build/media/AIJ_OPENING_SAMPLE.PCM
 
       - name: Build PS2 executable
@@ -80,6 +84,7 @@ jobs:
           test -s build/media/AIJ_OPENING.PCM
           test -s build/media/AIJ_AUDIO_TEST.PCM
           test -s build/media/AIJ_OPENING_SAMPLE.PCM
+          test -s build/media/AIJ_OPENING_10SEC.PCM
           genisoimage --version
           mkdir -p build/disc
           cp ash-infinite-journey.elf build/disc/BOOT.ELF
@@ -87,6 +92,7 @@ jobs:
           cp build/media/AIJ_OPENING.PCM build/disc/AIJ_OPENING.PCM
           cp build/media/AIJ_AUDIO_TEST.PCM build/disc/AIJ_AUDIO_TEST.PCM
           cp build/media/AIJ_OPENING_SAMPLE.PCM build/disc/AIJ_OPENING_SAMPLE.PCM
+          cp build/media/AIJ_OPENING_10SEC.PCM build/disc/AIJ_OPENING_10SEC.PCM
           cp build/AUDSRV.IRX build/disc/AUDSRV.IRX
           cat > build/disc/SYSTEM.CNF <<'EOF'
           BOOT2 = cdrom0:\\BOOT.ELF;1
@@ -116,4 +122,5 @@ jobs:
             build/media/AIJ_OPENING.PCM
             build/media/AIJ_AUDIO_TEST.PCM
             build/media/AIJ_OPENING_SAMPLE.PCM
+            build/media/AIJ_OPENING_10SEC.PCM
           if-no-files-found: error
