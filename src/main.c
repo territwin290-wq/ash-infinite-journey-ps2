@@ -3855,7 +3855,7 @@ static qword_t *draw_intro_pokeball(qword_t *q, int x, int y, int radius)
     return q;
 }
 
-static void draw_pokemon_intro_32bit(void)
+static void draw_retro_new_game_intro_8bit(void)
 {
     static framebuffer_t frame;
     static zbuffer_t z;
@@ -3978,7 +3978,7 @@ static void draw_pokemon_intro_32bit(void)
  * footage or music. Restore the text console before returning to the game. */
 static void play_retro_new_game_intro(void)
 {
-    draw_pokemon_intro_32bit();
+    draw_retro_new_game_intro_8bit();
     init_scr();
     scr_clear();
 }
