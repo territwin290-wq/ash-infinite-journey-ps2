@@ -2585,6 +2585,34 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 q = scene_rect(q, sx + 20, sy + 22, 8, 2, 90, 65, 45);
                 q = scene_rect(q, sx + 6, sy + 21, 4, 2, 230, 100, 120);
                 q = scene_rect(q, sx + 22, sy + 21, 4, 2, 230, 100, 120);
+
+                /* Sharper handheld-era pixel-art treatment for town buildings:
+                 * dark one-pixel-style silhouette, stepped roof highlights,
+                 * chunky brick courses and high-contrast window panes. */
+                q = scene_rect(q, sx + 1, sy + 4, 30, 2, 65, 43, 43);
+                q = scene_rect(q, sx + 1, sy + 4, 2, 12, 65, 43, 43);
+                q = scene_rect(q, sx + 29, sy + 4, 2, 12, 65, 43, 43);
+                q = scene_rect(q, sx + 4, sy + 9, 24, 2,
+                               rr > 180 ? 196 : rr - 18,
+                               gg > 180 ? 112 : gg - 18,
+                               bb > 180 ? 112 : bb - 18);
+                q = scene_rect(q, sx + 7, sy + 11, 3, 2,
+                               rr > 180 ? 245 : rr + 22,
+                               gg > 180 ? 160 : gg + 22,
+                               bb > 180 ? 150 : bb + 22);
+                q = scene_rect(q, sx + 16, sy + 11, 3, 2,
+                               rr > 180 ? 245 : rr + 22,
+                               gg > 180 ? 160 : gg + 22,
+                               bb > 180 ? 150 : bb + 22);
+                /* Wall shadow and stepped brick pixels. */
+                q = scene_rect(q, sx + 3, sy + 28, 26, 2, 169, 145, 116);
+                q = scene_rect(q, sx + 4, sy + 18, 2, 2, 185, 164, 133);
+                q = scene_rect(q, sx + 25, sy + 25, 2, 2, 185, 164, 133);
+                /* Window crossbars give the glass a crisp 4-colour sprite look. */
+                q = scene_rect(q, sx + 7, sy + 15, 2, 6, 57, 112, 144);
+                q = scene_rect(q, sx + 5, sy + 17, 6, 2, 57, 112, 144);
+                q = scene_rect(q, sx + 23, sy + 15, 2, 6, 57, 112, 144);
+                q = scene_rect(q, sx + 21, sy + 17, 6, 2, 57, 112, 144);
             } else if (t == 'g') {
                 int wx = cam_x + tx;
                 int wz = cam_z + tz;
