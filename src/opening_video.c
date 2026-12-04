@@ -223,13 +223,28 @@ void play_opening_video(void)
             }
             /* Feed complete 16-bit stereo frames in 2048-byte blocks. */
             while ((audioBytes = (int)fread(audioChunk, 1, sizeof(audioChunk), audioFile)) > 0) {
+                int offset = 0;
                 if ((audioBytes & 3) != 0) {
                     break;
                 }
-                if (audsrv_wait_audio(audioBytes) != 0) {
-                    break;
+                /* audsrv_play_audio can accept fewer bytes than requested if
+                 * the IOP ring buffer changes between wait and enqueue.
+                 * Keep sending the remainder instead of ending the test early. */
+                while (offset < audioBytes) {
+                    int remaining = audioBytes - offset;
+                    int sent;
+                    if (audsrv_wait_audio(remaining) != 0) {
+                        offset = -1;
+                        break;
+                    }
+                    sent = audsrv_play_audio((const char *)audioChunk + offset, remaining);
+                    if (sent <= 0) {
+                        offset = -1;
+                        break;
+                    }
+                    offset += sent;
                 }
-                if (audsrv_play_audio((const char *)audioChunk, audioBytes) != audioBytes) {
+                if (offset < 0) {
                     break;
                 }
             }
