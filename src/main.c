@@ -3910,7 +3910,7 @@ static void draw_pokemon_intro_32bit(void)
                                190 + (i % 2) * 25, 230);
             }
             q = draw_intro_pokeball(q, 230 - drift, 170 - drift, 24 + drift);
-            q = scene_text(q, 105, 365, "A NEW ADVENTURE BEGINS", 2, 245, 225, 155);
+            q = scene_text(q, 105, 365, "A WORLD OF POKEMON", 2, 205, 235, 170);
         } else if (scene == 1) {
             q = scene_rect(q, 0, 0, 512, 285, 96, 177, 225);
             q = scene_rect(q, 0, 285, 512, 163, 76, 157, 83);
@@ -3920,7 +3920,7 @@ static void draw_pokemon_intro_32bit(void)
             q = scene_rect(q, 90, 228, 32, 67, 88, 145, 180);
             q = scene_rect(q, 260, 215, 105, 80, 235, 226, 190);
             q = scene_rect(q, 248, 198, 130, 20, 172, 73, 57);
-            q = scene_text(q, 165, 55, "PALLET TOWN", 3, 255, 255, 245);
+            q = scene_text(q, 165, 55, "A QUIET TOWN...", 3, 255, 255, 245);
             q = scene_text(q, 125, 390, "THE JOURNEY STARTS HERE", 2, 255, 245, 190);
         } else if (scene == 2) {
             q = scene_rect(q, 0, 0, 512, 448, 101, 177, 225);
@@ -3928,8 +3928,8 @@ static void draw_pokemon_intro_32bit(void)
             q = scene_rect(q, 0, 350, 512, 98, 53, 126, 68);
             q = draw_intro_ash(q, 155 + drift, 245, local / 8);
             q = draw_intro_pikachu(q, 245 - drift, 267, tick);
-            q = scene_text(q, 120, 70, "A TRAINER AND A FRIEND", 2, 255, 255, 245);
-            q = scene_text(q, 145, 395, "SIDE BY SIDE", 2, 255, 240, 170);
+            q = scene_text(q, 120, 70, "A FIRST PARTNER", 2, 255, 255, 245);
+            q = scene_text(q, 145, 395, "A BOND BEGINS", 2, 255, 240, 170);
         } else if (scene == 3) {
             q = scene_rect(q, 0, 0, 512, 448, 37, 52, 92);
             q = scene_rect(q, 0, 310, 512, 138, 55, 103, 88);
@@ -3939,7 +3939,7 @@ static void draw_pokemon_intro_32bit(void)
             q = scene_rect(q, 335, 230, 42, 25, 30, 32, 43);
             q = scene_rect(q, 385, 252, 22, 65, 30, 32, 43);
             q = scene_rect(q, 378, 235, 38, 24, 30, 32, 43);
-            q = scene_text(q, 85, 65, "RIVALS AND SURPRISES", 2, 255, 230, 175);
+            q = scene_text(q, 85, 65, "THE WORLD AWAITS", 2, 255, 230, 175);
             q = scene_text(q, 125, 395, "EVERY DAY IS AN ADVENTURE", 1, 245, 245, 245);
         } else if (scene == 4) {
             q = scene_rect(q, 0, 0, 512, 448, 23, 42, 78);
@@ -3949,7 +3949,7 @@ static void draw_pokemon_intro_32bit(void)
             q = draw_intro_pokeball(q, 250 + drift, 265 - drift, 22);
             q = scene_rect(q, 355, 285, 30, 30, 92, 172, 80);
             q = scene_rect(q, 362, 265, 16, 20, 92, 172, 80);
-            q = scene_text(q, 115, 65, "MEET NEW FRIENDS", 2, 255, 255, 245);
+            q = scene_text(q, 115, 65, "FRIENDS TO MEET", 2, 255, 255, 245);
             q = scene_text(q, 110, 395, "A WHOLE WORLD TO EXPLORE", 1, 245, 240, 190);
         } else {
             q = scene_rect(q, 0, 0, 512, 448, 7, 17, 48);
@@ -3973,45 +3973,14 @@ static void draw_pokemon_intro_32bit(void)
     }
 }
 
-/* A short, original retro-era tribute shown only after New Game is
- * selected. Keep the existing QUANTUM ANGEL / cinematic startup untouched.
- * This text-mode sequence is a PS2 prototype placeholder for the later
- * GBA-style pixel-art animation and original audio. */
+/* New Game now uses the in-engine animated pixel-art sequence above.
+ * It is an original 8-bit-era tribute, not a copy of Nintendo's opening
+ * footage or music. Restore the text console before returning to the game. */
 static void play_retro_new_game_intro(void)
 {
+    draw_pokemon_intro_32bit();
+    init_scr();
     scr_clear();
-    scr_printf("\n\n");
-    scr_printf("       A WORLD OF ADVENTURE...\n\n");
-    scr_printf("       Long ago, every journey\n");
-    scr_printf("       began with one small step.\n\n");
-    scr_printf("       -------------------------\n");
-    DelayThread(1100000);
-
-    scr_clear();
-    scr_printf("\n\n");
-    scr_printf("             P I K A C H U !\n\n");
-    scr_printf("                 /\\_/\\\n");
-    scr_printf("                ( o   o )\n");
-    scr_printf("                 >  ^  <\n");
-    scr_printf("               /|  ___  |\\\n");
-    scr_printf("              /_|_/   \\_|_\\\n\n");
-    scr_printf("          Your first friend awaits.\n");
-    DelayThread(1500000);
-
-    scr_clear();
-    scr_printf("\n\n");
-    scr_printf("       THE ADVENTURE IS YOURS\n\n");
-    scr_printf("       From a little pixel world...\n");
-    scr_printf("       to a journey without limits.\n\n");
-    scr_printf("       ASH: INFINITE JOURNEY\n");
-    scr_printf("       ---------------------\n\n");
-    scr_printf("          GET READY, TRAINER!\n");
-    DelayThread(1300000);
-
-    scr_clear();
-    scr_printf("\n\n");
-    scr_printf("       THE JOURNEY BEGINS...\n");
-    DelayThread(700000);
 }
 
 int main(void)
