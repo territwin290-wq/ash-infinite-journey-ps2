@@ -37,6 +37,12 @@ The opening sequence begins with the QUANTUM ANGEL identity after the PS2 BIOS t
 
 These are incremental prototypes, not claims of a finished commercial game. The current interface is text-mode; final 3D visuals, animation, audio, expanded Pokémon data, and original hardware/emulator playtesting remain outstanding.
 
+### GBA-inspired overworld graphics foundation
+
+The overworld renderer now uses a 16×16 logical tile grid enlarged 2× for crisp, handheld-era pixel art on the PS2 display. The first visual pass adds palette-limited ground clusters, animated water ripples, moving grass details, and a two-frame footstep accent for the trainer. The existing scrolling Kanto map, follower Pokémon, seasonal scenery, buildings, and battle systems remain in place.
+
+This is a GBA-inspired rendering foundation rather than a complete Game Boy Advance port. The next visual milestones are dedicated 16×16 tilesets, fuller walking animations for Ash and followers, expanded interiors, and a larger town scene built from reusable tile maps. The original opening cinematic remains separate and unchanged.
+
 ### Overworld visual pass and forest harvests
 
 The PS2 renderer now has a first visual-detail pass for the overworld: extra species-specific highlights and markings on roaming and following Pokémon, more distinctive town-resident clothing and accessories, and additional roof, timber, window and flower-box details on buildings. These remain native PlayStation 2 GS rectangle sprites, keeping the art lightweight for the prototype rather than requiring large texture packs or 3D models.
