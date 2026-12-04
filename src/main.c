@@ -3929,14 +3929,52 @@ static void draw_retro_new_game_intro_8bit(void)
             q = draw_intro_pokeball(q, 230 - drift, 170 - drift, 24 + drift);
             q = scene_text(q, 105, 365, "A WORLD OF POKEMON", 2, 205, 235, 170);
         } else if (scene == 1) {
+            int cloud = (tick * 2) % 620 - 90;
+            int leaf = (tick * 3) % 512;
+            /* Bright morning sky, distant hills and layered grass. */
             q = scene_rect(q, 0, 0, 512, 285, 96, 177, 225);
+            q = scene_rect(q, 0, 230, 512, 85, 111, 174, 135);
             q = scene_rect(q, 0, 285, 512, 163, 76, 157, 83);
             q = scene_rect(q, 0, 310, 512, 138, 55, 132, 73);
+            /* Slow drifting clouds and a warm sun. */
+            q = scene_rect(q, 420, 48, 35, 35, 255, 220, 115);
+            q = scene_rect(q, cloud, 88, 55, 14, 235, 245, 245);
+            q = scene_rect(q, cloud + 16, 76, 65, 13, 245, 250, 250);
+            q = scene_rect(q, (cloud + 260) % 600 - 60, 125, 70, 12, 235, 245, 245);
+            /* Town path leading toward the player's first adventure. */
+            q = scene_rect(q, 200, 285, 120, 163, 190, 166, 116);
+            q = scene_rect(q, 220, 285, 80, 163, 207, 184, 133);
+            /* Left cottage: roof, timber trim, door and lit windows. */
             q = scene_rect(q, 58, 190, 120, 105, 230, 211, 160);
             q = scene_rect(q, 45, 175, 145, 25, 173, 70, 58);
-            q = scene_rect(q, 90, 228, 32, 67, 88, 145, 180);
+            q = scene_rect(q, 54, 183, 128, 7, 205, 92, 68);
+            q = scene_rect(q, 72, 215, 27, 27, 112, 177, 205);
+            q = scene_rect(q, 75, 218, 21, 21, 255, 232, 155);
+            q = scene_rect(q, 135, 228, 28, 67, 135, 79, 53);
+            q = scene_rect(q, 140, 235, 18, 4, 220, 180, 100);
+            /* Right home with porch and roof shadow. */
             q = scene_rect(q, 260, 215, 105, 80, 235, 226, 190);
             q = scene_rect(q, 248, 198, 130, 20, 172, 73, 57);
+            q = scene_rect(q, 268, 225, 28, 26, 255, 232, 155);
+            q = scene_rect(q, 272, 229, 20, 18, 112, 177, 205);
+            q = scene_rect(q, 322, 245, 24, 50, 135, 79, 53);
+            /* Pixel trees, trunks and layered leafy crowns. */
+            q = scene_rect(q, 20, 250, 12, 65, 104, 69, 43);
+            q = scene_rect(q, 0, 205, 55, 52, 45, 125, 67);
+            q = scene_rect(q, 8, 188, 39, 35, 62, 151, 77);
+            q = scene_rect(q, 405, 252, 14, 68, 104, 69, 43);
+            q = scene_rect(q, 380, 198, 65, 65, 45, 125, 67);
+            q = scene_rect(q, 390, 180, 45, 42, 62, 151, 77);
+            q = scene_rect(q, 455, 280, 10, 42, 104, 69, 43);
+            q = scene_rect(q, 438, 245, 48, 42, 45, 125, 67);
+            /* Tiny flowers and drifting leaf pixels add gentle movement. */
+            for (i = 0; i < 12; ++i) {
+                int fx = (i * 43 + 18) % 500;
+                int fy = 320 + (i * 17) % 95;
+                q = scene_rect(q, fx, fy, 4, 4, (i % 2) ? 255 : 245,
+                               (i % 2) ? 225 : 130, 170);
+            }
+            q = scene_rect(q, leaf, 302 + (leaf % 31), 4, 4, 205, 225, 115);
             q = scene_text(q, 165, 55, "A QUIET TOWN...", 3, 255, 255, 245);
             q = scene_text(q, 125, 390, "THE JOURNEY STARTS HERE", 2, 255, 245, 190);
         } else if (scene == 2) {
