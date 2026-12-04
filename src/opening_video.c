@@ -23,7 +23,9 @@
 #define OPENING_AUDIO_FILE "cdrom0:\\AIJ_OPENING.PCM;1"
 #define OPENING_TEST_AUDIO_FILE "cdrom0:\\AIJ_AUDIO_TEST.PCM;1"
 #define OPENING_SAMPLE_AUDIO_FILE "cdrom0:\\AIJ_OPENING_SAMPLE.PCM;1"
-#define OPENING_LONG_SAMPLE_AUDIO_FILE "cdrom0:\\AIJ_OPENING_10SEC.PCM;1"
+#define OPENING_15SEC_AUDIO_FILE "cdrom0:\\AIJ_OPENING_15SEC.PCM;1"
+#define OPENING_30SEC_AUDIO_FILE "cdrom0:\\AIJ_OPENING_30SEC.PCM;1"
+#define OPENING_60SEC_AUDIO_FILE "cdrom0:\\AIJ_OPENING_60SEC.PCM;1"
 #define OPENING_AUDIO_IRX "cdrom0:\\AUDSRV.IRX;1"
 #define OPENING_MAX_SIZE (1024 * 1024 * 24)
 
@@ -59,7 +61,9 @@ void play_opening_video(void)
     int audioToneTest = 0;
     int audioFileTest = 0;
     int audioSampleTest = 0;
-    int audioLongSampleTest = 0;
+    int audio15secTest = 0;
+    int audio30secTest = 0;
+    int audio60secTest = 0;
     FILE *audioFile = NULL;
     unsigned short previous = 0xFFFF;
 
@@ -146,9 +150,17 @@ void play_opening_video(void)
                         audioOnlyTest = 1;
                         audioSampleTest = 1;
                     } else if (!(buttons.btns & PAD_R1)) {
-                        /* R1 tests a 10-second segment to locate the onset of corruption. */
+                        /* R1 plays 15 seconds of the opening. */
                         audioOnlyTest = 1;
-                        audioLongSampleTest = 1;
+                        audio15secTest = 1;
+                    } else if (!(buttons.btns & PAD_R2)) {
+                        /* R2 plays 30 seconds of the opening. */
+                        audioOnlyTest = 1;
+                        audio30secTest = 1;
+                    } else if (!(buttons.btns & PAD_START)) {
+                        /* START plays 60 seconds of the opening. */
+                        audioOnlyTest = 1;
+                        audio60secTest = 1;
                     }
                 }
             }
@@ -194,9 +206,11 @@ void play_opening_video(void)
              * same audio service, but without MPEG video timing. This isolates
              * the PCM asset from synchronization in the normal video loop. */
             fclose(audioFile);
-            audioFile = fopen(audioLongSampleTest ? OPENING_LONG_SAMPLE_AUDIO_FILE :
+            audioFile = fopen(audio60secTest ? OPENING_60SEC_AUDIO_FILE :
+                              (audio30secTest ? OPENING_30SEC_AUDIO_FILE :
+                              (audio15secTest ? OPENING_15SEC_AUDIO_FILE :
                               (audioSampleTest ? OPENING_SAMPLE_AUDIO_FILE :
-                              (audioFileTest ? OPENING_TEST_AUDIO_FILE : OPENING_AUDIO_FILE)), "rb");
+                              (audioFileTest ? OPENING_TEST_AUDIO_FILE : OPENING_AUDIO_FILE)))), "rb");
             if (!audioFile) goto cleanup;
             /* Test the PS2SDK sample's known 22.05 kHz stereo path.
              * This exercises the IOP upsampler rather than native 48 kHz. */
