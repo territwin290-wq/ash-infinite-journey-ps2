@@ -3960,9 +3960,9 @@ static void draw_retro_new_game_intro_8bit(void)
             }
             q = draw_intro_ash(q, 95, 255, 1);
             q = draw_intro_pikachu(q, 170, 280, tick);
-            q = scene_text(q, 245, 175, "POKEMON", 3, 255, 220, 65);
-            q = scene_text(q, 245, 225, "ADVENTURE", 2, 245, 245, 245);
-            q = scene_text(q, 245, 285, "CONTINUES", 2, 255, 220, 65);
+            q = scene_text(q, 245, 155, "ASH: INFINITE", 3, 255, 220, 65);
+            q = scene_text(q, 245, 215, "JOURNEY", 3, 245, 245, 245);
+            q = scene_text(q, 245, 280, "A WORLD OF FRIENDS", 1, 255, 220, 65);
             q = scene_text(q, 100, 395, "PRESS START TO SKIP", 1, 185, 205, 230);
         }
         q = draw_finish(q);
