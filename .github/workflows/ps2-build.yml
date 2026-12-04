@@ -57,11 +57,23 @@ jobs:
           ffmpeg -y -i Pokemon.mp3 -map 0:a:0 -t 10 \
             -vn -acodec pcm_s16le -ar 22050 -ac 2 -f s16le \
             build/media/AIJ_OPENING_10SEC.PCM
+          ffmpeg -y -i Pokemon.mp3 -map 0:a:0 -t 15 \
+            -vn -acodec pcm_s16le -ar 22050 -ac 2 -f s16le \
+            build/media/AIJ_OPENING_15SEC.PCM
+          ffmpeg -y -i Pokemon.mp3 -map 0:a:0 -t 30 \
+            -vn -acodec pcm_s16le -ar 22050 -ac 2 -f s16le \
+            build/media/AIJ_OPENING_30SEC.PCM
+          ffmpeg -y -i Pokemon.mp3 -map 0:a:0 -t 60 \
+            -vn -acodec pcm_s16le -ar 22050 -ac 2 -f s16le \
+            build/media/AIJ_OPENING_60SEC.PCM
           test -s build/media/AIJ_OPENING.M2V
           test -s build/media/AIJ_OPENING.PCM
           test -s build/media/AIJ_AUDIO_TEST.PCM
           test -s build/media/AIJ_OPENING_SAMPLE.PCM
           test -s build/media/AIJ_OPENING_10SEC.PCM
+          test -s build/media/AIJ_OPENING_15SEC.PCM
+          test -s build/media/AIJ_OPENING_30SEC.PCM
+          test -s build/media/AIJ_OPENING_60SEC.PCM
           ls -lh build/media/AIJ_OPENING.M2V build/media/AIJ_OPENING.PCM build/media/AIJ_AUDIO_TEST.PCM build/media/AIJ_OPENING_SAMPLE.PCM
 
       - name: Build PS2 executable
@@ -93,6 +105,9 @@ jobs:
           cp build/media/AIJ_AUDIO_TEST.PCM build/disc/AIJ_AUDIO_TEST.PCM
           cp build/media/AIJ_OPENING_SAMPLE.PCM build/disc/AIJ_OPENING_SAMPLE.PCM
           cp build/media/AIJ_OPENING_10SEC.PCM build/disc/AIJ_OPENING_10SEC.PCM
+          cp build/media/AIJ_OPENING_15SEC.PCM build/disc/AIJ_OPENING_15SEC.PCM
+          cp build/media/AIJ_OPENING_30SEC.PCM build/disc/AIJ_OPENING_30SEC.PCM
+          cp build/media/AIJ_OPENING_60SEC.PCM build/disc/AIJ_OPENING_60SEC.PCM
           cp build/AUDSRV.IRX build/disc/AUDSRV.IRX
           cat > build/disc/SYSTEM.CNF <<'EOF'
           BOOT2 = cdrom0:\\BOOT.ELF;1
@@ -123,4 +138,7 @@ jobs:
             build/media/AIJ_AUDIO_TEST.PCM
             build/media/AIJ_OPENING_SAMPLE.PCM
             build/media/AIJ_OPENING_10SEC.PCM
+            build/media/AIJ_OPENING_15SEC.PCM
+            build/media/AIJ_OPENING_30SEC.PCM
+            build/media/AIJ_OPENING_60SEC.PCM
           if-no-files-found: error
