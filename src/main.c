@@ -3931,6 +3931,8 @@ static void draw_retro_new_game_intro_8bit(void)
         } else if (scene == 1) {
             int cloud = (tick * 2) % 620 - 90;
             int leaf = (tick * 3) % 512;
+            int sway = (tick / 8) % 2;
+            int critter = (tick * 2) % 570 - 35;
             /* Bright morning sky, distant hills and layered grass. */
             q = scene_rect(q, 0, 0, 512, 285, 96, 177, 225);
             q = scene_rect(q, 0, 230, 512, 85, 111, 174, 135);
@@ -3967,6 +3969,25 @@ static void draw_retro_new_game_intro_8bit(void)
             q = scene_rect(q, 390, 180, 45, 42, 62, 151, 77);
             q = scene_rect(q, 455, 280, 10, 42, 104, 69, 43);
             q = scene_rect(q, 438, 245, 48, 42, 45, 125, 67);
+            /* A small pond glimmers at the edge of town. */
+            q = scene_rect(q, 432, 337, 70, 35, 45, 112, 166);
+            q = scene_rect(q, 439, 342, 56, 23, 65, 157, 197);
+            q = scene_rect(q, 445 + (tick % 24), 347 + ((tick / 4) % 8), 9, 2, 180, 225, 235);
+            q = scene_rect(q, 452 + ((tick * 3) % 31), 359, 5, 2, 205, 235, 240);
+            q = scene_rect(q, 430, 374, 74, 4, 42, 120, 67);
+            /* Breezy canopy pixels make the trees gently sway. */
+            q = scene_rect(q, 2 - sway, 198, 12, 7, 74, 164, 82);
+            q = scene_rect(q, 42 + sway, 210, 10, 8, 74, 164, 82);
+            q = scene_rect(q, 386 + sway, 190, 12, 7, 74, 164, 82);
+            q = scene_rect(q, 432 - sway, 208, 12, 8, 74, 164, 82);
+            q = scene_rect(q, 442 + sway, 250, 8, 6, 74, 164, 82);
+            /* Original tiny sky critters flutter across the distant town. */
+            q = scene_rect(q, critter, 157 + (tick % 5), 8, 4, 48, 85, 125);
+            q = scene_rect(q, critter + 3, 153 + (tick % 5), 3, 3, 48, 85, 125);
+            q = scene_rect(q, critter + 8, 158 + (tick % 5), 5, 2, 235, 190, 85);
+            q = scene_rect(q, critter + 18, 175 - (tick % 7), 6, 4, 210, 115, 155);
+            q = scene_rect(q, critter + 22, 172 - (tick % 7), 3, 3, 245, 205, 225);
+            q = scene_rect(q, critter + 26, 175 - (tick % 7), 6, 4, 210, 115, 155);
             /* Tiny flowers and drifting leaf pixels add gentle movement. */
             for (i = 0; i < 12; ++i) {
                 int fx = (i * 43 + 18) % 500;
