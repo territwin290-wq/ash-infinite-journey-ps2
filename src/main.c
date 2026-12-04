@@ -2355,9 +2355,13 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         if (battle_anim_tick == 0) battle_anim_kind = 0;
     }
     int season = world_season();
-    const int tile = 32;
+    /* GBA-style map grid: 16x16 logical tiles rendered at 2x for the PS2. */
+    const int gba_logical_tile = 16;
+    const int gba_scale = 2;
+    const int tile = gba_logical_tile * gba_scale;
     const int view_cols = 16;
     const int view_rows = 11;
+    const int water_phase = (animation_tick / 8) & 7;
 
     if (!initialized) {
         frame.width = 512;
@@ -2435,6 +2439,34 @@ static void draw_world_graphics(int region, int player_x, int player_z,
                 q = scene_rect(q, sx, sy, tile, tile, 35, 112, 49);
             else
                 q = scene_rect(q, sx, sy, tile, tile, 93, 166, 83);
+
+            /*
+             * GBA-style tile pass. The world is authored on a 16x16 logical
+             * grid and enlarged 2x with crisp edges. Small palette-limited
+             * pixel clusters provide texture without blurring the art.
+             */
+            {
+                int wx = cam_x + tx;
+                int wz = cam_z + tz;
+                if (t == '~') {
+                    int ripple_x = 3 + ((wx * 5 + water_phase * 3) % 20);
+                    int ripple_y = 8 + ((wz + water_phase) % 3) * 5;
+                    q = scene_rect(q, sx + ripple_x, sy + ripple_y, 8, 2, 105, 190, 220);
+                    q = scene_rect(q, sx + ((ripple_x + 13) % 25), sy + ((ripple_y + 9) % 22), 5, 2, 77, 166, 211);
+                    q = scene_rect(q, sx + 4, sy + 27, 5, 2, 39, 118, 174);
+                } else if (t == 'g' || t == 'f' || t == 'b') {
+                    int sway = ((animation_tick / 8) + wx + wz) & 1;
+                    q = scene_rect(q, sx + 5 + sway, sy + 6, 2, 4, 70, 139, 62);
+                    q = scene_rect(q, sx + 23 - sway, sy + 23, 2, 4, 70, 139, 62);
+                    if (((wx * 7 + wz * 3) & 3) == 0)
+                        q = scene_rect(q, sx + 14, sy + 27, 3, 2, 171, 198, 106);
+                } else if (t != 'T' && t != 'Y' && t != 'C' && t != 'P' &&
+                           t != 'N' && t != 'M' && t != 'G' && t != 'H' &&
+                           t != 'B' && t != 'I') {
+                    q = scene_rect(q, sx + 4, sy + 5, 2, 2, 111, 178, 91);
+                    q = scene_rect(q, sx + 25, sy + 20, 2, 2, 111, 178, 91);
+                }
+            }
 
             /* The central Kanto road and village paths. */
             if ((cam_x + tx >= 8 && cam_x + tx <= 12) ||
@@ -2822,6 +2854,14 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         q = scene_rect(q, sx + 7, sy + 26, 8, 5, 42, 48, 62);
         q = scene_rect(q, sx + 18, sy + 26, 8, 5, 42, 48, 62);
         q = scene_rect(q, sx + 12, sy + 20, 3, 5, 205, 54, 48);
+        /* Two-frame handheld-style footstep accents keep Ash from looking frozen. */
+        if (((animation_tick / 8) & 1) == 0) {
+            q = scene_rect(q, sx + 7, sy + 30, 8, 2, 235, 235, 224);
+            q = scene_rect(q, sx + 19, sy + 28, 8, 2, 235, 235, 224);
+        } else {
+            q = scene_rect(q, sx + 7, sy + 28, 8, 2, 235, 235, 224);
+            q = scene_rect(q, sx + 19, sy + 30, 8, 2, 235, 235, 224);
+        }
         /* The lead partner follows at a personality- and bond-shaped distance. */
         partner_species = party_count > 0 ? (int)party_species[0] : 1;
         partner_style = party_count > 0 ?
