@@ -3283,6 +3283,53 @@ static void draw_world_graphics(int region, int player_x, int player_z,
         }
     }
 
+    /* Walkable GBA-style building interior overlay. D-pad moves the trainer;
+       Triangle, Circle or Start returns to the doorway. */
+    if (building_interior) {
+        int ix = 64 + interior_x * 25;
+        int iy = 78 + interior_z * 25;
+        const char *room_title = building_interior == 2 ? "POKEMON CENTER" :
+                                 (building_interior == 3 ? "POKE MART" : "KANTO HOME");
+        q = scene_rect(q, 0, 0, 512, 448, 32, 42, 55);
+        q = scene_rect(q, 24, 24, 464, 400, 70, 48, 42);
+        q = scene_rect(q, 32, 32, 448, 384, 196, 157, 112);
+        q = scene_rect(q, 32, 32, 448, 22, 117, 67, 54);
+        q = scene_text(q, 48, 39, room_title, 1, 255, 242, 210);
+        /* Floorboards and rug create a readable, warm pixel-art room. */
+        {
+            int row;
+            for (row = 0; row < 11; ++row)
+                q = scene_rect(q, 34, 65 + row * 31, 444, 2, 174, 132, 94);
+        }
+        q = scene_rect(q, 142, 145, 220, 132, 145, 71, 69);
+        q = scene_rect(q, 150, 153, 204, 116, 183, 105, 88);
+        /* Counter / table and wall decorations vary by building type. */
+        if (building_interior == 2) {
+            q = scene_rect(q, 325, 94, 118, 50, 225, 226, 216);
+            q = scene_rect(q, 335, 103, 98, 29, 92, 180, 198);
+            q = scene_text(q, 343, 112, "HEALING", 1, 255, 255, 255);
+        } else if (building_interior == 3) {
+            q = scene_rect(q, 310, 94, 132, 42, 126, 87, 54);
+            q = scene_rect(q, 320, 101, 112, 8, 220, 188, 125);
+            q = scene_rect(q, 320, 116, 112, 8, 220, 188, 125);
+        } else {
+            q = scene_rect(q, 88, 95, 76, 42, 118, 75, 50);
+            q = scene_rect(q, 96, 102, 60, 27, 105, 166, 197);
+            q = scene_rect(q, 360, 94, 78, 54, 145, 103, 68);
+            q = scene_rect(q, 367, 101, 64, 40, 80, 133, 86);
+        }
+        /* Trainer sprite, positioned by the interior D-pad coordinates. */
+        q = scene_rect(q, ix - 7, iy + 25, 22, 4, 75, 65, 52);
+        q = scene_rect(q, ix - 4, iy - 4, 16, 7, 190, 42, 42);
+        q = scene_rect(q, ix - 7, iy + 2, 22, 4, 225, 225, 218);
+        q = scene_rect(q, ix - 3, iy + 6, 14, 12, 238, 184, 139);
+        q = scene_rect(q, ix - 7, iy + 18, 22, 10, 42, 91, 174);
+        q = scene_rect(q, ix - 5, iy + 27, 7, 6, 42, 48, 62);
+        q = scene_rect(q, ix + 5, iy + 27, 7, 6, 42, 48, 62);
+        q = scene_rect(q, 32, 390, 448, 26, 74, 52, 45);
+        q = scene_text(q, 45, 399, "D-PAD: WALK   TRIANGLE / CIRCLE: EXIT", 1, 255, 242, 210);
+    }
+
     /* Keep the 3D world visible during conversations; draw a clear dialogue panel. */
     if (conversation_open) {
         int row;
@@ -4162,6 +4209,8 @@ int main(void)
     int pause_screen = 0;
     int achievement_room = 0;
     int room_selection = 0;
+    int building_interior = 0; /* 0 outside, 1 home, 2 Pokemon Center, 3 Mart */
+    int interior_x = 8, interior_z = 7;
     int party_screen = 0;
     int shop_screen = 0;
     int shop_selection = 0;
@@ -4547,7 +4596,17 @@ int main(void)
                     move_ready = 1;
                 }
 
-                if (pause_screen) {
+                if (building_interior) {
+                    if (triangle_pressed || circle_pressed || start_pressed) {
+                        building_interior = 0;
+                        message = "You step back outside into the town.";
+                    } else if (move_ready) {
+                        if (!(pressed & PAD_LEFT)) interior_x = clamp(interior_x - 1, 2, 13);
+                        else if (!(pressed & PAD_RIGHT)) interior_x = clamp(interior_x + 1, 2, 13);
+                        else if (!(pressed & PAD_UP)) interior_z = clamp(interior_z - 1, 3, 10);
+                        else if (!(pressed & PAD_DOWN)) interior_z = clamp(interior_z + 1, 3, 10);
+                    }
+                } else if (pause_screen) {
                     if (start_pressed || triangle_pressed || cross_pressed) {
                         pause_screen = 0;
                         resumed_from_pause = 1;
@@ -5350,9 +5409,17 @@ int main(void)
                     } else if (region == REGION_VIRIDIAN && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'P') {
                         conversation_screen = 1; conversation_target = 0; conversation_selection = 0;
                         message = "You approach a local resident. Choose a topic and start talking.";
-                    } else if (region == REGION_PALLET && nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'H') {
-                        achievement_room = 1;
-                        room_selection = 0;
+                    } else if (nearby_landmark(region, player_x, player_z) &&
+                               (nearby_landmark(region, player_x, player_z)[0] == 'H' ||
+                                nearby_landmark(region, player_x, player_z)[0] == 'N' ||
+                                nearby_landmark(region, player_x, player_z)[0] == 'M')) {
+                        char building = nearby_landmark(region, player_x, player_z)[0];
+                        building_interior = building == 'N' ? 2 : (building == 'M' ? 3 : 1);
+                        interior_x = 8;
+                        interior_z = 7;
+                        message = building_interior == 2 ? "You enter the Pokemon Center." :
+                                  (building_interior == 3 ? "You enter the Poke Mart." :
+                                   "You step inside the little Kanto home.");
                     } else if (nearby_landmark(region, player_x, player_z) && nearby_landmark(region, player_x, player_z)[0] == 'R') {
                         if (player_hp <= 0) {
                             message = "Your lead Pokemon needs care before another battle. Visit a Pokemon Center.";
