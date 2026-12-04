@@ -5367,7 +5367,7 @@ int main(void)
                     message = "Brock's later adventures will unlock in their place in the journey.";
                 }
 
-                if (!screen_was_open && !dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
+                if (!building_interior && !screen_was_open && !dex_screen && !party_screen && !shop_screen && !craft_screen && !conversation_screen && !achievement_room && !achievement_screen && !scene_active && !in_battle && !pending_choice && circle_pressed) {
                     int wild_nearby = wild_actor_adjacent(region, player_x, player_z);
                     int resident = town_npc_adjacent(region, player_x, player_z);
                     if (wild_nearby >= 0) {
