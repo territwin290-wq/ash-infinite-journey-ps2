@@ -3811,35 +3811,52 @@ static void draw_pause_menu(void)
  * This is an original in-engine pixel-art sequence, not ripped anime footage. */
 static qword_t *draw_intro_ash(qword_t *q, int x, int y, int pose)
 {
-    q = scene_rect(q, x + 7, y, 18, 8, 205, 54, 42);       /* cap */
-    q = scene_rect(q, x + 3, y + 6, 27, 5, 188, 42, 35);
-    q = scene_rect(q, x + 9, y + 11, 16, 13, 236, 183, 139);
-    q = scene_rect(q, x + 7, y + 22, 21, 22, 45, 105, 190); /* jacket */
-    q = scene_rect(q, x + 5, y + 42, 10, 15, 48, 55, 72);
-    q = scene_rect(q, x + 20, y + 42, 10, 15, 48, 55, 72);
-    q = scene_rect(q, x + 4, y + 55, 12, 4, 235, 235, 226);
-    q = scene_rect(q, x + 19, y + 55, 12, 4, 235, 235, 226);
-    q = scene_rect(q, x + 12, y + 15, 3, 3, 25, 35, 45);
-    q = scene_rect(q, x + 21, y + 15, 3, 3, 25, 35, 45);
-    if (pose) q = scene_rect(q, x + 29, y + 26, 9, 5, 236, 183, 139);
+    /* Chunky handheld-era silhouette, with cap, hair, jacket and shoes. */
+    q = scene_rect(q, x + 8, y, 18, 5, 205, 54, 42);
+    q = scene_rect(q, x + 3, y + 4, 29, 5, 188, 42, 35);
+    q = scene_rect(q, x + 12, y + 2, 10, 3, 245, 245, 235);
+    q = scene_rect(q, x + 7, y + 9, 5, 5, 35, 42, 55);
+    q = scene_rect(q, x + 11, y + 9, 16, 15, 236, 183, 139);
+    q = scene_rect(q, x + 25, y + 13, 5, 8, 236, 183, 139);
+    q = scene_rect(q, x + 9, y + 10, 5, 4, 25, 35, 45);
+    q = scene_rect(q, x + 21, y + 10, 4, 4, 25, 35, 45);
+    q = scene_rect(q, x + 14, y + 18, 8, 2, 165, 75, 65);
+    q = scene_rect(q, x + 7, y + 24, 24, 19, 45, 105, 190);
+    q = scene_rect(q, x + 10, y + 25, 6, 12, 238, 238, 226);
+    q = scene_rect(q, x + 17, y + 25, 4, 12, 238, 238, 226);
+    q = scene_rect(q, x + 5, y + 29, 5, 13, 236, 183, 139);
+    q = scene_rect(q, x + 29, y + 29, 5, 13, 236, 183, 139);
+    q = scene_rect(q, x + 8, y + 43, 10, 12, 48, 55, 72);
+    q = scene_rect(q, x + 20, y + 43, 10, 12, 48, 55, 72);
+    q = scene_rect(q, x + 5, y + 54, 14, 5, 235, 235, 226);
+    q = scene_rect(q, x + 19, y + 54, 14, 5, 235, 235, 226);
+    q = scene_rect(q, x + 7, y + 57, 12, 2, 45, 48, 55);
+    q = scene_rect(q, x + 21, y + 57, 12, 2, 45, 48, 55);
+    if (pose) q = scene_rect(q, x + 31, y + 28, 8, 5, 236, 183, 139);
     return q;
 }
 
 static qword_t *draw_intro_pikachu(qword_t *q, int x, int y, int frame)
 {
-    q = scene_rect(q, x + 5, y, 7, 22, 238, 190, 42);
-    q = scene_rect(q, x + 25, y + 1, 7, 21, 238, 190, 42);
-    q = scene_rect(q, x + 8, y + 7, 23, 26, 246, 207, 65);
-    q = scene_rect(q, x + 4, y + 17, 5, 8, 226, 65, 58);
-    q = scene_rect(q, x + 30, y + 17, 5, 8, 226, 65, 58);
+    /* Ears, dark tips, cheeks and a stepped lightning-bolt tail. */
+    q = scene_rect(q, x + 5, y + 1, 7, 19, 238, 190, 42);
+    q = scene_rect(q, x + 25, y + 2, 7, 18, 238, 190, 42);
+    q = scene_rect(q, x + 5, y, 7, 5, 35, 35, 38);
+    q = scene_rect(q, x + 25, y + 1, 7, 5, 35, 35, 38);
+    q = scene_rect(q, x + 8, y + 8, 23, 25, 246, 207, 65);
+    q = scene_rect(q, x + 4, y + 17, 6, 8, 226, 65, 58);
+    q = scene_rect(q, x + 30, y + 17, 6, 8, 226, 65, 58);
     q = scene_rect(q, x + 12, y + 15, 3, 4, 28, 30, 34);
     q = scene_rect(q, x + 24, y + 15, 3, 4, 28, 30, 34);
     q = scene_rect(q, x + 18, y + 23, 4, 3, 75, 45, 38);
-    q = scene_rect(q, x + 28, y + 28, 9, 5, 246, 207, 65);
-    q = scene_rect(q, x + 36, y + 23, 8, 5, 190, 49, 42);
-    q = scene_rect(q, x + 42, y + 18, 7, 5, 190, 49, 42);
+    q = scene_rect(q, x + 12, y + 29, 5, 3, 235, 178, 55);
+    q = scene_rect(q, x + 23, y + 29, 5, 3, 235, 178, 55);
+    q = scene_rect(q, x + 28, y + 29, 8, 5, 246, 207, 65);
+    q = scene_rect(q, x + 35, y + 25, 7, 5, 190, 49, 42);
+    q = scene_rect(q, x + 41, y + 19, 7, 7, 190, 49, 42);
+    q = scene_rect(q, x + 45, y + 14, 8, 7, 190, 49, 42);
     if ((frame % 24) < 4) {
-        q = scene_rect(q, x + 2, y + 12, 4, 4, 255, 235, 120);
+        q = scene_rect(q, x + 1, y + 12, 4, 4, 255, 235, 120);
         q = scene_rect(q, x + 36, y + 9, 4, 4, 255, 235, 120);
     }
     return q;
